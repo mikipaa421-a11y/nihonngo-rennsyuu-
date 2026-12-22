@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>にほんご れんしゅう</title>
+<meta name="claude:search" content="A Japanese study site for a Vietnamese speaker, built scene by scene: riding the train, dates, daily talk, body and feelings, casual and polite replies, shopping, cafes and restaurants, emotions and polite work language. Each scene runs as a day-by-day course of picture words with Vietnamese meanings and audio, word forms, flashcards, four-choice quizzes with spaced review, auto-made practice questions and short practice conversations, plus a recreated route search, departure board and ticket machine for the train.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181b);--ink:light-dark(#17191c,#eceef0);--mute:light-dark(#5d636b,#a3a9b1);--line:light-dark(#d9dce0,#343a41);--soft:light-dark(#f3f4f6,#1f2327);--acc:light-dark(#0b5cad,#6fb0ff);--ok:light-dark(#11733b,#5fd18e);--ng:light-dark(#b3261e,#ff8a80);--hl:light-dark(#fff1a8,#5a4d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:720px;margin:auto;display:flex;align-items:center;gap:8px;padding:8px 14px}
+.bar h1{font-size:18px;margin:0;flex:1}
+nav{max-width:720px;margin:auto;display:flex;gap:4px;padding:0 10px 6px;overflow-x:auto}
+nav button{flex:none}
+.cf2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.cfw{font-size:20px;font-weight:700;line-height:1.35}
+.tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;margin:6px 0}
+.tb th,.tb td{border:1px solid var(--line);padding:7px 6px;vertical-align:middle;text-align:start;overflow-wrap:anywhere}
+.tb th{background:var(--soft);font-size:12px;font-weight:600;line-height:1.3}
+.tb td.lab{background:var(--soft);font-size:13px;line-height:1.3}
+.tb td.lab b{display:block;font-size:14px}
+.tb tr.note td{font-size:13px;color:var(--mute);border-top:0;padding-top:0}
+.tb tr.grp td{background:var(--soft);font-weight:700;font-size:14px}
+.sc{all:unset;cursor:pointer;display:block;font-weight:700;font-size:18px;line-height:1.4;color:var(--ink)}
+.sc i{font-style:normal;font-size:11px;opacity:.55;margin-inline-start:4px;white-space:nowrap;vertical-align:middle}
+.sc:focus-visible{outline:2px solid var(--acc)}
+.tbw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px}
+.tb.vb .sc{font-size:16px;word-break:keep-all;overflow-wrap:normal}
+.tb.vb td{overflow-wrap:normal}
+.tb.wide{table-layout:auto;width:auto;min-width:100%}
+.tb.wide td,.tb.wide th{white-space:nowrap}
+.tb.wide .sc{font-size:16px}
+.tb.wide td.stick{white-space:normal;min-width:84px;max-width:110px}
+.tb.wide .stick{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+.tb.wide th.stick{background:var(--soft)}
+main{max-width:720px;margin:auto;padding:14px 14px 80px}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.lang{min-height:36px;padding:2px 10px;font-size:15px}
+h2{font-size:24px;line-height:1.2;margin:8px 0 10px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:15px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.list{display:grid;gap:8px}
+.scene{display:flex;gap:12px;align-items:center;text-align:start;width:100%;padding:12px}
+.scene .e{font-size:34px}
+.scene b{display:block}
+.steps{display:grid;gap:8px}
+.steps button{text-align:start;display:flex;gap:10px;align-items:center}
+.steps .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.word{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.word .e{text-align:center}.word .e img{width:56px;height:56px;object-fit:contain}.word .e .nopic{display:grid;place-items:center;width:56px;height:56px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--mute)}
+.pic{max-width:100%;max-height:180px;object-fit:contain;display:block;margin:4px auto}
+ruby rt{font-size:.5em;color:var(--mute)}
+.scene img{width:64px;height:44px;object-fit:contain}
+.guide{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.guide .demo{pointer-events:none;border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;background:var(--bg)}.arrow{color:var(--acc);font-weight:700}
+.word .j{font-size:21px;font-weight:600}
+.word .k{color:var(--mute);font-size:14px}
+.big{font-size:64px;text-align:center;margin:6px 0}
+.jp{font-size:32px;font-weight:700;text-align:center}
+.kana{text-align:center;color:var(--mute)}
+.vi{text-align:center;font-size:20px}
+.choices{display:grid;gap:8px;margin-top:12px}
+.choices button{font-size:20px;text-align:start}
+.choices button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.wrong{background:var(--ng);border-color:var(--ng);color:#fff}
+.fb{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft)}
+.card{border:1px solid var(--line);border-radius:16px;min-height:260px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;user-select:none}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start;vertical-align:top}
+.forms td:first-child{font-weight:700;white-space:nowrap;font-size:19px}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.prog i{display:block;height:100%;background:var(--acc)}
+/* recreated route search screen */
+.phone{border:1px solid var(--line);border-radius:18px;padding:12px;background:light-dark(#fff,#1b1f23);max-width:420px;margin:10px auto;font-family:Roboto,"Noto Sans JP",system-ui,sans-serif}
+.phone .od{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0;font-size:15px}
+.rt{border-bottom:1px solid var(--line);padding:10px 4px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;cursor:pointer}
+.rt:hover{background:var(--soft)}
+.rt .t{font-weight:600}
+.chip{display:inline-block;padding:0 6px;border-radius:4px;font-size:13px;background:#f2a33a;color:#1b1b1b;margin-inline-end:4px}
+.chip.jr{background:#e4642a;color:#fff}
+.ltr{display:inline-block;width:18px;height:18px;font-size:12px;text-align:center;line-height:18px;color:#fff;border-radius:3px;margin-inline-end:4px}
+.tl{display:grid;grid-template-columns:48px 14px minmax(0,1fr);gap:0 8px;font-size:15px}
+.tl .ln{background:#f2a33a;width:4px;margin:auto;height:100%}
+.tl .dot{width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;background:var(--bg);margin:4px auto 0}
+.mark{background:var(--hl);outline:2px solid #e0b400;border-radius:4px;padding:0 3px}
+/* departure board */
+.board{background:#111;color:#f5f5f5;border-radius:10px;padding:10px;font-family:"Noto Sans JP",system-ui,sans-serif;overflow-x:auto}
+.board .hd{display:flex;justify-content:space-between;font-size:14px;color:#ccc;border-bottom:1px solid #444;padding-bottom:4px;margin-bottom:4px}
+.board .r{display:grid;grid-template-columns:3.6em 3.6em minmax(0,1fr) 3.4em;gap:6px;padding:6px 0;border-bottom:1px dashed #333;align-items:center;font-size:18px}
+.board .r.h{font-size:12px;color:#aaa;border-bottom:1px solid #444}
+.board .ty{border-radius:3px;text-align:center;font-weight:700;font-size:15px}
+.ty.lx{background:#c8102e;color:#fff}.ty.ex{background:#e06c00;color:#fff}.ty.lc{background:#ddd;color:#111}
+.board .dest{color:#ffd54a;font-weight:700}
+.board .pl{text-align:center;color:#7fe0ff;font-weight:700}
+.board .stops{grid-column:1/-1;font-size:12px;color:#bbb}
+/* ticket machine */
+.tvm{background:#4a4f55;border-radius:14px;padding:10px;max-width:440px;margin:10px auto}
+.tvm .scr{background:light-dark(#eef4fb,#0f1c2a);color:var(--ink);border-radius:8px;min-height:300px;padding:10px}
+.tvm .msg{font-size:17px;font-weight:700;margin-bottom:8px}
+.tvm .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tvm .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tvm button{background:light-dark(#fff,#203246);border-color:light-dark(#9db4cc,#3d5874);font-size:16px}
+.tvm .yen{font-size:20px;font-weight:700}
+.tvm .slot{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tvm .slot button{background:#2c3035;color:#fff;border-color:#222}
+.mission{background:var(--hl);border-radius:10px;padding:10px;margin:8px 0}
+.small{font-size:13px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:4px 8px}
+.hidden{display:none}
+#lrows summary{color:var(--acc);font-weight:600;cursor:pointer}
+#lrows summary .tap{font-weight:400;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>にほんご れんしゅう</h1>
+    <button class="lang" id="lvi">VI</button><button class="lang" id="lja">JA</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"><p>…</p></main>
+<script>
+{
+/* ---------- data ---------- */
+const W=[
+ {id:'densha',p:'n',ja:'でんしゃ',k:'でんしゃ',vi:'tàu điện',img:'densha'},
+ {id:'eki',p:'n',ja:'駅',k:'えき',sign:1,vi:'nhà ga',img:'eki'},
+ {id:'kippu',p:'n',ja:'きっぷ',k:'きっぷ',vi:'vé (tàu)',img:'kippu'},
+ {id:'kenbaiki',p:'n',ja:'けんばいき',k:'けんばいき',vi:'máy bán vé',img:'kenbaiki'},
+ {id:'kaisatsu',p:'n',ja:'改札',k:'かいさつ',sign:1,vi:'cửa soát vé',img:'kaisatsu'},
+ {id:'deguchi',p:'n',ja:'出口',k:'でぐち',sign:1,vi:'lối ra',img:'deguchi'},
+ {id:'iriguchi',p:'n',ja:'入口',k:'いりぐち',sign:1,vi:'lối vào',img:'iriguchi'},
+ {id:'bansen',p:'sfx',ja:'〜番線',k:'〜ばんせん',sign:1,vi:'đường ray số ~ (chỗ đứng chờ tàu)',img:'bansen'},
+ {id:'yuki',p:'sfx',ja:'〜行き',k:'〜ゆき',sign:1,vi:'tàu đi đến ~ (ga cuối)'},
+ {id:'futsu',p:'n',ja:'普通',k:'ふつう',sign:1,vi:'tàu thường (dừng mọi ga)'},
+ {id:'kyuko',p:'n',ja:'急行',k:'きゅうこう',sign:1,vi:'tàu nhanh (không cần vé thêm)'},
+ {id:'tokkyu',p:'n',ja:'特急',k:'とっきゅう',sign:1,vi:'tàu tốc hành đặc biệt (phải mua thêm vé 特急券)'},
+ {id:'tokkyuken',p:'n',ja:'特急券',k:'とっきゅうけん',sign:1,vi:'vé 特急 (vé RIÊNG để đi tàu 特急, mua thêm ở máy bán vé trước khi lên tàu)'},
+ {id:'joshaken',p:'n',ja:'乗車券',k:'じょうしゃけん',sign:1,vi:'vé đi tàu (vé thường, tiền đi đường. Chạm ICOCA là trả phần này)'},
+ {id:'noru',p:'v',ja:'のる',k:'のる',vi:'lên (tàu, xe)',img:'noru'},
+ {id:'oriru',p:'v',ja:'おりる',k:'おりる',vi:'xuống (tàu, xe)',img:'oriru'},
+ {id:'norikae',p:'n',ja:'のりかえ',k:'のりかえ',vi:'chuyển tàu'},
+ {id:'charge',p:'n',ja:'チャージ',k:'ちゃーじ',vi:'nạp tiền (vào thẻ ICOCA)',img:'charge'},
+ {id:'otsuri',p:'n',ja:'おつり',k:'おつり',vi:'tiền thừa (tiền thối lại)',img:'coins'},
+ {id:'otona',p:'n',ja:'大人',k:'おとな',sign:1,vi:'người lớn (chữ trên máy bán vé)'}
+];
+const POS={n:['めいし','danh từ','Tên của người, vật, nơi chốn (でんしゃ, 駅).'],v:['どうし','động từ','Hành động (のる, いく). Đổi hình dạng: のります, のりたい, のろう...'],ia:['いけいようし','tính từ đuôi い','Tính chất, cảm giác (さむい, つめたい). Đổi đuôi い: さむくない, さむかった.'],na:['なけいようし','tính từ đuôi な','Tính chất (きれい, しずか). Thêm な trước danh từ: きれいな えき.'],adv:['ふくし','phó từ','Bổ nghĩa cho động từ, tính từ (とても, ゆっくり).'],sfx:['せつびご','hậu tố','Gắn sau từ khác (6番線, 名古屋行き).'],exp:['ひょうげん','câu cố định','Câu nói dùng nguyên như vậy (ありがとう, おやすみ).']};
+const posTag=p=>POS[p]?`<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:6px">${S.lang==='vi'?POS[p][1]:POS[p][0]}</span>`:'';
+const ADJ=[
+ {d:'さむい',k:'さむい',p:'ia',vi:'lạnh (thời tiết)',f:[['さむい','','bây giờ lạnh'],['さむくない','','KHÔNG lạnh (い → くない)'],['さむかった','','ĐÃ lạnh (い → かった)'],['さむいです','','lịch sự']]},
+ {d:'つめたい',k:'つめたい',p:'ia',vi:'lạnh (khi chạm: nước, tay)',f:[['つめたい','','lạnh khi chạm'],['つめたくない','','KHÔNG lạnh'],['つめたかった','','ĐÃ lạnh'],['つめたいです','','lịch sự']]},
+ {d:'きれい',k:'きれい',p:'na',vi:'đẹp, sạch',f:[['きれいな えき','','"nhà ga đẹp" (thêm な trước danh từ)'],['きれいじゃない','','KHÔNG đẹp'],['きれいだった','','ĐÃ đẹp'],['きれいです','','lịch sự']]}
+];
+const INTO=[['いきたい。','いきたい？','"Em muốn đi." (giọng đi xuống ↘)','"Anh có muốn đi không?" (lên giọng ở cuối ↗)'],['さむい。','さむい？','"Lạnh quá." ↘','"Có lạnh không?" ↗'],['のる。','のる？','"Lên tàu." ↘','"Lên tàu không?" ↗']];
+/* each question: c[0] is the answer; tr = one-kana-off traps (not real words); alt = choices that also make sense (counted as right, with a note); the rest are close-but-wrong or clearly wrong real words */
+const Q=[
+ {w:'eki',s:'まつさか＿＿＿で でんしゃに のります。',c:['えき','えぎ','きっぷ','おつり'],tr:['えぎ'],vi:'Tôi lên tàu ở ga Matsusaka.'},
+ {w:'kippu',s:'けんばいきで ＿＿＿を かいます。',c:['きっぷ','きっぶ','かいさつ','でぐち'],tr:['きっぶ'],vi:'Tôi mua vé ở máy bán vé.'},
+ {w:'densha',s:'＿＿＿に のって 津に いきます。',c:['でんしゃ','でんしや','おつり','けんばいき'],tr:['でんしや'],vi:'Tôi đi tàu điện đến Tsu.'},
+ {w:'deguchi',s:'＿＿＿は どこですか。',c:['でぐち','でくち','いりぐち','おつり'],tr:['でくち'],alt:{'いりぐち':['Cũng đúng! "Lối vào ở đâu?" cũng là câu đúng. Nhưng câu hỏi này muốn hỏi lối ra (でぐち).','これも せいかい！「いりぐちは どこですか」も ただしい 文です。']},vi:'Lối ra ở đâu?'},
+ {w:'iriguchi',s:'ここは ＿＿＿です。ここから 駅に はいって ください。',c:['いりぐち','いりくち','でぐち','おつり'],tr:['いりくち'],vi:'Đây là lối vào. Hãy vào ga từ đây.'},
+ {w:'kaisatsu',s:'ICOCAを タッチして ＿＿＿を とおります。',c:['かいさつ','がいさつ','おつり','でんしゃ'],tr:['がいさつ'],vi:'Chạm ICOCA rồi đi qua cửa soát vé.'},
+ {w:'bansen',s:'津へは 6＿＿＿の でんしゃに のります。',c:['ばんせん','ばんぜん','おとな','きっぷ'],tr:['ばんぜん'],vi:'Đi Tsu thì lên tàu ở đường ray số 6.'},
+ {w:'yuki',s:'近鉄名古屋＿＿＿の でんしゃに のります。',c:['ゆき','ゆぎ','おつり','かいさつ'],tr:['ゆぎ'],vi:'Tôi lên tàu đi Kintetsu Nagoya.'},
+ {w:'tokkyuken',s:'とっきゅうに のります。ICOCAの ほかに ＿＿＿も かいます。',c:['とっきゅうけん','とっきょうけん','じょうしゃけん','おつり'],tr:['とっきょうけん'],vi:'Tôi đi tàu 特急. Ngoài ICOCA, tôi mua thêm vé 特急券.'},
+ {w:'joshaken',s:'ICOCAで はらうのは ＿＿＿の ぶんです。とっきゅうけんは べつに かいます。',c:['じょうしゃけん','じょうしゃげん','とっきゅうけん','でぐち'],tr:['じょうしゃげん'],vi:'Chạm ICOCA là trả tiền vé đi tàu (乗車券). Vé 特急券 thì mua riêng.'},
+ {w:'tokkyu',s:'＿＿＿は とっきゅうけんが いります。',c:['とっきゅう','とっきょう','きゅうこう','ふつう'],tr:['とっきょう'],vi:'Tàu tốc hành đặc biệt thì cần vé 特急券.'},
+ {w:'kyuko',s:'ふつうより はやい。でも とっきゅうけんは いらない。これは ＿＿＿です。',c:['きゅうこう','きょうこう','とっきゅう','ふつう'],tr:['きょうこう'],vi:'Nhanh hơn tàu thường, nhưng không cần vé 特急券. Đây là tàu nhanh.'},
+ {w:'futsu',s:'＿＿＿は ぜんぶの えきに とまります。',c:['ふつう','ぶつう','とっきゅう','きゅうこう'],tr:['ぶつう'],vi:'Tàu thường dừng ở tất cả các ga.'},
+ {w:'noru',s:'6ばんせんで でんしゃに ＿＿＿。',c:['のります','のいます','かいます','のみます'],tr:['のいます'],vi:'Lên tàu ở đường ray số 6.'},
+ {w:'oriru',s:'津に つきました。でんしゃを ＿＿＿。',c:['おります','おいます','のみます','かいます'],tr:['おいます'],vi:'Đã đến Tsu. Xuống tàu.'},
+ {w:'norikae',s:'伊勢中川で べつの でんしゃに ＿＿＿します。',c:['のりかえ','のりがえ','おつり','きっぷ'],tr:['のりがえ'],vi:'Ở Ise-Nakagawa, chuyển sang tàu khác.'},
+ {w:'charge',s:'ICOCAに 1000えん ＿＿＿します。',c:['チャージ','チャーシ','でんしゃ','かいさつ'],tr:['チャーシ'],vi:'Nạp 1000 yên vào ICOCA.'},
+ {w:'otsuri',s:'1000えん いれました。きっぷは 490えん。＿＿＿は 510えん です。',c:['おつり','おつい','きっぷ','でんしゃ'],tr:['おつい'],vi:'Bỏ vào 1000 yên. Vé 490 yên. Tiền thừa là 510 yên.'},
+ {w:'otona',s:'こどもでは ありません。＿＿＿の きっぷを 1まい かいます。',c:['おとな','おどな','でぐち','かいさつ'],tr:['おどな'],vi:'Tôi không phải trẻ em. Mua 1 vé người lớn.'},
+ {w:'kenbaiki',s:'＿＿＿で ICOCAに チャージします。',c:['けんばいき','けんぱいき','えき','でんしゃ'],tr:['けんぱいき'],alt:{'えき':['Cũng đúng! "Nạp tiền ở ga" cũng được. Nhưng cái máy để nạp tiền là けんばいき.','これも せいかい！「えきで チャージ」も 言えます。でも チャージする きかいは けんばいき。']},vi:'Nạp tiền vào ICOCA ở máy bán vé.'}
+];
+const EXTRA={'かいます':'mua','のみます':'uống'};
+const V=[
+ {d:'のる',k:'',vi:'lên (tàu)',f:[['のります','','lịch sự: "tôi lên"'],['のりたい','','"tôi MUỐN lên"'],['のろう','','RỦ người khác: "mình lên đi!"'],['のらない','','"không lên"'],['のる','','nói thân mật (với bạn, người yêu)']]},
+ {d:'おりる',k:'',vi:'xuống (tàu)',f:[['おります','','lịch sự: "tôi xuống"'],['おりたい','','"tôi MUỐN xuống"'],['おりよう','','RỦ: "mình xuống đi!"'],['おりない','','"không xuống"'],['おりる','','nói thân mật']]},
+ {d:'いく',k:'',vi:'đi',f:[['いきます','','lịch sự: "tôi đi"'],['いきたい','','"tôi MUỐN đi"'],['いこう','','RỦ: "mình đi đi!"'],['いかない','','"không đi"'],['いく','','nói thân mật']]},
+ {d:'かえる',k:'',vi:'về (nhà)',f:[['かえります','','lịch sự: "tôi về"'],['かえりたい','','"tôi MUỐN về"'],['かえろう','','RỦ: "mình về thôi!"'],['かえらない','','"không về"'],['かえる','','nói thân mật']]},
+ {d:'かう',k:'',vi:'mua',f:[['かいます','','lịch sự: "tôi mua"'],['かいたい','','"tôi MUỐN mua"'],['かおう','','RỦ: "mình mua đi!"'],['かわない','','"không mua"'],['かう','','nói thân mật']]}
+];
+const VQ=[
+ {sit:'Bạn muốn rủ bạn trai cùng lên tàu. Nói gì?',a:'のろう',c:['のろう','のりたい','のります','のらない']},
+ {sit:'Bạn nói với nhân viên nhà ga: "Tôi muốn đi đến Tsu."',a:'津に いきたいです',c:['津に いきたいです','津に いこう','津に いかない','津に いく']},
+ {sit:'Trễ rồi. Bạn rủ bạn trai: "Mình về thôi!"',a:'かえろう',c:['かえろう','かえりたい','かえります','かえらない']},
+ {sit:'Bạn nói lịch sự: "Tôi xuống ở ga Tsu."',a:'津で おります',c:['津で おります','津で おりよう','津で おりたい','津で おりない']},
+ {sit:'Bạn nói với bạn trai (thân mật): "Em mua vé nhé."',a:'きっぷ、かうね',c:['きっぷ、かうね','きっぷ、かいます','きっぷ、かわない','きっぷ、かおうか']},
+ {sit:'Bạn nói: "Hôm nay tôi KHÔNG đi tàu."',a:'きょうは でんしゃに のらない',c:['きょうは でんしゃに のらない','きょうは でんしゃに のろう','きょうは でんしゃに のりたい','きょうは でんしゃに のる']},
+ {sit:'Bạn muốn hỏi: "Tàu này có đi Tsu không?"',a:'この でんしゃは 津に いきますか',c:['この でんしゃは 津に いきますか','この でんしゃは 津に いこう','この でんしゃは 津に いきたい','この でんしゃは 津に いかない']}
+];
+const PHR=[
+ ['津まで いくらですか。','Đến Tsu bao nhiêu tiền?'],
+ ['なん番線ですか。','Đường ray số mấy?'],
+ ['この でんしゃは 津に いきますか。','Tàu này có đi Tsu không?'],
+ ['大阪に いきたいです。','Tôi muốn đi Osaka.'],
+ ['ICOCAに チャージしたいです。','Tôi muốn nạp tiền vào ICOCA.'],
+ ['とっきゅうけんを ください。','Cho tôi vé 特急券.']
+];
+/* ---------- more scenes (same build as the train: words, forms, quiz, practice talk) ---------- */
+W.forEach(w=>{w.sc=w.sc||'train'});V.forEach(v=>{v.sc=v.sc||'train'});VQ.forEach(q=>{q.sc=q.sc||'train'});ADJ.forEach(a=>{a.sc=a.sc||'train'});
+const DLG=[];
+/* word + its fill-in question: [id,pos,word,vietnamese,sentence,trap(not a word, or ''),close-but-wrong,clearly wrong,sentence in vietnamese,answer form (if not the word itself),also-correct {choice:[vi,ja]}] */
+const PICS=["c_coffee", "c_hashi", "c_menu", "c_mizu", "c_mochikaeri", "c_ocha", "c_oishii", "c_okaikei", "d_date", "d_eiga", "d_miru", "f_atsui", "f_byouin", "f_itai", "f_kusuri", "f_nemui", "f_nodo", "f_samui", "f_suita", "k_gohan", "k_tsukareta", "s_fukuro", "s_genkin", "s_kaado", "s_okane", "s_reji", "m_ureshii", "m_okoru", "m_kanashii", "m_suki", "m_bikkuri", "m_sabishii", "m_kowai", "d_ganbatte", "d_shashin", "d_tanjoubi", "d_umi", "d_suizokukan", "d_tewotsunagu", "k_sentaku", "d_eigakan", "k_neru", "k_souji", "k_terebi", "c_yasai", "d_tsukuru", "d_ame", "k_ofuro", "k_sumaho", "d_kasa", "d_kouen", "s_conveni", "s_super", "c_niku", "c_sakana", "d_present", "d_yama", "k_okiru", "d_kuruma", "k_kaze", "c_ice", "s_receipt", "d_ryokou", "k_benkyou", "d_denwa", "k_ie"];
+function addWords(sc,rows){rows.forEach(([id,p,ja,vi,s,tr,near,bad,svi,ans,alt])=>{W.push({id,p,ja,k:ja,vi,sc,img:PICS.includes(id)?id:undefined});const a=ans||ja;const c=[a];if(tr)c.push(tr);c.push(near,bad);if(c.length<4)c.push(W.filter(x=>x.sc===sc&&x.ja!==ja&&!c.includes(x.ja))[0].ja);Q.push({w:id,s,c,tr:tr?[tr]:[],vi:svi,alt})})}
+const vf=(sc,d,vi,[masu,tai,you,nai,ta])=>V.push({sc,d,k:'',vi,f:[[masu,'','lịch sự: "tôi '+vi+'"'],[tai,'','"tôi MUỐN '+vi+'"'],[you,'','RỦ: "mình '+vi+' đi!"'],[nai,'','"KHÔNG '+vi+'"'],[d,'','nói thân mật'],[ta,'','ĐÃ '+vi+' (thân mật)']]});
+const af=(sc,d,p,vi,[nai,ta,desu])=>ADJ.push({sc,d,k:d,p,vi,f:[[d,'','bây giờ: '+vi],[nai,'','KHÔNG '+vi],[ta,'','ĐÃ '+vi],[desu,'','lịch sự']]});
+const addVQ=(sc,sit,a,...wrong)=>VQ.push({sc,sit,a,c:[a,...wrong]});
+const dl=(sc,sit,say,c,ex,alt)=>DLG.push({sc,sit,say,c,r:c[0],ex,alt});
+Object.assign(EXTRA,{'くる':'đến','ごはん':'cơm, bữa ăn','おはよう':'chào buổi sáng (thân mật)','いくつ':'bao nhiêu cái / mấy tuổi','カート':'xe đẩy hàng','います':'có (người, con vật)','ふたつ':'hai cái (đồ vật)','びよういん':'tiệm làm tóc (khác びょういん!)','きらい':'ghét','おごった':'đã bao, đã trả tiền giùm','じこく':'giờ (thời khắc)','ごくろうさま':'vất vả rồi (nói với người dưới)','ちょうだい':'cho em (thân mật)','いいね':'hay đấy, được đấy','あった':'đã gặp','おやすみなさい':'chúc ngủ ngon (lịch sự)','しつれいします':'xin phép (khi vào phòng)','ごちそうさまでした':'cảm ơn vì bữa ăn','いただきます':'mời (trước khi ăn)','わかった':'hiểu rồi','ちょっと まって':'đợi chút (thân mật)'});
+
+/* デート */
+addWords('date',[
+ ['d_au','v','あう','gặp','えきで 7じに ＿＿＿。','あふ','かう','えいが','Gặp nhau ở ga lúc 7 giờ.'],
+ ['d_iku','v','いく','đi','いっしょに えいがに ＿＿＿？','いぐ','のむ','みせ','Cùng đi xem phim không?'],
+ ['d_matsu','v','まつ','đợi','おくれて ごめん！ ＿＿＿？','まっだ','あった','みせ','Xin lỗi đến trễ! Có đợi lâu không?','まった'],
+ ['d_taberu','v','たべる','ăn','おなか すいた。なにか ＿＿＿？','たぺる','みる','えいが','Đói bụng rồi. Ăn gì không?'],
+ ['d_nomu','v','のむ','uống','のど かわいた。おちゃ ＿＿＿？','のぬ','たべる','みせ','Khát nước. Uống trà không?'],
+ ['d_kau','v','かう','mua','この ふく、かわいい！ ＿＿＿？','がう','のむ','えいが','Cái áo này dễ thương! Mua không?'],
+ ['d_miru','v','みる','xem, nhìn','こんど いっしょに えいが ＿＿＿？','みゆ','のむ','みせ','Lần tới cùng xem phim không?'],
+ ['d_kaeru','v','かえる','về (nhà)','もう おそいね。そろそろ ＿＿＿？','がえる','いく','あう','Muộn rồi nhỉ. Về thôi?','',{'いく':['Cũng đúng! "Đi thôi" cũng được. Nhưng muộn rồi thì thường nói かえる (về).','これも せいかい！でも おそい ときは ふつう「かえる」。']}],
+ ['d_eiga','n','えいが','phim','にちようびに ＿＿＿を みに いこう。','えいか','ごはん','まつ','Chủ nhật đi xem phim nhé.'],
+ ['d_mise','n','みせ','cửa hàng, quán','この ＿＿＿の ケーキ、おいしいよ。','みぜ','えいが','あう','Bánh của quán này ngon lắm.'],
+ ['d_issho','adv','いっしょに','cùng nhau','＿＿＿ かえろう。','いっしよに','えいが','まつ','Cùng về nhé.'],
+ ['d_date','n','デート','hẹn hò','あしたは ゆうくんと ＿＿＿です。','デード','みせ','のむ','Ngày mai hẹn hò với Yuu-kun.'],
+ ['d_mattete','exp','まってて','đợi nhé, chờ em/anh nhé (thân mật)','すぐ いくから、えきで ＿＿＿ね。','まっでて','あった','えいが','Em đến ngay, đợi ở ga nhé.'],
+ ['d_doko','n','どこ','ở đâu','あした ＿＿＿ いく？','どご','いつ','えいが','Mai đi đâu?'],
+ ['d_itsu','n','いつ','khi nào','こんど ＿＿＿ あえる？','いず','どこ','みせ','Lần tới khi nào gặp được?'],
+ ['d_hima','na','ひま','rảnh','あした ＿＿＿？ いっしょに あそぼう。','びま','いつ','えいが','Mai rảnh không? Cùng đi chơi nhé.'],
+ ['d_shashin','n','しゃしん','ảnh','いっしょに ＿＿＿ とろう！','しやしん','えいが','まつ','Cùng chụp ảnh nhé!'],
+ ['d_kawaii','ia','かわいい','dễ thương','この ふく、＿＿＿！','がわいい','きれい','あう','Cái áo này dễ thương quá!','',{'きれい':['Cũng đúng! きれい = đẹp. Đồ dễ thương thì nói かわいい.','これも せいかい！']}],
+ ['d_kirei','na','きれい','đẹp','みて！ はなが ＿＿＿ね。','きでい','かわいい','まつ','Nhìn kìa! Hoa đẹp nhỉ.','',{'かわいい':['Cũng đúng! Hoa nhỏ dễ thương cũng nói かわいい.','これも せいかい！']}],
+ ['d_present','n','プレゼント','quà','たんじょうびに ＿＿＿を あげる。','プレセント','しゃしん','のむ','Tặng quà vào sinh nhật.'],
+ ['d_tanjoubi','n','たんじょうび','sinh nhật','＿＿＿ おめでとう！','たんじょうぴ','プレゼント','かえる','Chúc mừng sinh nhật!'],
+ ['d_asobu','v','あそぶ','đi chơi','にちようび、いっしょに ＿＿＿？','あそふ','まつ','しゃしん','Chủ nhật cùng đi chơi không?'],
+ ['d_kondo','n','こんど','lần tới','きょうは ありがとう。＿＿＿ また あおうね。','こんと','いつ','プレゼント','Hôm nay cảm ơn nhé. Lần tới lại gặp nhé.'],
+['d_aitai','exp','あいたい','muốn gặp, nhớ','ゆうくん、はやく ＿＿＿な。','あいだい','かいたい','しゃしん','Yuu-kun, em muốn gặp anh sớm.'],
+['d_daisuki','na','だいすき','rất thích, yêu','ゆうくん、＿＿＿！','だいずき','ひま','みせ','Yuu-kun, em yêu anh!'],
+['d_tanoshimi','n','たのしみ','mong chờ','あしたの デート、＿＿＿だね！','だのしみ','ひま','かえる','Mong buổi hẹn ngày mai quá!'],
+['d_machiawase','n','まちあわせ','hẹn gặp (chỗ, giờ)','＿＿＿は えきの まえで いい？','まちあわぜ','デート','のむ','Chỗ hẹn gặp ở trước ga được không?'],
+['d_mae','n','まえ','phía trước','えきの ＿＿＿で まってるね。','まい','あと','のむ','Em đợi ở trước ga nhé.'],
+['d_okureru','v','おくれる','đến trễ','ごめん、10ぷん ＿＿＿。','おぐれる','まつ','しゃしん','Xin lỗi, em sẽ trễ 10 phút.'],
+['d_tsuita','exp','ついた','đến nơi rồi','いま えきに ＿＿＿よ！','づいた','かえる','えいが','Giờ em đến ga rồi!'],
+['d_tsukiau','v','つきあう','hẹn hò, yêu nhau','ふたりは いま ＿＿＿ いる。','つきあつて','まって','えいが','Hai người đang hẹn hò.','つきあって'],
+['d_kareshi','n','かれし','bạn trai','ゆうくんは わたしの ＿＿＿です。','がれし','かのじょ','みせ','Yuu-kun là bạn trai của em.'],
+['d_kanojo','n','かのじょ','bạn gái','ニャンは ゆうくんの ＿＿＿です。','かのぞ','かれし','えいが','Nhàn là bạn gái của Yuu-kun.'],
+['d_tomodachi','n','ともだち','bạn bè','きょうは ＿＿＿と ごはんを たべる。','どもだち','プレゼント','まつ','Hôm nay em ăn cơm với bạn.'],
+['d_kouen','n','こうえん','công viên','＿＿＿を さんぽ しよう。','ごうえん','えいが','のむ','Đi dạo công viên nhé.'],
+['d_sanpo','n','さんぽ','đi dạo','ごはんの あと、すこし ＿＿＿ しない？','さんぼ','しゃしん','たべる','Ăn xong, đi dạo chút không?'],
+['d_eigakan','n','えいがかん','rạp chiếu phim','＿＿＿で えいがを みる。','えいかがん','こうえん','のむ','Xem phim ở rạp.'],
+['d_suizokukan','n','すいぞくかん','thủy cung','＿＿＿で さかなを みよう。','すいぞくがん','えいがかん','たべる','Xem cá ở thủy cung nhé.'],
+['d_umi','n','うみ','biển','なつは ＿＿＿で およぎたい。','','やま','かれし','Mùa hè em muốn bơi ở biển.'],
+['d_yama','n','やま','núi','＿＿＿に のぼろう。','','うみ','プレゼント','Leo núi nhé.'],
+['d_kuruma','n','くるま','xe ô tô','ゆうくんは ＿＿＿が ないから、でんしゃで いく。','ぐるま','こうえん','のむ','Yuu-kun không có ô tô nên đi tàu.'],
+['d_omiyage','n','おみやげ','quà lưu niệm','りょこうの ＿＿＿を かう。','おみあげ','まちあわせ','まつ','Mua quà lưu niệm du lịch.','',{'プレゼント':['Cũng đúng!','これも せいかい！']}],
+['d_ryokou','n','りょこう','du lịch','こんど いっしょに ＿＿＿ いこう。','りょごう','しゃしん','たべる','Lần tới cùng đi du lịch nhé.'],
+['d_yotei','n','よてい','kế hoạch, lịch','しゅうまつ、なにか ＿＿＿ ある？','よでい','まえ','かう','Cuối tuần có lịch gì không?'],
+['d_shuumatsu','n','しゅうまつ','cuối tuần','＿＿＿は どこか いこう。','しゅまつ','まえ','のむ','Cuối tuần đi đâu đó nhé.'],
+['d_yasumi','n','やすみの ひ','ngày nghỉ','あしたは ＿＿＿だから、いっしょに あそぼう。','やずみの ひ','よてい','かう','Mai được nghỉ làm nên đi chơi nhé.'],
+['d_niau','v','にあう','hợp, hợp với','その ふく、よく ＿＿＿ね。','にやう','かう','えいが','Cái áo đó rất hợp với em.'],
+['d_kakkoii','ia','かっこいい','đẹp trai, ngầu','ゆうくん、きょう ＿＿＿ね！','かっこうい','ひま','まつ','Yuu-kun hôm nay đẹp trai nhỉ!'],
+['d_yasashii','ia','やさしい','hiền, tốt bụng','ゆうくんは いつも ＿＿＿。','やさじい','ひま','のむ','Yuu-kun lúc nào cũng hiền.','',{'かっこいい':['Cũng đúng!','これも せいかい！']}],
+['d_tewotsunagu','exp','てを つなぐ','nắm tay','さむいね。＿＿＿？','てを つなく','しゃしん','いくら','Lạnh nhỉ. Nắm tay không?'],
+['d_denwa','n','でんわ','điện thoại, gọi điện','よる ＿＿＿ するね。','でんは','しゃしん','たべる','Tối em gọi điện nhé.'],
+['d_line','n','ライン','LINE (nhắn tin)','ついたら ＿＿＿ してね。','ラーン','こうえん','えいが','Đến nơi thì nhắn LINE nhé.','',{'でんわ':['Cũng đúng! Gọi điện cũng được.','これも せいかい！']}],
+['d_henji','n','へんじ','trả lời (tin nhắn)','ごめん、＿＿＿ おそく なった。','へんぢ','ライン','かう','Xin lỗi, em trả lời muộn.'],
+['d_ganbatte','exp','がんばって','cố lên','あした しごと？ ＿＿＿！','かんばって','ごめんね','しゃしん','Mai đi làm à? Cố lên!'],
+['d_kiwotsukete','exp','きを つけて','cẩn thận nhé','よる おそいから、＿＿＿ かえってね。','きを つげて','がんばって','いくら','Khuya rồi, về cẩn thận nhé.'],
+['d_matane','exp','またね','hẹn gặp lại','きょうは ありがとう。＿＿＿！','まだね','いただきます','いくら','Hôm nay cảm ơn nhé. Hẹn gặp lại!','',{'おやすみ':['Cũng đúng! Buổi tối nói おやすみ cũng được.','これも せいかい！']}],
+['d_mukae','n','むかえ','đón','えきまで ＿＿＿に いくね。','むがえ','まえ','しゃしん','Anh ra ga đón em nhé.'],
+['d_okuru','v','おくる','đưa (về), gửi','いえまで ＿＿＿よ。','おぐる','かう','えいが','Anh đưa em về nhà nhé.'],
+['d_tsugi','n','つぎ','lần sau, tiếp theo','＿＿＿は どこ いく？','づぎ','まえ','のむ','Lần sau đi đâu?','',{'こんど':['Cũng đúng! こんど cũng là lần tới.','これも せいかい！']}],
+['d_hayaku','adv','はやく','sớm, nhanh','＿＿＿ あいたい！','ばやく','おそく','しゃしん','Muốn gặp sớm!'],
+['d_osoi','ia','おそい','muộn, chậm','もう ＿＿＿から かえろう。','おぞい','はやい','プレゼント','Muộn rồi, về thôi.'],
+['d_tenki','n','てんき','thời tiết','あしたの ＿＿＿は どう？ あめ？','てんぎ','よてい','かう','Thời tiết mai thế nào? Mưa à?'],
+['d_ame','n','あめ','mưa','＿＿＿だから、かさを もって いこう。','あべ','てんき','のむ','Trời mưa nên mang ô đi.'],
+['d_kasa','n','かさ','ô, dù','あめだね。＿＿＿ ある？','がさ','くるま','たべる','Mưa nhỉ. Có ô không?'],
+['d_ryouri','n','りょうり','món ăn, nấu ăn','ニャンの ＿＿＿、おいしい！','りょおり','しゃしん','まつ','Món ăn của Nhàn ngon!'],
+['d_tsukuru','v','つくる','làm, nấu','こんど ベトナムりょうりを ＿＿＿ね。','づくる','みる','えいが','Lần tới em nấu món Việt nhé.'],
+['d_oishisou','exp','おいしそう','trông ngon quá','わあ、この ケーキ ＿＿＿！','おいしそお','かっこいい','まつ','Oa, bánh này trông ngon quá!']
+]);
+vf('date','つくる','làm, nấu',['つくります','つくりたい','つくろう','つくらない','つくった']);vf('date','おくれる','đến trễ',['おくれます','おくれたい','おくれよう','おくれない','おくれた']);af('date','かっこいい','ia','đẹp trai',['かっこよくない','かっこよかった','かっこいいです']);af('date','やさしい','ia','hiền',['やさしくない','やさしかった','やさしいです']);
+vf('date','あそぶ','đi chơi',['あそびます','あそびたい','あそぼう','あそばない','あそんだ']);af('date','かわいい','ia','dễ thương',['かわいくない','かわいかった','かわいいです']);
+[['いく','đi',['いきます','いきたい','いこう','いかない','いった']],['かえる','về',['かえります','かえりたい','かえろう','かえらない','かえった']],['たべる','ăn',['たべます','たべたい','たべよう','たべない','たべた']],['のむ','uống',['のみます','のみたい','のもう','のまない','のんだ']],['みる','xem',['みます','みたい','みよう','みない','みた']],['あう','gặp',['あいます','あいたい','あおう','あわない','あった']]].forEach(([d,vi,f])=>vf('date',d,vi,f));
+V.push({sc:'date',d:'まつ',k:'',vi:'đợi',f:[['まちます','','lịch sự: "tôi đợi"'],['まちたい','','"tôi MUỐN đợi"'],['まとう','','RỦ: "mình đợi đi!"'],['またない','','"KHÔNG đợi"'],['まつ','','nói thân mật'],['まった','','ĐÃ đợi (thân mật)'],['まってて','','"đợi em nhé" (nhờ, thân mật)']]});
+V.push({sc:'date',d:'かう',k:'',vi:'mua',f:[['かいます','','lịch sự: "tôi mua"'],['かいたい','','"tôi MUỐN mua"'],['かおう','','RỦ: "mình mua đi!"'],['かわない','','"KHÔNG mua"'],['かう','','nói thân mật'],['かった','','ĐÃ mua (thân mật)']]});
+addVQ('date','Rủ bạn trai: "Mình đi xem phim đi!"','えいが、みに いこう','えいが、みに いきたい','えいが、みに いかない','えいが、みに いきます');
+addVQ('date','Trễ rồi. Bạn rủ: "Mình về thôi!"','かえろう','かえりたい','かえります','かえらない');
+addVQ('date','Bạn nói: "Em muốn ăn ramen."','ラーメン たべたい','ラーメン たべよう','ラーメン たべない','ラーメン たべます');
+addVQ('date','Anh ấy hỏi "Uống gì không?". Bạn KHÔNG muốn uống.','のまない','のもう','のみたい','のんだ');
+addVQ('date','Nói lịch sự với nhân viên: "Tôi mua cái này."','これ、かいます','これ、かおう','これ、かわない','これ、かいたい');
+dl('date','Yuu-kun nhắn tin:','あした、ひま？',['うん、ひま！','ひまです。ありがとうございます。','さむい。','いりぐち。'],['Trả lời thân mật: うん、ひま！ = "Ừ, rảnh!"','「うん、ひま！」と くだけて こたえます。']);
+dl('date','Anh ấy rủ:','えいが みに いこう！',['いいね、いこう！','いきません。','えいがです。','おつり。'],['いいね = hay đấy. いこう = mình đi đi.','「いいね」＋「いこう」で OK。']);
+dl('date','Ở quán, anh ấy hỏi:','なに たべる？',['ラーメン たべたい！','たべません です。','なに たべる？','でぐち。'],['〜たい = muốn. ラーメン たべたい = "Em muốn ăn ramen".','「〜たい」で したい ことを いいます。']);
+dl('date','Anh ấy đến trễ và nói:','おくれて ごめん！',['だいじょうぶ！','いただきます。','おくれます。','きっぷ。'],['だいじょうぶ = không sao đâu.','「だいじょうぶ」は "Không sao"。']);
+dl('date','Muộn rồi, bạn muốn về. Bạn nói:','',['そろそろ かえろう。','かえりません。','いってきます。','いらっしゃいませ。'],['そろそろ = sắp đến lúc. かえろう = mình về thôi.','「そろそろ かえろう」で かえる ことを さそいます。']);
+dl('date','Về đến nhà, bạn nhắn cho anh ấy:','',['きょう たのしかった！ありがとう！','たのしい ですか？','いくらですか？','さようなら。'],['たのしかった = đã rất vui (quá khứ của たのしい).','「たのしかった」は たのしい の かこ。']);
+
+dl('date','Bạn sắp đến trễ. Nhắn cho anh ấy:','',['ごめん、ちょっと おくれる！','ごめん、ちょっと はやい！','おくれて ください。','いってきます。'],['おくれる = đến trễ. ちょっと おくれる = sẽ trễ một chút.','「ちょっと おくれる」＝ すこし おそく つく。']);
+dl('date','Anh ấy nhắn:','いま どこ？',['もう すぐ つくよ！','どこですか？','つきました ください。','またね。'],['もう すぐ = sắp. つく = đến nơi.','「もう すぐ つく」＝ すぐ つきます。']);
+dl('date','Bạn đến ga trước. Bạn nhắn:','',['えきに ついたよ。まってるね。','えきに ついて ください。','えきに いきません。','えきです か。'],['ついた = đã đến. まってるね = em đang đợi nhé.','「ついたよ」「まってるね」。']);
+dl('date','Anh ấy đến muộn, bạn đói. Bạn hỏi:','',['さきに たべても いい？','さきに たべないで。','あとで たべました。','いただきますか。'],['〜ても いい？ = … được không? さきに = trước.','「〜ても いい？」で きいて みる。']);
+dl('date','Anh ấy nói:','あとで でんわするね。',['うん、まってる！','うん、でんわした。','いいえ、でんわです。','いらっしゃいませ。'],['あとで = lát nữa. まってる = em đợi.','「まってる」で こたえる。']);
+dl('date','Chia tay ở ga, bạn nói:','',['きを つけて かえってね。','きを つけないで。','いってらっしゃいませ。','かえりたくないですか。'],['きを つけて = cẩn thận nhé.','「きを つけて かえってね」。']);
+dl('date','Anh ấy hỏi:','こんど どこ いきたい？',['うみに いきたい！','うみに いきました。','うみが いくたい。','うみ ください。'],['〜に いきたい = muốn đi ~.','「〜に いきたい」。']);
+dl('date','Anh ấy khen áo của bạn:','その ふく、にあうね。',['ほんと？ うれしい！','そうですね、にあいます。','いいえ、ふくです。','ふく ください。'],['ほんと？ = thật không? うれしい = vui.','「ほんと？ うれしい！」で よろこぶ。']);
+dl('date','Bạn muốn chụp ảnh cùng. Bạn nói:','',['いっしょに しゃしん とろう！','しゃしんを とって くださいか。','しゃしん とりません。','しゃしんです。'],['〜よう / 〜ろう = rủ cùng làm.','「とろう」＝ いっしょに とる。']);
+dl('date','Bạn cần đợi một chút. Bạn nói:','',['ちょっと まってて！','ちょっと まった。','まちません。','まって いきます。'],['まってて = đợi em nhé (nhờ).','「まってて」＝ まって いて ください。']);
+dl('date','Anh ấy làm việc vất vả. Bạn nói:','',['むりしないでね。','むりして ください。','だいじょうぶですか、むり。','がんばりません。'],['むりしないで = đừng cố quá sức.','「むりしないで」＝ がんばりすぎないで。']);
+
+/* まいにちの かいわ */
+addWords('kaiwa',[
+ ['k_kyou','n','きょう','hôm nay','＿＿＿ なに した？','ぎょう','あした','えいが','Hôm nay đã làm gì?'],
+ ['k_ashita','n','あした','ngày mai','＿＿＿ なんじに おきる？','あじた','きのう','ごはん','Ngày mai mấy giờ dậy?'],
+ ['k_kinou','n','きのう','hôm qua','＿＿＿ よく ねた？','きのお','あした','しごと','Hôm qua ngủ ngon không?'],
+ ['k_nani','n','なに','cái gì','きょう ＿＿＿ した？','なね','なんじ','ねる','Hôm nay đã làm gì?'],
+ ['k_nanji','n','なんじ','mấy giờ','＿＿＿に かえる？','なんし','なに','ごはん','Mấy giờ về?'],
+ ['k_gohan','n','ごはん','cơm, bữa ăn','＿＿＿ たべた？','ごばん','しごと','あした','Ăn cơm chưa?'],
+ ['k_shigoto','n','しごと','công việc','あしたも ＿＿＿？','しこと','ごはん','きのう','Mai cũng đi làm à?'],
+ ['k_neru','v','ねる','ngủ','つかれた。もう ＿＿＿ね。','ねう','おきる','なに','Mệt rồi. Em đi ngủ đây nhé.'],
+ ['k_okiru','v','おきる','thức dậy','あしたは あさ 6じに ＿＿＿。','おぎる','きのう','なに','Mai em dậy lúc 6 giờ sáng.'],
+ ['k_tsukareta','exp','つかれた','mệt rồi','しごと、たくさん した。＿＿＿〜。','つかれだ','きょう','なんじ','Làm nhiều việc quá. Mệt rồi~.'],
+ ['k_daijoubu','na','だいじょうぶ','không sao, ổn','「つかれてない？」「うん、＿＿＿。」','だいじょうふ','なんじ','ごはん','"Có mệt không?" "Ừ, không sao."'],
+ ['k_oyasumi','exp','おやすみ','chúc ngủ ngon','もう ねるね。＿＿＿！','おやずみ','おはよう','しごと','Em ngủ đây. Chúc ngủ ngon!'],
+['k_asa','n','あさ','buổi sáng','＿＿＿ごはん、なに たべた？','あざ','よる','ねる','Bữa sáng đã ăn gì?'],
+['k_hiru','n','ひる','buổi trưa','＿＿＿ごはんは しごとの ところで たべる。','びる','いえ','おきる','Cơm trưa ăn ở chỗ làm.','',{'あさ':['Cũng đúng!','これも せいかい！']}],
+['k_yoru','n','よる','buổi tối','＿＿＿ 10じに ねる。','よろ','いえ','しごと','Tối 10 giờ ngủ.'],
+['k_ima','n','いま','bây giờ','＿＿＿ なに してる？','いな','きのう','ねる','Bây giờ đang làm gì?'],
+['k_ie','n','いえ','nhà','しごとが おわったら ＿＿＿に かえる。','いへ','あさ','おきる','Xong việc thì về nhà.'],
+['k_heya','n','へや','phòng','＿＿＿が さむい。','べや','テレビ','なんじ','Phòng lạnh quá.','',{'いえ':['Cũng đúng!','これも せいかい！']}],
+['k_ofuro','n','おふろ','bồn tắm, tắm','＿＿＿に はいって ねる。','おふろう','テレビ','きのう','Tắm rồi đi ngủ.'],
+['k_sentaku','n','せんたく','giặt đồ','あめだから ＿＿＿が かわかない。','ぜんたく','テレビ','なんじ','Trời mưa nên đồ giặt không khô.'],
+['k_souji','n','そうじ','dọn dẹp','へやを ＿＿＿ しよう。','そうぢ','テレビ','あした','Dọn phòng thôi.','',{'せんたく':['Cũng gần đúng, nhưng "giặt phòng" thì lạ. Phòng thì そうじ.','これも せいかい？でも へやは「そうじ」。']}],
+['k_kaimono','n','かいもの','đi mua sắm','スーパーに ＿＿＿に いく。','がいもの','しごと','ねる','Đi siêu thị mua đồ.'],
+['k_benkyou','n','べんきょう','học','まいにち にほんごを ＿＿＿ する。','べんきょ','テレビ','おきる','Mỗi ngày học tiếng Nhật.'],
+['k_nihongo','n','にほんご','tiếng Nhật','＿＿＿は むずかしい？','にほんこ','テレビ','ねる','Tiếng Nhật khó không?'],
+['k_muzukashii','ia','むずかしい','khó','この ことば、ちょっと ＿＿＿。','むすかしい','げんき','ごはん','Từ này hơi khó.','',{'かんたん':['Cũng đúng về ngữ pháp! かんたん = dễ.','これも せいかい！']}],
+['k_kantan','na','かんたん','dễ, đơn giản','この もんだいは ＿＿＿！ すぐ わかった。','がんたん','むずかしい','ねる','Câu này dễ! Hiểu ngay.'],
+['k_isogashii','ia','いそがしい','bận','きょうは しごとが ＿＿＿。','いそかしい','げんき','あした','Hôm nay việc bận.'],
+['k_dekakeru','v','でかける','ra ngoài','これから ＿＿＿ね。','でがける','ねる','きのう','Giờ em ra ngoài nhé.'],
+['k_ittekimasu','exp','いってきます','em đi đây','（いえを でる とき）「＿＿＿！」','いってきまず','ただいま','しごと','Khi ra khỏi nhà: "Em đi đây!"'],
+['k_itterasshai','exp','いってらっしゃい','đi nhé (người ở nhà nói)','ゆうくん「いってきます！」ニャン「＿＿＿！」','いってらしゃい','おかえり','ごはん','"Anh đi đây!" "Anh đi nhé!"'],
+['k_tadaima','exp','ただいま','em về rồi','（いえに かえった とき）「＿＿＿！」','だだいま','いってきます','なに','Khi về đến nhà: "Em về rồi!"'],
+['k_okaeri','exp','おかえり','mừng về nhà','ゆうくん「ただいま！」ニャン「＿＿＿！」','おがえり','いってらっしゃい','ねる','"Anh về rồi!" "Mừng anh về!"'],
+['k_ohayou','exp','おはよう','chào buổi sáng','あさ おきて「＿＿＿！」','おはよお','おやすみ','しごと','Sáng dậy: "Chào buổi sáng!"'],
+['k_otsukare','exp','おつかれさま','vất vả rồi','しごと おわった？ ＿＿＿！','おつがれさま','おやすみ','なんじ','Xong việc rồi à? Vất vả rồi!'],
+['k_dou','n','どう','thế nào','しごと、＿＿＿だった？','どお','いま','ねる','Công việc hôm nay thế nào?'],
+['k_nande','n','なんで','tại sao','＿＿＿ おこってるの？','なんぜ','なんじ','ごはん','Tại sao lại giận?'],
+['k_dare','n','だれ','ai','この ひと ＿＿＿？','だで','いま','ねる','Người này là ai?'],
+['k_mou','adv','もう','đã... rồi','＿＿＿ ごはん たべた？','もお','いま','しごと','Đã ăn cơm rồi à?'],
+['k_mada','adv','まだ','chưa, vẫn','ううん、＿＿＿ たべてない。','まだあ','もう','ねる','Không, em chưa ăn.'],
+['k_onakaippai','exp','おなか いっぱい','no rồi','たくさん たべた。＿＿＿！','おなか いっばい','つかれた','あした','Ăn nhiều rồi. No quá!'],
+['k_terebi','n','テレビ','tivi','よる ＿＿＿を みる。','テレピ','へや','おきる','Tối xem tivi.'],
+['k_sumaho','n','スマホ','điện thoại (smartphone)','＿＿＿の じゅうでんが ない！','スマポ','テレビ','あした','Điện thoại hết pin rồi!'],
+['k_genki','na','げんき','khỏe','＿＿＿？ かぜ ひいてない？','げんぎ','いそがしい','テレビ','Khỏe không? Không bị cảm chứ?'],
+['k_kaze','n','かぜ','cảm cúm','＿＿＿を ひいた。はなみずが でる。','がぜ','げんき','テレビ','Bị cảm rồi. Sổ mũi.']
+]);
+vf('kaiwa','でかける','ra ngoài',['でかけます','でかけたい','でかけよう','でかけない','でかけた']);af('kaiwa','いそがしい','ia','bận',['いそがしくない','いそがしかった','いそがしいです']);af('kaiwa','むずかしい','ia','khó',['むずかしくない','むずかしかった','むずかしいです']);
+[['ねる','ngủ',['ねます','ねたい','ねよう','ねない','ねた']],['おきる','dậy',['おきます','おきたい','おきよう','おきない','おきた']],['する','làm',['します','したい','しよう','しない','した']]].forEach(([d,vi,f])=>vf('kaiwa',d,vi,f));
+addVQ('kaiwa','Hỏi anh ấy: "Hôm nay anh đã làm gì?"','きょう なに した？','きょう なに しよう？','きょう なに しない？','きょう なに したい？');
+addVQ('kaiwa','Bạn nói: "Hôm qua em ngủ lúc 11 giờ."','きのう 11じに ねた','きのう 11じに ねよう','きのう 11じに ねない','きのう 11じに ねたい');
+addVQ('kaiwa','Bạn rủ: "Ngủ thôi!"','ねよう','ねた','ねない','ねます');
+addVQ('kaiwa','Nói lịch sự: "Sáng mai tôi dậy lúc 6 giờ."','あした 6じに おきます','あした 6じに おきよう','あした 6じに おきた','あした 6じに おきない');
+dl('kaiwa','Yuu-kun về nhà và hỏi:','きょう なに した？',['しごと したよ。','しごと しよう。','いらっしゃいませ。','あしたです。'],['した = đã làm. しごと したよ = "Em đã đi làm."','「した」は する の かこ。']);
+dl('kaiwa','Anh ấy hỏi:','つかれてない？',['ちょっと つかれた。','だいじょうぶ。','つかれましょう。','いくらですか。'],['ちょっと つかれた = hơi mệt.','「ちょっと つかれた」で こたえます。'],{'だいじょうぶ。':['Cũng đúng! だいじょうぶ = không sao, không mệt.','これも せいかい！「だいじょうぶ」＝ つかれて いない。']});
+dl('kaiwa','Anh ấy hỏi:','ごはん たべた？',['うん、たべた。','まだ たべてない。','たべるでした。','おつり。'],['たべた = đã ăn rồi.','「たべた」＝ もう たべた。'],{'まだ たべてない。':['Cũng đúng! まだ たべてない = chưa ăn.','これも せいかい！「まだ たべてない」＝ まだ。']});
+dl('kaiwa','Bạn muốn hỏi: "Mấy giờ anh về?"','',['なんじに かえる？','なにに かえる？','いつ かえりましたか？','かえろう。'],['なんじ = mấy giờ. Lên giọng ở cuối ↗ là câu hỏi.','「なんじに かえる？」さいごを あげます。']);
+dl('kaiwa','Trước khi đi ngủ, bạn nói:','',['おやすみ！','おはよう！','いただきます！','いってきます！'],['おやすみ = chúc ngủ ngon. おはよう là buổi sáng.','ねる まえは「おやすみ」。']);
+dl('kaiwa','Buổi sáng, anh ấy nói:','おはよう！よく ねた？',['うん、よく ねた！','うん、よく ねよう。','おやすみ。','ねません。'],['ねた = đã ngủ. よく ねた = ngủ ngon.','「よく ねた」＝ ぐっすり ねた。']);
+
+dl('kaiwa','Bạn sắp về muộn. Bạn nhắn:','',['きょう ちょっと おそく なる。','きょう はやく ねた。','おそいですか。','おかえり。'],['おそく なる = sẽ muộn.','「おそく なる」＝ かえるのが おそい。']);
+dl('kaiwa','Anh ấy về nhà:','ただいま！',['おかえり！','いってらっしゃい！','ただいま！','おやすみ！'],['ただいま ↔ おかえり.','「ただいま」には「おかえり」。']);
+dl('kaiwa','Bạn ra khỏi nhà. Bạn nói:','',['いってきます！','いってらっしゃい！','おかえり！','ただいま！'],['いってきます = em đi đây.','でかける ときは「いってきます」。']);
+dl('kaiwa','Anh ấy mệt. Bạn nói:','',['ゆっくり やすんでね。','ゆっくり はたらいてね。','やすみませんか。','つかれて ください。'],['ゆっくり やすんで = nghỉ ngơi thoải mái nhé.','「ゆっくり やすんでね」。']);
+dl('kaiwa','Bạn không nghe rõ. Bạn nói:','',['もう いちど いって？','もう いって。','いちど ききました。','なに いいました。'],['もう いちど = một lần nữa.','「もう いちど いって」＝ また いって。']);
+dl('kaiwa','Bạn không hiểu một từ. Bạn hỏi:','',['これ、どういう いみ？','これ、いくら？','これ、だれ？','これ、どこ？'],['どういう いみ？ = nghĩa là gì?','「どういう いみ？」で いみを きく。']);
+dl('kaiwa','Anh ấy hỏi. Ăn gì cũng được:','なに たべたい？',['なんでも いいよ。','なにも たべない。','なにが たべました。','いただきます。'],['なんでも いい = gì cũng được.','「なんでも いいよ」。']);
+dl('kaiwa','Mai anh ấy phải dậy sớm. Bạn nói:','',['あした はやいから、はやく ねてね。','あした おそいから ねないで。','はやく おきません。','おやすみなさいでした。'],['はやく ねてね = ngủ sớm nhé.','「はやく ねてね」。']);
+dl('kaiwa','Bạn đói. Bạn rủ anh ấy:','',['おなか すいた。なにか たべない？','おなか いっぱい。たべよう。','おなか すきませんか。','たべては いけません。'],['〜ない？ (lên giọng) = rủ: … không?','「たべない？」で さそう。']);
+
+/* からだ・かんかく */
+addWords('feel',[
+ ['f_atama','n','あたま','đầu','ぼうしは ＿＿＿に かぶる。','あだま','あし','いたい','Mũ thì đội lên đầu.'],
+ ['f_onaka','n','おなか','bụng','＿＿＿が すいた。','おなが','あたま','さむい','Đói bụng.'],
+ ['f_te','n','て','tay','ごはんの まえに ＿＿＿を あらう。','','おなか','くすり','Trước khi ăn thì rửa tay.'],
+ ['f_ashi','n','あし','chân','たくさん あるいた。＿＿＿が いたい。','あぢ','て','ねむい','Đi bộ nhiều. Đau chân.'],
+ ['f_me','n','め','mắt','スマホを みすぎた。＿＿＿が つかれた。','','あし','くすり','Xem điện thoại nhiều quá. Mỏi mắt.'],
+ ['f_itai','ia','いたい','đau','あたまが ＿＿＿。','いたえ','ねむい','て','Đau đầu.'],
+ ['f_atsui','ia','あつい','nóng','きょうは ＿＿＿ね。まど あけよう。','あづい','さむい','あし','Hôm nay nóng nhỉ. Mở cửa sổ đi.'],
+ ['f_samui','ia','さむい','lạnh','＿＿＿。コートを きて いく。','さもい','あつい','め','Lạnh. Mặc áo khoác đi.'],
+ ['f_nemui','ia','ねむい','buồn ngủ','きのう ねてない。＿＿＿〜。','ねもい','いたい','くすり','Hôm qua không ngủ. Buồn ngủ quá~.'],
+ ['f_suita','exp','おなかが すいた','đói bụng','＿＿＿。なにか たべたい。','おなかが すいだ','のどが かわいた','あたま','Đói bụng. Muốn ăn gì đó.'],
+ ['f_nodo','exp','のどが かわいた','khát nước','＿＿＿。みず ちょうだい。','のどが かわいだ','おなかが すいた','て','Khát nước. Cho em nước.'],
+ ['f_byouin','n','びょういん','bệnh viện','ねつが ある。＿＿＿に いこう。','ぴょういん','びよういん','め','Bị sốt. Đi bệnh viện thôi.'],
+ ['f_kusuri','n','くすり','thuốc','ごはんの あとで ＿＿＿を のむ。','ぐすり','びょういん','あし','Uống thuốc sau bữa ăn.']
+]);
+af('feel','いたい','ia','đau',['いたくない','いたかった','いたいです']);af('feel','あつい','ia','nóng',['あつくない','あつかった','あついです']);af('feel','さむい','ia','lạnh',['さむくない','さむかった','さむいです']);af('feel','ねむい','ia','buồn ngủ',['ねむくない','ねむかった','ねむいです']);
+addVQ('feel','Bạn nói: "Hôm qua lạnh."','きのう さむかった','きのう さむい','きのう さむくない','きのう さむいです');
+addVQ('feel','Bạn nói: "Hết đau rồi."','もう いたくない','もう いたかった','もう いたい','もう いたいです');
+addVQ('feel','Hỏi anh ấy (lên giọng ↗): "Có lạnh không?"','さむい？','さむかった。','さむくない。','さむいです。');
+addVQ('feel','Nói với bác sĩ (lịch sự): "Tôi đau đầu."','あたまが いたいです','あたまが いたい？','あたまが いたかった','あたまが いたくない');
+dl('feel','Ở bệnh viện, bác sĩ hỏi:','どう しましたか？',['おなかが いたいです。','おなかが すいた。','いただきます。','おやすみ。'],['〜が いたいです = tôi đau ~ (lịch sự).','「〜が いたいです」と いいます。']);
+dl('feel','Anh ấy hỏi:','さむくない？',['ちょっと さむい。','さむいですか？','あつかったです。','くすり。'],['ちょっと さむい = hơi lạnh.','「ちょっと さむい」。']);
+dl('feel','Bạn đói. Bạn nói với anh ấy:','',['おなか すいた〜。','のど かわいた〜。','おなかが いたい。','おなか いっぱい。'],['おなか すいた = đói bụng. おなか いっぱい = no rồi.','「おなか すいた」＝ たべたい。']);
+dl('feel','Ở nhà thuốc, nhân viên hỏi:','いつから いたいですか？',['きのうからです。','あしたからです。','いたくないです。','くすりです。'],['きのうから = từ hôm qua.','「きのうから」。']);
+dl('feel','Anh ấy nói:','あたま いたい…',['だいじょうぶ？ くすり のむ？','やった！','いいね！','いただきます。'],['だいじょうぶ？ = có sao không?','「だいじょうぶ？」と きいて あげよう。']);
+
+/* へんじ */
+addWords('reply',[
+ ['r_un','exp','うん','ừ (thân mật)','ゆうくん「ごはん たべる？」ニャン「＿＿＿、たべる！」','うぬ','はい','いいえ','"Ăn cơm không?" "Ừ, ăn!"','',{'はい':['Cũng đúng! Nhưng với người yêu, nói うん thì tự nhiên hơn.','これも せいかい！でも こいびとには「うん」が しぜん。']}],
+ ['r_hai','exp','はい','vâng (lịch sự)','てんいん「ふくろ いりますか？」ニャン「＿＿＿、おねがいします。」','ばい','うん','ううん','"Cần túi không?" "Vâng, làm ơn."'],
+ ['r_uun','exp','ううん','không (thân mật)','ゆうくん「つかれた？」ニャン「＿＿＿、だいじょうぶ。」','うそん','うん','ありがとう','"Mệt không?" "Không, không sao."'],
+ ['r_iie','exp','いいえ','không (lịch sự)','てんいん「ポイントカード ありますか？」ニャン「＿＿＿、ありません。」','','いいね','ううん','"Có thẻ điểm không?" "Không, tôi không có."'],
+ ['r_wakatta','exp','わかった','hiểu rồi (thân mật)','ゆうくん「7じに えきでね。」ニャン「＿＿＿！」','わがった','わかりました','すみません','"7 giờ ở ga nhé." "Ok, hiểu rồi!"','',{'わかりました':['Cũng đúng! Nhưng với người yêu, わかった tự nhiên hơn.','これも せいかい！でも こいびとには「わかった」。']}],
+ ['r_wakarimashita','exp','わかりました','tôi hiểu rồi (lịch sự)','てんちょう「あした 9じに きて ください。」ニャン「はい、＿＿＿。」','わがりました','わかった','ごめんね','"Mai đến lúc 9 giờ nhé." "Vâng, tôi hiểu rồi."'],
+ ['r_iiyo','exp','いいよ','được thôi (thân mật)','ゆうくん「これ たべて いい？」ニャン「＿＿＿！」','いいろ','いいえ','おやすみ','"Ăn cái này được không?" "Được!"'],
+ ['r_chotto','exp','ちょっと…','hơi… (từ chối nhẹ)','ゆうくん「あした 5じに おきる？」ニャン「えー、5じは ＿＿＿」','ちょうと…','いいよ','ありがとう','"Mai dậy lúc 5 giờ?" "Ơ, 5 giờ thì hơi…"'],
+ ['r_arigatou','exp','ありがとう','cảm ơn (thân mật)','ゆうくん「これ、プレゼント。」ニャン「わあ、＿＿＿！」','ありがど','ごめんね','いいえ','"Quà nè." "Oa, cảm ơn!"'],
+ ['r_gomenne','exp','ごめんね','xin lỗi nhé (thân mật)','おくれて ＿＿＿。','こめんね','ありがとう','はい','Xin lỗi vì đến trễ nhé.'],
+ ['r_sumimasen','exp','すみません','xin lỗi, làm ơn (lịch sự)','てんいんに「＿＿＿、トイレは どこですか。」','すみまぜん','ごめんね','うん','Nói với nhân viên: "Xin lỗi, nhà vệ sinh ở đâu?"'],
+ ['r_soudane','exp','そうだね','đúng rồi nhỉ (đồng ý)','ゆうくん「きょう さむいね。」ニャン「＿＿＿。」','そうだぬ','ごめんね','すみません','"Hôm nay lạnh nhỉ." "Đúng rồi nhỉ."'],
+ ['r_tashikani','exp','たしかに','đúng thật','ゆうくん「えきまで あるくと とおいね。」ニャン「＿＿＿。バスで いこう。」','だしかに','ちょっと…','すみません','"Đi bộ ra ga xa nhỉ." "Đúng thật. Đi xe buýt đi."','',{'そうだね':['Cũng đúng! そうだね cũng là đồng ý.','これも せいかい！']}],
+ ['r_naruhodo','exp','なるほど','à, ra là vậy','ゆうくん「とっきゅうは とっきゅうけんが いるんだよ。」ニャン「＿＿＿！」','なるぽど','ごめんね','いいえ','"Tàu tốc hành cần vé tốc hành đấy." "À, ra là vậy!"'],
+ ['r_tabun','adv','たぶん','có lẽ, chắc là','ゆうくん「あした あめ ふる？」ニャン「＿＿＿ ふる。」','だぶん','うん','ありがとう','"Mai có mưa không?" "Chắc là mưa."'],
+ ['r_sokka','exp','そっか','vậy à','ゆうくん「きょう しごと やすみに なった。」ニャン「＿＿＿！ じゃあ あそぼう。」','そか','ごめんね','すみません','"Hôm nay anh được nghỉ." "Vậy à! Thế đi chơi đi."'],
+ ['r_hontou','exp','ほんと？','thật không?','ゆうくん「たからくじ あたった！」ニャン「えっ、＿＿＿」','ほんど？','いいよ','いいえ','"Anh trúng xổ số rồi!" "Hả, thật không?"'],
+ ['r_iine','exp','いいね','hay đấy','ゆうくん「こんど うみに いこう。」ニャン「＿＿＿！」','いいぬ','いいえ','ごめんね','"Lần tới đi biển nhé." "Hay đấy!"','',{'いいよ':['Cũng đúng! いいよ = được thôi.','これも せいかい！']}],
+ ['r_sounanda','exp','そうなんだ','thế à, ra vậy','ゆうくん「きのう はやく ねたよ。」ニャン「＿＿＿。」','そうなんた','いいよ','いいえ','"Hôm qua anh ngủ sớm." "Thế à."'],
+ ['r_hee','exp','へえ','ồ (ngạc nhiên)','ゆうくん「この みせ、100ねん まえから あるんだって。」ニャン「＿＿＿、すごい！」','ヘえ','いいえ','すみません','"Quán này có từ 100 năm trước đấy." "Ồ, giỏi thật!"']
+]);
+const PAIRS={reply:[['うん','はい','ừ / vâng'],['ううん','いいえ','không'],['わかった','わかりました','hiểu rồi'],['いいよ','いいですよ','được'],['ありがとう','ありがとうございます','cảm ơn'],['ごめんね','すみません','xin lỗi']],
+ work:[['おはよう','おはようございます','chào buổi sáng'],['わかった','かしこまりました','hiểu rồi'],['ごめん','もうしわけ ありません','xin lỗi'],['ちょっと まって','しょうしょう おまちください','đợi chút'],['ありがとう','ありがとうございます','cảm ơn'],['じゃあね','おさきに しつれいします','tôi về trước']]};
+addVQ('reply','Nói với bạn trai: "Ừ, hiểu rồi!"','うん、わかった！','はい、わかりました。','うん、わかりました。','はい、わかった！');
+addVQ('reply','Nói với nhân viên: "Vâng, cảm ơn."','はい、ありがとうございます。','うん、ありがとう！','はい、ありがとう！','うん、ありがとうございます。');
+addVQ('reply','Nói với bạn trai: "Không, không sao."','ううん、だいじょうぶ。','いいえ、だいじょうぶです。','ううん、だいじょうぶです。','いいね、だいじょうぶ。');
+addVQ('reply','Nói với cấp trên: "Tôi xin lỗi."','すみません。','ごめんね。','ごめん！','わるい！');
+dl('reply','Yuu-kun hỏi:','コーヒー のむ？',['うん、のむ！','はい、のみます。','いいえ、のむ。','すみません。'],['Với người yêu: うん、のむ！','こいびとには「うん、のむ！」。'],{'はい、のみます。':['Cũng đúng! Nhưng hơi xa cách. Với người yêu nói うん thì tự nhiên hơn.','これも せいかい！でも ちょっと かたい。']});
+dl('reply','Ở cửa hàng, nhân viên hỏi:','あたためますか？',['はい、おねがいします。','うん、おねがい！','ううん。','そうだね。'],['Với nhân viên: はい、おねがいします (lịch sự).','てんいんさんには「はい、おねがいします」。']);
+dl('reply','Yuu-kun nói:','あした 6じに おきよう！',['えー、6じは ちょっと…','いいえ、ありがとう。','すみません、おねがいします。','ごめんなさい ください。'],['ちょっと… = từ chối nhẹ nhàng.','「ちょっと…」で やさしく ことわります。'],{});
+dl('reply','Cấp trên hỏi:','これ、あしたまでに できる？',['はい、わかりました。','うん、わかった！','いいよ！','そうだね。'],['Với cấp trên: はい、わかりました.','じょうしには「はい、わかりました」。']);
+dl('reply','Yuu-kun nói:','きょう たのしかったね。',['そうだね！','いいえ。','すみません。','わかりました。'],['そうだね = đúng rồi nhỉ (đồng ý).','「そうだね」で さんせい。']);
+
+/* かいもの */
+addWords('shop',[
+ ['s_ikura','n','いくら','bao nhiêu tiền','「この ふくは ＿＿＿ですか。」「3000えんです。」','いぐら','いくつ','なんじ','"Cái áo này bao nhiêu tiền?" "3000 yên."'],
+ ['s_kore','n','これ','cái này','（ゆびで さして）＿＿＿を ください。','こり','それ','いくら','(Chỉ tay) Cho tôi cái này.','',{'それ':['Cũng đúng! それ = cái đó (gần người kia). Cái gần mình thì nói これ.','これも せいかい！それ は あいての ちかく。']}],
+ ['s_sore','n','それ','cái đó','てんいんさんが もって いる ＿＿＿を みせて ください。','そね','これ','レジ','Cho tôi xem cái mà nhân viên đang cầm.'],
+ ['s_kudasai','exp','ください','cho tôi (lịch sự)','これを ふたつ ＿＿＿。','くだしゃい','ちょうだい','いくら','Cho tôi 2 cái này.'],
+ ['s_fukuro','n','ふくろ','túi','＿＿＿は いりますか？','ぶくろ','レジ','おかね','Có cần túi không?'],
+ ['s_reji','n','レジ','quầy thu ngân','おかいけいは ＿＿＿で おねがいします。','レヂ','ふくろ','やすい','Xin tính tiền ở quầy thu ngân.'],
+ ['s_okane','n','おかね','tiền','＿＿＿が たりない。','おがね','げんきん','これ','Không đủ tiền.','',{'げんきん':['Cũng đúng! げんきん = tiền mặt.','これも せいかい！げんきん ＝ おさつ と こうか。']}],
+ ['s_kaado','n','カード','thẻ','＿＿＿で はらえますか？','カーヅ','カート','ふくろ','Trả bằng thẻ được không?'],
+ ['s_genkin','n','げんきん','tiền mặt','この みせは ＿＿＿だけです。カードは だめ。','けんきん','カード','これ','Cửa hàng này chỉ nhận tiền mặt. Không dùng thẻ.'],
+ ['s_yasui','ia','やすい','rẻ','100えん？ ＿＿＿！','やずい','たかい','レジ','100 yên? Rẻ quá!'],
+ ['s_takai','ia','たかい','đắt','1まんえん？ ＿＿＿！','だかい','やすい','ふくろ','10.000 yên? Đắt quá!'],
+ ['s_aru','v','ある','có (đồ vật)','S サイズは ＿＿＿か。','ありもす','います','いくら','Có size S không?','あります'],
+ ['s_iranai','exp','いらない','không cần','てんいん「ふくろ いりますか？」ニャン「＿＿＿です。」','いらねい','いります','レジ','"Cần túi không?" "Không cần."'],
+ ['s_receipt','n','レシート','hóa đơn','＿＿＿は いりますか？','レシード','ふくろ','やすい','Có cần hóa đơn không?','',{'ふくろ':['Cũng đúng! Nhân viên cũng hỏi túi như vậy.','これも せいかい！']}],
+ ['s_point','n','ポイントカード','thẻ tích điểm','＿＿＿は おもちですか？','ポイントガード','レシート','おかね','Có thẻ tích điểm không?'],
+ ['s_atatameru','v','あたためる','hâm nóng','おべんとう、＿＿＿か？','あたたためます','いります','いくら','Có hâm nóng cơm hộp không?','あたためます'],
+ ['s_doko','n','どこ','ở đâu','すみません、トイレは ＿＿＿ですか。','どご','いくら','ふくろ','Xin lỗi, nhà vệ sinh ở đâu?'],
+ ['s_hoshii','ia','ほしい','muốn có','あたらしい くつが ＿＿＿。','ほじい','やすい','レジ','Em muốn có đôi giày mới.'],
+ ['s_size','n','サイズ','cỡ, size','もっと おおきい ＿＿＿は ありますか。','サイヅ','いろ','レジ','Có size lớn hơn không?'],
+ ['s_iro','n','いろ','màu','ほかの ＿＿＿は ありますか。','いりょ','レジ','いくら','Có màu khác không?','',{'サイズ':['Cũng đúng! ほかの サイズ = size khác.','これも せいかい！']}],
+ ['s_ookii','ia','おおきい','to, lớn','この くつ、＿＿＿。Lサイズだから。','おうきい','ちいさい','レジ','Đôi giày này to. Vì là size L.'],
+ ['s_chiisai','ia','ちいさい','nhỏ','この ふく、＿＿＿。Sサイズだから。','ちいざい','おおきい','ふくろ','Cái áo này nhỏ. Vì là size S.'],
+ ['s_conveni','n','コンビニ','cửa hàng tiện lợi','24じかん あいてる ＿＿＿で おべんとうを かう。','コンピニ','レジ','やすい','Mua cơm hộp ở cửa hàng tiện lợi mở 24 giờ.'],
+ ['s_super','n','スーパー','siêu thị','＿＿＿で やさいと にくを かう。','スーバー','レシート','たかい','Mua rau và thịt ở siêu thị.','',{'コンビニ':['Cũng đúng! Nhưng rau thịt thì thường mua ở スーパー, rẻ hơn.','これも せいかい！']}]
+]);
+af('shop','ほしい','ia','muốn có',['ほしくない','ほしかった','ほしいです']);af('shop','おおきい','ia','to',['おおきくない','おおきかった','おおきいです']);af('shop','ちいさい','ia','nhỏ',['ちいさくない','ちいさかった','ちいさいです']);
+V.push({sc:'shop',d:'ある',k:'',vi:'có (đồ vật)',f:[['あります','','lịch sự: "có"'],['ありません','','lịch sự: "không có"'],['ある','','thân mật: "có"'],['ない','','thân mật: "không có"']]});
+af('shop','やすい','ia','rẻ',['やすくない','やすかった','やすいです']);af('shop','たかい','ia','đắt',['たかくない','たかかった','たかいです']);
+addVQ('shop','Hỏi lịch sự: "Có túi không?"','ふくろ ありますか','ふくろ いますか','ふくろ ありません','ふくろ あるか');
+addVQ('shop','Nhân viên hỏi có thẻ điểm không. Bạn KHÔNG có.','ありません','あります','いません','ないです か');
+addVQ('shop','Bạn nói: "Cái này không rẻ."','これ、やすくない','これ、やすい','これ、やすかった','これ、いくら');
+dl('shop','Ở quầy, nhân viên hỏi:','ふくろ ごりようですか？',['いいえ、だいじょうぶです。','はい、だいじょうぶ ですか？','いくらですか？','ごめんね。'],['だいじょうぶです = không cần (từ chối lịch sự).','「だいじょうぶです」＝ いりません。'],{});
+dl('shop','Nhân viên hỏi:','ポイントカード おもちですか？',['いいえ、ありません。','いいえ、いません。','はい、ください。','ふくろです。'],['Đồ vật thì dùng あります/ありません, không dùng います.','ものは「ありません」。']);
+dl('shop','Nhân viên nói:','おべんとう あたためますか？',['はい、おねがいします。','うん、あたためる。','いいえ、あたためましょう。','これです。'],['あたためますか = có hâm nóng không?','「あたためますか」＝ チンしますか。']);
+dl('shop','Bạn muốn trả bằng thẻ. Bạn nói:','',['カードで おねがいします。','カードを ください。','カード いますか。','げんきんです。'],['〜で おねがいします = làm ơn (trả) bằng ~.','「カードで おねがいします」。']);
+dl('shop','Bạn muốn hỏi giá:','',['これ、いくらですか。','これ、いくつですか。','これ、ありますか。','これ、だれですか。'],['いくら = bao nhiêu tiền. いくつ = bao nhiêu cái.','ねだんは「いくら」。']);
+
+/* カフェ・レストラン */
+addWords('cafe',[
+ ['c_menu','n','メニュー','thực đơn','＿＿＿を みせて ください。','メニュ','みず','コーヒー','Cho tôi xem thực đơn.'],
+ ['c_mizu','n','みず','nước (lọc)','のどが かわいた。＿＿＿ ください。','みづ','コーヒー','メニュー','Khát nước. Cho tôi nước.','',{'コーヒー':['Cũng đúng! Nhưng khi khát thường xin みず (nước).','これも せいかい！でも のどが かわいたら「みず」。']}],
+ ['c_coffee','n','コーヒー','cà phê','ブラックの ＿＿＿を ひとつ ください。','コーピー','おちゃ','はし','Cho tôi 1 cà phê đen.'],
+ ['c_ocha','n','おちゃ','trà','にほんの みどりの ＿＿＿。','おちや','コーヒー','メニュー','Trà xanh của Nhật.'],
+ ['c_futari','n','ふたり','hai người','「なんめいさまですか？」「＿＿＿です。」','ぶたり','ふたつ','みず','"Mấy người ạ?" "Hai người."'],
+ ['c_oishii','ia','おいしい','ngon','この ラーメン、とても ＿＿＿！','おいじい','メニュー','ふたり','Mì ramen này ngon quá!'],
+ ['c_chuumon','n','ちゅうもん','gọi món','すみません、＿＿＿ いいですか。','ちゅうもう','おかいけい','はし','Xin lỗi, gọi món được không?','',{'おかいけい':['Cũng đúng! Nhưng gọi món là ちゅうもん; おかいけい là tính tiền.','これも せいかい！でも たのむ ときは「ちゅうもん」。']}],
+ ['c_okaikei','n','おかいけい','tính tiền','たべおわった。＿＿＿ おねがいします。','おがいけい','ちゅうもん','ふたり','Ăn xong rồi. Tính tiền giúp tôi.'],
+ ['c_tennai','n','てんない','ăn tại quán','＿＿＿で たべます。','でんない','もちかえり','はし','Tôi ăn tại quán.'],
+ ['c_mochikaeri','n','もちかえり','mang về','いえで たべます。＿＿＿で おねがいします。','もちがえり','てんない','みず','Tôi ăn ở nhà. Cho tôi mang về.'],
+ ['c_hashi','n','はし','đũa','ラーメンは ＿＿＿で たべる。','ばし','メニュー','おちゃ','Ăn ramen bằng đũa.'],
+ ['c_osusume','n','おすすめ','món gợi ý','すみません、＿＿＿は なんですか。','おすずめ','メニュー','ふたり','Xin lỗi, món gợi ý là gì?'],
+ ['c_hitotsu','n','ひとつ','một cái','コーヒーを ＿＿＿ ください。','ひとず','ふたり','はし','Cho tôi 1 cà phê.'],
+ ['c_hot','n','ホット','nóng (đồ uống)','さむいから、＿＿＿コーヒーに する。','ポット','アイス','はし','Lạnh nên chọn cà phê nóng.'],
+ ['c_ice','n','アイス','đá, lạnh (đồ uống)','あついから、＿＿＿コーヒーに する。','アイズ','ホット','メニュー','Nóng nên chọn cà phê đá.'],
+ ['c_amai','ia','あまい','ngọt','この ケーキ、とても ＿＿＿。','あまひ','からい','みず','Bánh này ngọt quá.'],
+ ['c_karai','ia','からい','cay','この カレー、＿＿＿！ みず ください。','がらい','あまい','はし','Cà ri này cay quá! Cho tôi nước.'],
+ ['c_niku','n','にく','thịt','ぎゅうどんは ごはんと ＿＿＿。','にぐ','さかな','ホット','Gyudon là cơm và thịt.'],
+ ['c_sakana','n','さかな','cá','すしの ＿＿＿、おいしいね。','さがな','やさい','アイス','Cá của sushi ngon nhỉ.'],
+ ['c_yasai','n','やさい','rau','サラダは ＿＿＿です。','やざい','にく','はし','Salad là rau.'],
+ ['c_itadakimasu','exp','いただきます','mời (trước khi ăn)','たべる まえに「＿＿＿」と いう。','いただきまず','おかいけい','メニュー','Trước khi ăn thì nói "itadakimasu".'],
+ ['c_shokken','n','しょっけん','vé ăn (mua ở máy)','ラーメンやは さきに きかいで ＿＿＿を かう。','しょうけん','おかいけい','みず','Ở quán ramen, mua vé ăn ở máy trước.'],
+ ['c_yoyaku','n','よやく','đặt chỗ','7じに ふたりで ＿＿＿した ニャンです。','よやぐ','ちゅうもん','あまい','Tôi là Nhàn, đã đặt chỗ 2 người lúc 7 giờ.']
+]);
+af('cafe','あまい','ia','ngọt',['あまくない','あまかった','あまいです']);af('cafe','からい','ia','cay',['からくない','からかった','からいです']);
+af('cafe','おいしい','ia','ngon',['おいしくない','おいしかった','おいしいです']);
+addVQ('cafe','Ăn xong, bạn nói với bạn trai: "Ngon quá!"','おいしかった！','おいしくない！','おいしいですか','おいしく');
+addVQ('cafe','Hỏi bạn trai (lên giọng ↗): "Có ngon không?"','おいしい？','おいしかった。','おいしくない。','おいしいです。');
+dl('cafe','Vào quán, nhân viên hỏi:','なんめいさまですか？',['ふたりです。','ふたつです。','にじです。','はい、ください。'],['ふたり = 2 người. ふたつ = 2 cái (đồ vật).','ひとは「ふたり」、ものは「ふたつ」。']);
+dl('cafe','Nhân viên hỏi:','てんないで おめしあがりですか？',['はい、てんないで。','いいえ、もちかえりで。','ふたりで たべない。','メニューです。'],['てんない = ăn tại quán.','「てんない」＝ みせで たべる。'],{'いいえ、もちかえりで。':['Cũng đúng! Nếu mang về thì nói: いいえ、もちかえりで.','これも せいかい！もちかえり なら これ。']});
+dl('cafe','Nhân viên hỏi:','ごちゅうもんは おきまりですか？',['コーヒー ふたつ ください。','コーヒー ふたり ください。','ちゅうもんです。','いいえ、ありません。'],['Đồ uống đếm bằng ひとつ, ふたつ.','のみものは「ふたつ」。']);
+dl('cafe','Bạn muốn tính tiền. Bạn nói:','',['おかいけい おねがいします。','ちゅうもん おねがいします。','いただきます。','ごちそうさま ください。'],['おかいけい = tính tiền.','「おかいけい おねがいします」。']);
+dl('cafe','Trước khi ăn, bạn nói:','',['いただきます！','ごちそうさま！','おやすみ！','いってきます！'],['いただきます = trước khi ăn. ごちそうさま = sau khi ăn.','たべる まえは「いただきます」。']);
+dl('cafe','Ăn xong, bạn nói:','',['ごちそうさまでした！','いただきます！','おかえり！','すみません！'],['ごちそうさまでした = cảm ơn vì bữa ăn.','たべた あとは「ごちそうさまでした」。']);
+
+/* きもち */
+addWords('feelings',[
+ ['m_ureshii','ia','うれしい','vui, mừng','プレゼント？ ＿＿＿！','うれじい','かなしい','おこった','Quà cho em à? Vui quá!'],
+ ['m_tanoshii','ia','たのしい','vui (khi làm gì)','きょうの デート、＿＿＿ね！','だのしい','かなしい','やった','Buổi hẹn hôm nay vui nhỉ!'],
+ ['m_kanashii','ia','かなしい','buồn','ともだちが くにに かえる。＿＿＿…。','がなしい','たのしい','すごい','Bạn về nước. Buồn quá…'],
+ ['m_sabishii','ia','さびしい','cô đơn, nhớ','ゆうくんに あえなくて ＿＿＿。','さびじい','かなしい','やった','Không gặp được Yuu-kun, em thấy cô đơn.','',{'かなしい':['Cũng đúng! Nhưng khi nhớ người yêu, さびしい tự nhiên hơn.','これも せいかい！でも あえない ときは「さびしい」。']}],
+ ['m_kowai','ia','こわい','sợ, đáng sợ','この えいが、＿＿＿…。よる ねられない。','ごわい','うれしい','すき','Phim này đáng sợ… Tối không ngủ được.'],
+ ['m_yatta','exp','やった','Yay! Được rồi!','しけん ごうかく！ ＿＿＿！','やっだ','かなしい','こわい','Đỗ kỳ thi rồi! Yay!'],
+ ['m_sugoi','ia','すごい','giỏi quá, tuyệt','にほんごが じょうず！ ＿＿＿！','すこい','こわい','さびしい','Giỏi tiếng Nhật thế! Tuyệt quá!'],
+ ['m_yokatta','exp','よかった','may quá, tốt quá','ねつ、さがった？ ＿＿＿！','よがった','こわい','すき','Hạ sốt rồi à? May quá!'],
+ ['m_bikkuri','n','びっくり','giật mình, bất ngờ','わっ！ ＿＿＿した！','ぴっくり','すごい','たのしい','Ối! Giật cả mình!'],
+ ['m_hazukashii','ia','はずかしい','xấu hổ, ngại','みんなの まえで うたう？ ＿＿＿…。','はすかしい','さびしい','よかった','Hát trước mọi người á? Ngại quá…'],
+ ['m_suki','na','すき','thích','ゆうくんが ＿＿＿。','ずき','きらい','やった','Em thích Yuu-kun.'],
+ ['m_okoru','v','おこる','giận','やくそくを わすれた。ゆうくん、＿＿＿？','おこっだ','おごった','すごい','Em quên hẹn. Anh giận không?','おこった']
+]);
+V.push({sc:'feelings',d:'おこる',k:'',vi:'giận',f:[['おこります','','lịch sự: "giận"'],['おこらない','','"KHÔNG giận"'],['おこる','','nói thân mật'],['おこった','','ĐÃ giận (thân mật)'],['おこってる？','','"(anh) đang giận à?" (lên giọng ↗)']]});
+af('feelings','うれしい','ia','vui',['うれしくない','うれしかった','うれしいです']);af('feelings','たのしい','ia','vui',['たのしくない','たのしかった','たのしいです']);af('feelings','さびしい','ia','cô đơn',['さびしくない','さびしかった','さびしいです']);
+addVQ('feelings','Sau buổi hẹn: "Hôm nay vui quá!"','きょう たのしかった！','きょう たのしくない！','きょう たのしいですか','きょう たのしく');
+addVQ('feelings','Hỏi anh ấy (lên giọng ↗): "Anh có vui không?"','たのしい？','たのしかった。','たのしくない。','たのしいです。');
+addVQ('feelings','Bạn nói: "Em không buồn đâu."','さびしくないよ','さびしかったよ','さびしいよ','さびしいですよ');
+dl('feelings','Anh ấy tặng quà:','はい、プレゼント！',['わあ、うれしい！ ありがとう！','かなしい…','こわい！','すみません、いりません。'],['うれしい = vui, mừng.','「うれしい」＋「ありがとう」。']);
+dl('feelings','Anh ấy nói:','しけん、ごうかく したよ！',['すごい！ よかったね！','かなしいね。','こわいね。','ごめんね。'],['すごい = giỏi quá. よかったね = tốt quá nhỉ.','「すごい！よかったね！」。']);
+dl('feelings','Anh ấy đi công tác 1 tuần. Bạn nói:','',['さびしい…','うれしい！','やった！','いただきます。'],['さびしい = cô đơn, nhớ anh.','あえない ときは「さびしい」。']);
+dl('feelings','Bạn quên hẹn. Bạn hỏi anh ấy:','',['ごめんね。おこってる？','おごってる？','やった？','すきですか？'],['おこる = giận. おごる = bao tiền (khác nhau!).','「おこる」と「おごる」は ちがう。']);
+dl('feelings','Bạn muốn nói với anh ấy: "Em yêu anh nhiều."','',['だいすき！','だいきらい！','すごいです。','こわい。'],['だいすき = rất thích, rất yêu.','「だいすき」。']);
+
+/* かいしゃの けいご */
+addWords('work',[
+ ['w_ohayou','exp','おはようございます','chào buổi sáng (lịch sự)','あさ、かいしゃで「＿＿＿。」','おはようごさいます','おはよう','おやすみなさい','Buổi sáng ở công ty: "Chào buổi sáng."'],
+ ['w_otsukare','exp','おつかれさまです','chào (cảm ơn đã vất vả)','しごとの あとで どうりょうに「＿＿＿。」','おつかれさまでず','ごくろうさま','いただきます','Sau giờ làm, nói với đồng nghiệp.'],
+ ['w_osakini','exp','おさきに しつれいします','tôi xin phép về trước','さきに かえる とき「＿＿＿。」','おさきに しつれします','おつかれさまです','いらっしゃいませ','Khi về trước mọi người.'],
+ ['w_yoroshiku','exp','よろしく おねがいします','mong được giúp đỡ','はじめまして。ニャンです。＿＿＿。','よろしく おねがいしまる','しつれいします','ごちそうさまでした','Xin chào, tôi là Nhàn. Mong được giúp đỡ.'],
+ ['w_kashikomari','exp','かしこまりました','vâng, tôi hiểu (rất lịch sự)','おきゃくさま「コーヒー ください。」ニャン「＿＿＿。」','かしこまりまた','わかった','もうしわけ ありません','Khách: "Cho tôi cà phê." Bạn: "Vâng ạ."'],
+ ['w_moushiwake','exp','もうしわけ ありません','tôi rất xin lỗi','しっぱい した。てんちょうに「＿＿＿。」','もうしわけ ありまぜん','ごめんね','かしこまりました','Làm sai. Nói với quản lý: "Tôi rất xin lỗi."'],
+ ['w_shoushou','exp','しょうしょう おまちください','xin vui lòng đợi một chút','おきゃくさまに「＿＿＿。」','しょうしょう おまちくらさい','ちょっと まって','いただきます','Nói với khách: "Xin vui lòng đợi một chút."'],
+ ['w_yasumi','n','やすみ','ngày nghỉ','あしたは ＿＿＿です。しごとは ありません。','やずみ','シフト','ちこく','Mai là ngày nghỉ. Không có việc.'],
+ ['w_chikoku','n','ちこく','đi trễ','でんしゃが おくれて ＿＿＿しました。','ちごく','じこく','やすみ','Tàu trễ nên tôi đi làm trễ.'],
+ ['w_shift','n','シフト','ca làm','らいしゅうの ＿＿＿を みせて ください。','シフド','ちこく','おはようございます','Cho tôi xem ca làm tuần sau.'],
+ ['w_joushi','n','じょうし','cấp trên','＿＿＿に れんらく します。','じょおし','シフト','やすみ','Tôi sẽ liên lạc với cấp trên.'],
+ ['w_renraku','n','れんらく','liên lạc','やすむ ときは かならず ＿＿＿して ください。','れんらぐ','ちこく','おつかれさまです','Khi nghỉ nhất định phải liên lạc.']
+]);
+addVQ('work','Nói với khách: "Vâng, tôi hiểu rồi."','かしこまりました','わかった','うん','いいよ');
+addVQ('work','Bạn đến trễ. Nói với cấp trên:','おくれて もうしわけ ありません','おくれて ごめんね','おくれて ありがとう','おくれて よかった');
+addVQ('work','Bạn về trước đồng nghiệp:','おさきに しつれいします','じゃあね','おやすみ','ばいばい');
+dl('work','Đến công ty buổi sáng, bạn nói:','',['おはようございます。','おはよう！','おやすみなさい。','いただきます。'],['Ở công ty: おはようございます (lịch sự).','かいしゃでは「おはようございます」。']);
+dl('work','Cấp trên hỏi:','これ、コピー して くれる？',['はい、わかりました。','うん、いいよ！','いいえ、ありがとう。','ごめんね。'],['Với cấp trên: はい、わかりました.','じょうしには「はい、わかりました」。']);
+dl('work','Khách nói:','すみません、おみずを ください。',['かしこまりました。しょうしょう おまちください。','わかった、まって。','いいよ！','いいえ。'],['Với khách: かしこまりました / しょうしょう おまちください.','おきゃくさまには とても ていねいに。']);
+dl('work','Bạn bị ốm. Bạn gọi điện cho cấp trên:','',['すみません、ねつが あるので やすみます。','きょう やすみ。じゃあね。','ねつです、よろしく！','いってきます。'],['Phải nói lý do và dùng thể lịch sự.','りゆうを いって ていねいに。']);
+dl('work','Bạn về nhà trước mọi người:','',['おさきに しつれいします。','じゃあ、またね！','おはようございます。','いただきます。'],['おさきに しつれいします = tôi xin phép về trước.','さきに かえる ときの あいさつ。']);
+/* 2026-12-22: verbs from the verb table, added at the END of date and kaiwa (old days do not move). Forms come from conj(). */
+addWords('date',[
+ ['d_aruku','v','あるく','đi bộ','バスは こないから、えきまで ＿＿＿。','あるぐ','およぐ','うみ','Xe buýt không đến nên đi bộ ra ga.'],
+ ['d_utau','v','うたう','hát','カラオケで いっしょに ＿＿＿？','うだう','およぐ','くるま','Đi hát karaoke cùng nhau không?'],
+ ['d_oyogu','v','およぐ','bơi','なつに うみで ＿＿＿。','およく','うたう','かさ','Mùa hè bơi ở biển.'],
+ ['d_kiru','v','きる','mặc (áo)','さむいから、コートを ＿＿＿ね。','ぎる','ぬぐ','えいが','Lạnh nên mặc áo khoác nhé.'],
+ ['d_warau','v','わらう','cười','ニャンさんが ＿＿＿と、ぼくも うれしい。','わらふ','なく','やま','Nhàn cười thì anh cũng vui.'],
+ ['d_hanasu','v','はなす','nói chuyện','でんわで たくさん ＿＿＿。','はなず','およぐ','くるま','Nói chuyện thật nhiều qua điện thoại.'],
+ ['d_morau','v','もらう','nhận','たんじょうびに プレゼントを ＿＿＿。','もろう','すわる','てんき','Nhận quà vào sinh nhật.'],
+ ['d_ageru','v','あげる','cho, tặng','クリスマスに ニャンさんに プレゼントを ＿＿＿。','あぐる','はしる','あめ','Tặng quà cho Nhàn vào Giáng sinh.'],
+ ['d_iu','v','いう','nói','「すき」って ＿＿＿の、はずかしい。','いゆ','およぐ','くるま','Nói "thích em" thì ngại lắm.'],
+ ['d_oshieru','v','おしえる','dạy, chỉ','にほんごの ことば、ぼくが ＿＿＿よ。','おじえる','なく','やま','Từ tiếng Nhật, anh sẽ dạy cho.'],
+ ['d_toru','v','とる','chụp (ảnh), lấy','いっしょに しゃしんを ＿＿＿？','どる','およぐ','かさ','Chụp ảnh cùng nhau không?'],
+ ['d_tetsudau','v','てつだう','giúp','りょうり、なにか ＿＿＿？','てづだう','なく','うみ','Nấu ăn, anh giúp gì không?'],
+ ['d_naku','v','なく','khóc','かなしい えいがを みると、すぐ ＿＿＿。','','わらう','くるま','Xem phim buồn là khóc ngay.'],
+ ['d_kariru','v','かりる','mượn','かさ、ない？ ちょっと ＿＿＿ね。','がりる','およぐ','うみ','Không có ô à? Anh mượn một chút nhé.'],
+ ['d_kaesu','v','かえす','trả lại','かりた かさ、あした ＿＿＿ね。','がえす','なく','やま','Ô đã mượn, mai trả nhé.'],
+ ['d_hashiru','v','はしる','chạy','あさ、こうえんで いっしょに ＿＿＿？','はじる','ぬぐ','かさ','Sáng chạy ở công viên cùng nhau không?'],
+ ['d_suwaru','v','すわる','ngồi','つかれた？ あの ベンチに ＿＿＿？','ずわる','およぐ','あめ','Mệt không? Ngồi ghế kia nhé?'],
+ ['d_tatsu','v','たつ','đứng','せきが ないから、＿＿＿。','だつ','およぐ','くるま','Không có ghế nên đứng.'],
+ ['d_narabu','v','ならぶ','xếp hàng','にんきの おみせだから、30ぷん ＿＿＿。','ならふ','なく','うみ','Quán nổi tiếng nên xếp hàng 30 phút.'],
+ ['d_hairu','v','はいる','vào','さむいから、カフェに ＿＿＿？','ばいる','およぐ','やま','Lạnh rồi, vào quán cà phê nhé?'],
+ ['d_miseru','v','みせる','cho xem','りょこうの しゃしん、＿＿＿ね。','みぜる','なく','かさ','Anh cho em xem ảnh du lịch nhé.'],
+ ['d_motsu','v','もつ','cầm, mang','にもつ、おもい？ ぼくが ＿＿＿よ。','もづ','なく','うみ','Đồ nặng không? Anh cầm cho.'],
+ ['d_harau','v','はらう','trả (tiền)','きょうは ぼくが ＿＿＿よ。','ばらう','およぐ','あめ','Hôm nay anh trả nhé.'],
+ ['d_wasureru','v','わすれる','quên','ぼくは よく かさを ＿＿＿。','わずれる','およぐ','やま','Anh hay quên ô.'],
+ ['d_yobu','v','よぶ','gọi (người)','てんいんさんを ＿＿＿ね。「すみません！」','よふ','なく','くるま','Anh gọi nhân viên nhé. "Xin lỗi!"'],
+ ['d_kiku','v','きく','nghe, hỏi','いっしょに この うたを ＿＿＿？','ぎく','およぐ','かさ','Nghe bài hát này cùng nhau không?'],
+ ['d_kuru','v','くる','đến','あした、うちに ＿＿＿？','ぐる','なく','あめ','Mai em đến nhà anh không?'],
+ ['d_deru','v','でる','ra (khỏi)','えいがが おわったら、えいがかんを ＿＿＿。','でぬ','およぐ','くるま','Phim xong thì ra khỏi rạp.']
+]);
+addWords('kaiwa',[
+ ['k_akeru','v','あける','mở','あつい。まどを ＿＿＿ね。','','しめる','テレビ','Nóng quá. Mở cửa sổ nhé.'],
+ ['k_shimeru','v','しめる','đóng','さむいから、ドアを ＿＿＿ね。','じめる','あける','ごはん','Lạnh nên đóng cửa nhé.'],
+ ['k_arau','v','あらう','rửa','ごはんの まえに てを ＿＿＿。','あらふ','ぬぐ','へや','Rửa tay trước khi ăn.'],
+ ['k_iru','v','いる','có, ở (người)','きょうは ずっと いえに ＿＿＿。','','ある','テレビ','Hôm nay ở nhà suốt.'],
+ ['k_ireru','v','いれる','cho vào','コーヒーに さとうを ＿＿＿？','','けす','へや','Cho đường vào cà phê không?'],
+ ['k_kaku','v','かく','viết','ここに なまえを ＿＿＿。','','あらう','あさ','Viết tên vào đây.'],
+ ['k_kesu','v','けす','tắt','ねる まえに でんきを ＿＿＿。','','つける','へや','Tắt đèn trước khi ngủ.'],
+ ['k_sawaru','v','さわる','chạm','ねこを ＿＿＿の、すき。','ざわる','すてる','あさ','Em thích vuốt mèo.'],
+ ['k_suteru','v','すてる','vứt','ごみを ＿＿＿ね。','ずてる','あける','よる','Anh đi vứt rác nhé.'],
+ ['k_sumu','v','すむ','sống (ở)','どこに ＿＿＿のが いい？','ずむ','あらう','テレビ','Sống ở đâu thì tốt?'],
+ ['k_suru','v','する','làm','きょうは なにを ＿＿＿？','','すむ','あさ','Hôm nay làm gì?'],
+ ['k_tsukau','v','つかう','dùng','この スマホ、＿＿＿のが むずかしい。','つがう','ぬぐ','よる','Điện thoại này khó dùng.'],
+ ['k_tsukeru','v','つける','bật','くらいから、でんきを ＿＿＿ね。','づける','けす','ひる','Tối quá, bật đèn nhé.'],
+ ['k_nugu','v','ぬぐ','cởi','いえに はいる まえに、くつを ＿＿＿。','','きる','あさ','Cởi giày trước khi vào nhà.'],
+ ['k_hataraku','v','はたらく','làm việc','あしたも 8じから ＿＿＿。','はだらく','あらう','へや','Mai cũng làm việc từ 8 giờ.'],
+ ['k_yasumu','v','やすむ','nghỉ','つかれたから、すこし ＿＿＿ね。','やずむ','はたらく','テレビ','Mệt rồi nên nghỉ một chút nhé.'],
+ ['k_yomu','v','よむ','đọc','ねる まえに ほんを ＿＿＿。','','けす','あさ','Đọc sách trước khi ngủ.'],
+ ['k_osu','v','おす','ấn','この ボタンを ＿＿＿と、おゆが でるよ。','おず','すてる','よる','Ấn nút này là ra nước nóng.'],
+ ['k_norikaeru','v','のりかえる','đổi tàu','なごやで でんしゃを ＿＿＿。','のりがえる','あらう','へや','Đổi tàu ở Nagoya.'],
+ ['k_wakaru','v','わかる','hiểu','この ことば、＿＿＿？','わがる','すてる','あさ','Từ này em hiểu không?']
+]);
+const INTO2=[['たべた。','たべた？','"Em ăn rồi." ↘','"Ăn chưa?" ↗'],['つかれた。','つかれた？','"Mệt rồi." ↘','"Mệt không?" ↗'],['ねる。','ねる？','"Em ngủ đây." ↘','"Đi ngủ không?" ↗']];
+const SC={
+ train:{ja:'でんしゃに のる',vi:'Đi tàu điện',img:'densha',goal:['Mục tiêu: tự đi tàu Kintetsu từ ga Matsusaka.','もくひょう：松阪駅から ひとりで 近鉄に のる'],phr:PHR,into:INTO},
+ date:{img:'d_date',ja:'デート',vi:'Hẹn hò',goal:['Mục tiêu: rủ đi chơi, chọn món, nói "vui quá" với Yuu-kun.','もくひょう：デートで さそう・えらぶ・「たのしかった」を いう'],
+  ov:['<b>Rủ rê: 〜よう / 〜おう</b> = "mình … đi!"<br>いく → いこう, たべる → たべよう, かえる → かえろう.<br>Với người yêu dùng thể thân mật (いく, たべる). Với nhân viên cửa hàng dùng 〜ます.','<b>さそう：〜よう／〜おう</b><br>いく→いこう、たべる→たべよう、かえる→かえろう。<br>こいびとには くだけた かたち、おみせの ひとには 〜ます。'],
+  phr:[['あした ひま？','Mai rảnh không?'],['どこ いく？','Đi đâu?'],['なに たべたい？','Muốn ăn gì?'],['えきで まってるね。','Em đợi ở ga nhé.'],['たのしかった！','Vui quá!'],['また あおうね。','Lại gặp nhau nhé.']]},
+ kaiwa:{img:'k_tsukareta',ja:'まいにちの かいわ',vi:'Nói chuyện hằng ngày',goal:['Mục tiêu: hỏi và trả lời ngắn mỗi ngày: hôm nay làm gì, có mệt không, ăn cơm chưa.','もくひょう：「きょう なに した？」「つかれてない？」など みじかい かいわ'],
+  ov:['<b>Câu hỏi thân mật:</b> lên giọng ở cuối câu ↗, không cần か. たべた？ ↗ = Ăn chưa?<br><b>Quá khứ thân mật (た):</b> たべる → たべた, ねる → ねた, する → した.','<b>くだけた しつもん：</b>さいごを あげる ↗。たべた？<br><b>かこ（た）：</b>たべる→たべた、ねる→ねた、する→した。'],
+  phr:[['きょう なに した？','Hôm nay đã làm gì?'],['つかれてない？','Có mệt không?'],['ごはん たべた？','Ăn cơm chưa?'],['なんじに かえる？','Mấy giờ về?'],['おつかれさま！','Vất vả rồi!'],['おやすみ。','Chúc ngủ ngon.']],into:INTO2},
+ feel:{img:'f_itai',ja:'からだ・かんかく',vi:'Cơ thể, cảm giác',goal:['Mục tiêu: nói được chỗ đau, nóng, lạnh, đói, buồn ngủ (ở nhà và ở bệnh viện).','もくひょう：いたい・あつい・さむい・おなかが すいた を いえる'],
+  ov:['<b>〜が いたい</b> = đau ~. Ở bệnh viện nói lịch sự: <b>あたまが いたいです</b>.<br>Cẩn thận: <b>びょういん</b> (bệnh viện) ≠ <b>びよういん</b> (tiệm làm tóc).','<b>〜が いたい</b>。びょういんでは「あたまが いたいです」。<br>ちゅうい：びょういん（病院）と びよういん（美容院）は ちがう。'],
+  phr:[['あたまが いたいです。','Tôi đau đầu.'],['おなかが いたいです。','Tôi đau bụng.'],['ねつが あります。','Tôi bị sốt.'],['さむい。','Lạnh.'],['あつい。','Nóng.'],['ねむい。','Buồn ngủ.']]},
+ reply:{ja:'へんじ：うん・はい',vi:'Cách trả lời: thân mật và lịch sự',goal:['Mục tiêu: trả lời đúng kiểu với người yêu (うん) và với người lạ, cấp trên (はい).','もくひょう：こいびとには「うん」、おみせ・かいしゃでは「はい」'],
+  ov:['Với người yêu, bạn bè: <b>うん / ううん / わかった</b>.<br>Với nhân viên, cấp trên, người lạ: <b>はい / いいえ / わかりました</b>.<br>Nói はい với người yêu không sai, nhưng nghe hơi xa cách.','こいびと・ともだち：うん／ううん／わかった。<br>おみせ・じょうし：はい／いいえ／わかりました。'],
+  phr:PAIRS.reply.map(([a,b,c])=>[a+' ／ '+b,c]),pairs:PAIRS.reply},
+ shop:{img:'s_reji',ja:'かいもの',vi:'Mua sắm',goal:['Mục tiêu: hỏi giá, trả lời ở quầy thu ngân (túi, thẻ điểm, hâm nóng).','もくひょう：ねだんを きく、レジで こたえる'],
+  ov:['Ở quầy, <b>だいじょうぶです</b> = "không cần" (từ chối lịch sự).<br>Đồ vật: <b>あります / ありません</b>. Người, con vật: います.','レジで「だいじょうぶです」＝ いりません。<br>ものは「あります」、ひとは「います」。'],
+  phr:[['これ、いくらですか。','Cái này bao nhiêu tiền?'],['これを ください。','Cho tôi cái này.'],['ふくろ いりません。','Không cần túi.'],['カードで おねがいします。','Trả bằng thẻ.'],['S サイズ ありますか。','Có size S không?']]},
+ cafe:{img:'c_coffee',ja:'カフェ・レストラン',vi:'Quán cà phê, nhà hàng',goal:['Mục tiêu: nói số người, gọi món, ăn tại quán hay mang về, tính tiền.','もくひょう：にんずう・ちゅうもん・てんない／もちかえり・おかいけい'],
+  ov:['Người: <b>ひとり, ふたり</b>. Đồ vật, món: <b>ひとつ, ふたつ</b>.<br>Trước khi ăn: <b>いただきます</b>. Sau khi ăn: <b>ごちそうさまでした</b>.','ひと：ひとり・ふたり。もの：ひとつ・ふたつ。<br>たべる まえ「いただきます」、あと「ごちそうさまでした」。'],
+  phr:[['ふたりです。','Hai người.'],['メニューを ください。','Cho tôi thực đơn.'],['これを ひとつ ください。','Cho tôi 1 cái này.'],['もちかえりで おねがいします。','Cho tôi mang về.'],['おかいけい おねがいします。','Tính tiền giúp tôi.'],['ごちそうさまでした。','Cảm ơn vì bữa ăn.']]},
+ feelings:{img:'m_ureshii',ja:'きもち',vi:'Cảm xúc (やった, うれしい...)',goal:['Mục tiêu: nói cảm xúc: vui, buồn, nhớ, sợ, ngại, tuyệt quá.','もくひょう：うれしい・さびしい・すごい などを いえる'],
+  ov:['<b>うれしい</b> = vui vì có chuyện tốt. <b>たのしい</b> = vui khi đang làm gì đó.<br>Quá khứ: たのしい → <b>たのしかった</b>.<br>Cẩn thận: <b>おこる</b> (giận) ≠ <b>おごる</b> (bao tiền).','うれしい：いい ことが あった。たのしい：して いる ことが たのしい。<br>たのしい→たのしかった。おこる と おごる は ちがう。'],
+  phr:[['うれしい！','Vui quá!'],['たのしかった！','Vui quá (đã)!'],['さびしい。','Em nhớ anh / cô đơn.'],['すごい！','Tuyệt quá!'],['よかった！','May quá!'],['だいすき！','Yêu nhiều!']]},
+ work:{ja:'かいしゃの けいご',vi:'Kính ngữ ở công ty',goal:['Mục tiêu: chào hỏi và trả lời lịch sự ở chỗ làm (với cấp trên, khách).','もくひょう：しょくばで ていねいに あいさつ・へんじ'],
+  ov:['Ở chỗ làm, dùng câu lịch sự. Với khách: <b>かしこまりました</b>, <b>しょうしょう おまちください</b>.<br>Khi nghỉ hoặc trễ: luôn <b>れんらく</b> (liên lạc) cho cấp trên.','しょくばでは ていねいに。おきゃくさまには「かしこまりました」。<br>やすむ・ちこく する ときは かならず れんらく。'],
+  phr:PAIRS.work.map(([a,b,c])=>[b,c]),pairs:PAIRS.work}
+};
+const SCENES=['reply','date','kaiwa','feelings','feel','train','shop','cafe','work'].map(id=>({id,...SC[id],ready:true}));
+
+/* how a word is written: signs keep kanji with reading above */
+const jaH=w=>w.sign&&!(typeof NOFURI!=='undefined'&&NOFURI.has(view))?`<ruby>${w.ja}<rt>${w.k}</rt></ruby>`:w.ja;
+const byKana=k=>W.find(w=>w.k.replace('〜','')===k)||({'のります':W.find(w=>w.id==='noru'),'おります':W.find(w=>w.id==='oriru')})[k];
+const picH=(w,cls)=>w.img?`<img src="img/${w.img}.webp" alt="" class="${cls||'pic'}">`:'';
+const T={
+ home:['Trang chủ','ホーム'],list:['Danh sách từ','単語いちらん'],review:['Ôn tập','ふくしゅう'],drill:['Luyện tập','れんしゅう もんだい'],verbs:['Tra động từ','どうしを しらべる'],vtable:['Bảng chia động từ','かつようひょう'],flash:['Thẻ từ','フラッシュカード'],set:['Cài đặt','せってい'],
+ s1:['1. Từ mới hôm nay','1. きょうの 単語'],s2:['2. Thẻ từ (lật thẻ)','2. フラッシュカード'],s3:['3. Thể của động từ','3. ことばの かたち'],s4:['4. Câu đố (4 lựa chọn)','4. クイズ'],s5:['5. Thực hành ở ga','5. 駅で れんしゅう'],
+ soon:['Sắp có','じゅんびちゅう'],next:['Tiếp','つぎへ'],back:['Quay lại','もどる'],correct:['Đúng rồi!','せいかい！'],wrong:['Chưa đúng','ざんねん'],answer:['Đáp án','こたえ'],
+ tapflip:['Chạm để lật thẻ','タップして めくる'],know:['Nhớ rồi','わかった'],again:['Chưa nhớ','もう一回'],
+ none:['Hôm nay không còn từ nào cần ôn. Giỏi lắm!','きょうの ふくしゅうは ありません。'],
+ newn:['Số từ mới mỗi ngày','1日の 新しい 単語'],rec:['Giọng đọc','こえ'],guide:['Cách dùng','つかいかた'],front:['Mặt trước của thẻ hiện gì?','カードの おもてに 出すもの'],done:['Xong!','おわり！']
+};
+/* ---------- state ----------
+   COMPATIBILITY: Nhàn's progress lives in this phone's localStorage under 'nhan-jp-v1' (plus 'nhan-mute-hint', 'nhan-intro-seen').
+   Never rename these keys, word ids or scene ids. If the saved shape must change, add code here that reads the old shape and converts it. */
+const KEY='nhan-jp-v1';
+let S={lang:'vi',newPerDay:5,words:{},newDate:'',newIds:[],fcFront:'random'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const STEPS=[1,3,7,14,30]; /* days until the next review after each right answer (forgetting curve). box keeps its old meaning: 0..STEPS.length */
+const fmtDue=d=>{const [y,m,dd]=d.split('-').map(Number);const n=Math.round((new Date(y,m-1,dd)-new Date(new Date().toDateString()))/864e5);return S.lang==='vi'?(n<=0?'Ôn lại: hôm nay':n===1?'Ôn lại: ngày mai':'Ôn lại: '+dd+'/'+m):(n<=0?'つぎの ふくしゅう：きょう':n===1?'つぎの ふくしゅう：あした':'つぎの ふくしゅう：'+m+'月'+dd+'日')};
+let CUR='reply';
+const t=k=>k==='s5'&&CUR!=='train'?(S.lang==='vi'?'5. Luyện hội thoại':'5. かいわ れんしゅう'):T[k][S.lang==='vi'?0:1];
+const wd=id=>W.find(w=>w.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seen(id){if(!S.words[id]){S.words[id]={box:0,due:addDays(1)};save()}}
+function dayMark(f,v){S.days=S.days||{};const d=today(),r=S.days[d]||{g:0,n:0,ok:0};r[f]=(r[f]||0)+(v||1);S.days[d]=r;const ks=Object.keys(S.days).sort();while(ks.length>90)delete S.days[ks.shift()]}
+function grade(id,ok){dayMark('g');const w=S.words[id]||{box:0};if(ok){w.box=Math.min((w.box||0)+1,STEPS.length);w.due=addDays(STEPS[Math.min(w.box,STEPS.length)-1]||30)}else{w.box=0;w.due=addDays(1)}S.words[id]=w;save()}
+/* ---------- day-by-day course ---------- */
+S.fin=S.fin||{};S.lastD=S.lastD||{};S.conj=S.conj||{};if(!S.fcSet&&S.fcFront==='pic')S.fcFront='random';if(S.finalDone){S.fin.train=1;delete S.finalDone}if(S.lastDay){S.lastD.train=S.lastDay;delete S.lastDay}
+if(!S.learned){S.learned={};Object.keys(S.words).forEach(id=>{if((S.words[id].box||0)>=1)S.learned[id]=1})}
+/* Day plan safety: the order of a scene's words is saved the first time it is used (S.order).
+   New words are only ever added at the END of that order, so days already planned or finished never move.
+   Progress (S.words, S.learned) is kept per word id, so adding words never erases anything.
+   When adding words in code, also put them at the end of the scene's list. */
+function sceneOrder(){const ids=W.filter(w=>w.sc===CUR).map(w=>w.id);S.order=S.order||{};const o=(S.order[CUR]||[]).filter(id=>ids.includes(id));ids.forEach(id=>{if(!o.includes(id))o.push(id)});if(JSON.stringify(o)!==JSON.stringify(S.order[CUR])){S.order[CUR]=o;save()}return o}
+function courseDays(){const n=S.newPerDay,ids=sceneOrder(),d=[];for(let i=0;i<ids.length;i+=n)d.push(ids.slice(i,i+n));return d}
+const isLearned=id=>!!S.learned[id];
+function dayDone(k){const d=courseDays();return k<d.length?d[k].every(isLearned):!!S.fin[CUR]}
+function curDay(){const d=courseDays();for(let k=0;k<=d.length;k++)if(!dayDone(k))return k;return d.length+1}
+const dayName=k=>{const n=courseDays().length;return k>=n?(S.lang==='vi'?'Ngày '+(n+1)+' · Tổng kết':(n+1)+'日目 · まとめ'):(S.lang==='vi'?'Ngày '+(k+1):(k+1)+'日目')};
+const STEPN={review:['Ôn tập','ふくしゅう'],learn:['Từ mới','あたらしい ことば'],flash:['Thẻ từ','カード'],forms:['Thể của động từ','ことばの かたち'],quiz:['Câu đố','クイズ'],quizall:['Câu đố tất cả các từ','ぜんぶの クイズ'],basics:['Kiến thức cơ bản về tàu ở Mie','三重の でんしゃの きほん'],prac:['Thực hành ở ga','駅で れんしゅう'],conj:['Dạng mới của động từ','どうしの あたらしい かたち'],creview:['Ôn tập dạng động từ','かたちの ふくしゅう'],dayend:['Xong','おわり']};
+const stepN=x=>x==='prac'&&CUR!=='train'?(S.lang==='vi'?'Luyện hội thoại':'かいわ れんしゅう'):STEPN[x][S.lang==='vi'?0:1];
+function dayPlan(k,withReview){const d=courseDays();const st=[];
+ if(withReview){const due=dueIds().filter(id=>!(d[k]||[]).includes(id));if(due.length)st.push('review');if(dueConj().length)st.push('creview')}
+ if(k===0&&CUR==='train')st.push('basics');if(k<d.length){st.push('learn','flash');if(dayConj(k))st.push('conj');if(k===d.length-1&&hasForms())st.push('forms');st.push('quiz')}else st.push('quizall','prac');
+ return st}
+const sV=()=>V.filter(v=>v.sc===CUR),sA=()=>ADJ.filter(v=>v.sc===CUR),sVQ=()=>VQ.filter(q=>q.sc===CUR),sD=()=>DLG.filter(q=>q.sc===CUR);
+const hasForms=()=>sV().length+sA().length+sVQ().length>0||!!SC[CUR].pairs;
+const finTxt=()=>CUR==='train'?(S.lang==='vi'?'Câu đố tất cả + thực hành ở ga':'ぜんぶの クイズ ＋ 駅で れんしゅう'):(S.lang==='vi'?'Câu đố tất cả + luyện hội thoại':'ぜんぶの クイズ ＋ かいわ れんしゅう');
+function withScene(id,fn){const c=CUR;CUR=id;try{return fn()}finally{CUR=c}}
+function setScene(id){if(SC[id]){CUR=id;S.cur=id;save()}}
+/* one or two phrases per day, picked from the scene's phrases that use that day's words */
+function dayPhr(k){const ph=SC[CUR].phr||[],d=courseDays();if(!ph.length||k>=d.length)return [];const used=new Set();const pick=[];
+ for(let i=0;i<=k;i++){const ws=d[i].map(id=>{const w=wd(id);return [w.k.replace('〜',''),w.ja.replace('〜','')]}).flat();
+  const mine=ph.filter(p=>!used.has(p[0])&&ws.some(x=>x&&p[0].includes(x))).slice(0,2);
+  const got=mine.length?mine:ph.filter(p=>!used.has(p[0])).slice(0,1);got.forEach(p=>used.add(p[0]));if(i===k)return got}
+ return pick}
+let RUN=null;
+function startDay(k){RUN={k,steps:[...dayPlan(k,true),'dayend'],i:0};go(RUN.steps[0])}
+function runNext(){if(!RUN)return go('scene');RUN.i++;if(RUN.i>=RUN.steps.length){RUN=null;return go('scene')}go(RUN.steps[RUN.i])}
+const runBtn=()=>`<div class="row" style="margin-top:14px"><button class="pri" data-run>${t('next')} →</button></div>`;
+const dayWords=k=>courseDays()[k]||[];
+const wl=ids=>ids.map(id=>{const w=wd(id);return w.sign?w.ja.replace('〜',''):w.ja}).join('、');
+function todaysNew(){if(S.newDate!==today()){S.newDate=today();S.newIds=W.filter(w=>!S.words[w.id]).slice(0,S.newPerDay).map(w=>w.id);save()}return S.newIds}
+const dueIds=()=>Object.keys(S.words).filter(id=>S.words[id].due<=today());
+/* ---------- audio: own recording if present, else browser voice ---------- */
+const BUNDLED=['densha','eki','kippu','kenbaiki','kaisatsu','deguchi','iriguchi','bansen','yuki','futsu','kyuko','tokkyu','noru','oriru','norikae','charge','otsuri','otona','r_un','r_hai','r_uun','r_iie','r_wakatta','r_wakarimashita','r_iiyo','r_chotto','r_arigatou','r_gomenne','r_sumimasen','r_soudane','r_tashikani','r_naruhodo','r_tabun','r_sokka','r_hontou','r_iine','r_sounanda','r_hee','d_au','d_iku','d_matsu','d_taberu','d_nomu','d_kau','d_miru','d_kaeru','d_eiga','d_mise','d_issho','d_date','d_mattete','d_doko','d_itsu','d_hima','d_shashin','d_kawaii','d_kirei','d_present','d_tanjoubi','d_asobu','d_kondo','d_aitai','d_daisuki','d_tanoshimi','d_machiawase','d_mae','d_okureru','d_tsuita','d_tsukiau','d_kareshi','d_kanojo','d_tomodachi','d_kouen','d_sanpo','d_eigakan','d_suizokukan','d_umi','d_yama','d_kuruma','d_omiyage','d_ryokou','d_yotei','d_shuumatsu','d_yasumi','d_niau','d_kakkoii','d_yasashii','d_tewotsunagu','d_denwa','d_line','d_henji','d_ganbatte','d_kiwotsukete','d_matane','d_mukae','d_okuru','d_tsugi','d_hayaku','d_osoi','d_tenki','d_ame','d_kasa','d_ryouri','d_tsukuru','d_oishisou','s_doko','m_ureshii','m_tanoshii','m_kanashii','m_sabishii','m_kowai','m_yatta','m_sugoi','m_yokatta','m_bikkuri','m_hazukashii','m_suki','m_okoru','k_kyou','k_ashita','k_kinou','k_nani','k_nanji','k_gohan','k_shigoto','k_neru','k_okiru','k_tsukareta','k_daijoubu','k_oyasumi','k_asa','k_hiru','k_yoru','k_ima','k_ie','k_heya','k_ofuro','k_sentaku','k_souji','k_kaimono','k_benkyou','k_nihongo','k_muzukashii','k_kantan','k_isogashii','k_dekakeru','k_ittekimasu','k_itterasshai','k_tadaima','k_okaeri','k_ohayou','k_otsukare','k_dou','k_nande','k_dare','k_mou','k_mada','k_onakaippai','k_terebi','k_sumaho','k_genki','k_kaze','tokkyuken','joshaken','s_ikura','s_kore','s_sore','s_kudasai','s_fukuro','s_reji','s_okane','s_kaado','s_genkin','s_yasui','s_takai','s_aru','s_iranai','s_receipt','s_point','s_atatameru','s_hoshii','s_size','s_iro','s_ookii','s_chiisai','s_conveni','s_super','c_menu','c_mizu','c_coffee','c_ocha','c_futari','c_oishii','c_chuumon','c_okaikei','c_tennai','c_mochikaeri','c_hashi','c_osusume','c_hitotsu','c_hot','c_ice','c_amai','c_karai','c_niku','c_sakana','c_yasai','c_itadakimasu','c_shokken','c_yoyaku','w_ohayou','w_otsukare','w_osakini','w_yoroshiku','w_kashikomari','w_moushiwake','w_shoushou','w_yasumi','w_chikoku','w_shift','w_joushi','w_renraku','f_atama','f_onaka','f_te','f_ashi','f_me','f_itai','f_atsui','f_samui','f_nemui','f_suita','f_nodo','f_byouin','f_kusuri']; // word ids that have ゆうくん's recording bundled as audio/<id>.mp3
+const REC={};BUNDLED.forEach(id=>REC[id]='audio/'+id+'.mp3');
+let TTS=null;try{window.claude?.use?.('tts').then(x=>{TTS=x}).catch(()=>{})}catch(e){}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let jaVoice=null;const pickVoice=()=>{try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(text,id){
+ text=text.replace(/〜/g,'');
+ if(id&&REC[id]){try{const a=new Audio(REC[id]);a.play().catch(()=>sayVoice(text))}catch(e){sayVoice(text)}return}
+ sayVoice(text);
+}
+function sayVoice(text){
+ let ok=false;
+ try{if(window.speechSynthesis&&(jaVoice||!TTS)){const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;if(/[？?]$/.test(text))u.pitch=1.4;speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u);ok=true}}catch(e){}
+ if(!ok&&TTS){TTS.speak(text,{language:'ja',rate:.85}).catch(()=>{})}
+ muteHint();
+}
+function muteHint(){try{if(localStorage.getItem('nhan-mute-hint'))return;localStorage.setItem('nhan-mute-hint','1')}catch(e){return}const d=document.createElement('div');d.className='fb';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9;border:1px solid var(--line)';d.innerHTML=S.lang==='vi'?'🔈 Không nghe thấy tiếng? Hãy <b>tắt chế độ im lặng</b> (chế độ rung) trên điện thoại và tăng âm lượng. <button>OK</button>':'🔈 おとが でない ときは、スマホの <b>マナーモードを きって</b>、おとを 大きく してね。 <button>OK</button>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}
+const sc=(txt,id)=>`<button class="sc" data-say="${esc(txt)}" data-id="${id||''}">${txt}<i>🔊</i></button>`;
+const play=(txt,id)=>`<button aria-label="play" data-say="${esc(txt)}" data-id="${id||''}">🔊</button>`;
+/* ---------- verb groups & conjugation (どうしの へんか) ----------
+   S.conj = {"<verb>|<form>": {box,due}} keeps which conjugations were learned (added 2026-12-22; older records simply have none). */
+const VB=[['いく','đi',1,'えいがに','đi xem phim'],['くる','đến',3,'うちに','đến nhà'],['かえる','về',1,'いえに','về nhà'],['たべる','ăn',2,'ごはんを','ăn cơm'],['のむ','uống',1,'おちゃを','uống trà'],['みる','xem',2,'えいがを','xem phim'],['あう','gặp',1,'えきで','gặp ở ga'],['まつ','đợi',1,'えきで','đợi ở ga'],['かう','mua',1,'これを','mua cái này'],['ねる','ngủ',2,'はやく','ngủ sớm'],['おきる','thức dậy',2,'7じに','dậy lúc 7 giờ'],['する','làm',3,'しゅくだいを','làm bài tập'],['のる','lên (tàu, xe)',1,'でんしゃに','lên tàu'],['おりる','xuống (tàu, xe)',2,'つぎの えきで','xuống ở ga sau'],['のりかえる','đổi tàu',2,'なごやで','đổi tàu ở Nagoya'],['あそぶ','đi chơi',1,'いっしょに','đi chơi cùng nhau'],['つくる','làm, nấu',1,'ごはんを','nấu cơm'],['おくる','đưa, gửi',1,'いえまで','đưa về nhà'],['おくれる','đến trễ',2,'すこし','trễ một chút'],['つきあう','hẹn hò, đi cùng',1,'かいものに','đi mua sắm cùng'],['にあう','hợp',1,'',''],['でかける','ra ngoài',2,'いまから','ra ngoài bây giờ'],['あたためる','hâm nóng',2,'おべんとうを','hâm nóng cơm hộp'],['おこる','giận',1,'そんなに','giận như thế'],
+['はなす','nói chuyện',1,'にほんごで','nói bằng tiếng Nhật'],['きく','nghe, hỏi',1,'おんがくを','nghe nhạc'],['いう','nói',1,'もう いちど','nói lại lần nữa'],['よむ','đọc',1,'ほんを','đọc sách'],['かく','viết',1,'なまえを','viết tên'],['あるく','đi bộ',1,'えきまで','đi bộ ra ga'],['はしる','chạy',1,'こうえんで','chạy ở công viên'],['すわる','ngồi',1,'ここに','ngồi ở đây'],['たつ','đứng',1,'ここに','đứng ở đây'],['はいる','vào',1,'おふろに','vào bồn tắm'],['でる','ra',2,'いえを','ra khỏi nhà'],['あける','mở',2,'まどを','mở cửa sổ'],['しめる','đóng',2,'ドアを','đóng cửa'],['つける','bật',2,'でんきを','bật đèn'],['けす','tắt',1,'でんきを','tắt đèn'],['もつ','cầm, mang',1,'かさを','mang ô'],['つかう','dùng',1,'これを','dùng cái này'],['わすれる','quên',2,'かさを','quên ô'],['おしえる','dạy, chỉ',2,'みちを','chỉ đường'],['てつだう','giúp',1,'りょうりを','giúp nấu ăn'],['よぶ','gọi',1,'てんいんさんを','gọi nhân viên'],['やすむ','nghỉ',1,'しごとを','nghỉ làm'],['はたらく','làm việc',1,'こうじょうで','làm ở nhà máy'],['わかる','hiểu',1,'にほんごが','hiểu tiếng Nhật'],['あげる','cho, tặng',2,'プレゼントを','tặng quà'],['もらう','nhận',1,'プレゼントを','nhận quà'],['みせる','cho xem',2,'しゃしんを','cho xem ảnh'],['さわる','chạm',1,'これに','chạm vào cái này'],['なく','khóc',1,'そんなに','khóc như thế'],['わらう','cười',1,'たくさん','cười nhiều'],['あらう','rửa',1,'てを','rửa tay'],['きる','mặc (áo)',2,'コートを','mặc áo khoác'],['ぬぐ','cởi',1,'くつを','cởi giày'],['すてる','vứt',2,'ごみを','vứt rác'],['いれる','cho vào',2,'ふくろに','cho vào túi'],['とる','lấy, chụp',1,'しゃしんを','chụp ảnh'],['おす','ấn',1,'ボタンを','ấn nút'],['ならぶ','xếp hàng',1,'ここに','xếp hàng ở đây'],['はらう','trả (tiền)',1,'カードで','trả bằng thẻ'],['かりる','mượn',2,'かさを','mượn ô'],['かえす','trả lại',1,'かさを','trả lại ô'],['およぐ','bơi',1,'うみで','bơi ở biển'],['うたう','hát',1,'カラオケで','hát karaoke'],['すむ','sống (ở)',1,'まつさかに','sống ở Matsusaka'],['いる','có, ở (người)',2,'いえに','ở nhà'],['でんわする','gọi điện',3,'あとで','gọi điện sau'],['べんきょうする','học',3,'にほんごを','học tiếng Nhật'],['さんぽする','đi dạo',3,'こうえんを','đi dạo công viên'],['りょこうする','đi du lịch',3,'いっしょに','đi du lịch cùng nhau']];
+VB.forEach((v,i)=>v.ord=i); /* ord = how common (original order), used to break ties in search */
+VB.sort((a,b)=>a[0].localeCompare(b[0],'ja')); /* あいうえお order (display only) */
+const VBK={'いく':'行く','くる':'来る','かえる':'帰る','たべる':'食べる','のむ':'飲む','みる':'見る','あう':'会う','まつ':'待つ','かう':'買う','ねる':'寝る','おきる':'起きる','のる':'乗る','おりる':'降りる','のりかえる':'乗り換える','あそぶ':'遊ぶ','つくる':'作る','おくる':'送る','おくれる':'遅れる','つきあう':'付き合う','にあう':'似合う','でかける':'出かける','あたためる':'温める','おこる':'怒る','はなす':'話す','きく':'聞く','いう':'言う','よむ':'読む','かく':'書く','あるく':'歩く','はしる':'走る','すわる':'座る','たつ':'立つ','はいる':'入る','でる':'出る','あける':'開ける','しめる':'閉める','つける':'付ける','けす':'消す','もつ':'持つ','つかう':'使う','わすれる':'忘れる','おしえる':'教える','てつだう':'手伝う','よぶ':'呼ぶ','やすむ':'休む','はたらく':'働く','わかる':'分かる','あげる':'上げる','もらう':'貰う','みせる':'見せる','さわる':'触る','なく':'泣く','わらう':'笑う','あらう':'洗う','きる':'着る','ぬぐ':'脱ぐ','すてる':'捨てる','いれる':'入れる','とる':'取る','おす':'押す','ならぶ':'並ぶ','はらう':'払う','かりる':'借りる','かえす':'返す','およぐ':'泳ぐ','うたう':'歌う','すむ':'住む','いる':'居る','でんわする':'電話する','べんきょうする':'勉強する','さんぽする':'散歩する','りょこうする':'旅行する'};
+/* search helper: Vietnamese without tone marks, katakana → hiragana */
+const fold=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).trim();
+const EXC=['かえる','はいる','はしる'];
+const vbInfo=d=>VB.find(v=>v[0]===d);
+const GODAN={う:'わいうえお',く:'かきくけこ',ぐ:'がぎぐげご',す:'さしすせそ',つ:'たちつてと',ぬ:'なにぬねの',ぶ:'ばびぶべぼ',む:'まみむめも',る:'らりるれろ'};
+const TE={う:'って',つ:'って',る:'って',む:'んで',ぶ:'んで',ぬ:'んで',く:'いて',ぐ:'いで',す:'して'};
+function conj(d,g){let c;
+ if(g===3){const kuru=d.endsWith('くる'),pre=d.slice(0,-2);
+  c=kuru?{i:pre+'き',nai:pre+'こない',te:pre+'きて',pot:pre+'こられる',vol:pre+'こよう',imp:pre+'こい'}:{i:pre+'し',nai:pre+'しない',te:pre+'して',pot:pre+'できる',vol:pre+'しよう',imp:pre+'しろ'}}
+ else if(g===2){const st=d.slice(0,-1);c={i:st,nai:st+'ない',te:st+'て',pot:st+'られる',vol:st+'よう',imp:st+'ろ'}}
+ else{const st=d.slice(0,-1),l=d.slice(-1),r=GODAN[l];c={i:st+r[1],nai:st+r[0]+'ない',te:d==='いく'?'いって':st+TE[l],pot:st+r[3]+'る',vol:st+r[4]+'う',imp:st+r[3]}}
+ c.d=d;c.ta=c.te.replace(/て$/,'た').replace(/で$/,'だ');return c}
+/* [key, vi name, ja name, casual, polite, vi explanation, ja explanation, situation (casual), situation (polite)] */
+/* forms list for the verbs added 2026-12-22 (built from VB + conj) */
+[['date',['あるく','うたう','およぐ','きる','わらう','はなす','もらう','あげる','いう','おしえる','とる','てつだう','なく','かりる','かえす','はしる','すわる','たつ','ならぶ','はいる','みせる','もつ','はらう','わすれる','よぶ','きく','くる','でる']],['kaiwa',['あける','しめる','あらう','いれる','かく','けす','さわる','すてる','すむ','する','つかう','つける','ぬぐ','はたらく','やすむ','よむ','おす','のりかえる']]].forEach(([sc,ds])=>ds.forEach(d=>{const v=VB.find(x=>x[0]===d);if(!v||V.some(x=>x.d===d))return;const c=conj(d,v[2]);vf(sc,d,v[1],[c.i+'ます',c.i+'たい',c.vol,c.nai,c.ta])}));
+const CF=[
+ ['masu','Lịch sự (thể ます)','ていねい（〜ます）',c=>c.d,c=>c.i+'ます','Dạng gốc (từ điển) dùng với người yêu, bạn bè. Dạng 〜ます dùng với nhân viên, cấp trên, người lạ.','こいびと・ともだちには もとの かたち。おみせの ひと・じょうしには「〜ます」。','Nói thân mật: "Em {v}."','Nói lịch sự: "Tôi {v}."'],
+ ['vol','Rủ: cùng làm đi','さそう（〜よう）',c=>c.vol,c=>c.i+'ましょう','Rủ người khác cùng làm. Thân mật: 〜よう / 〜おう (いこう, たべよう). Lịch sự: 〜ましょう.','いっしょに しようと さそう とき。','Rủ người yêu: "Mình {v} đi!"','Rủ lịch sự: "Chúng ta {v} nhé."'],
+ ['te','Nhờ: hãy làm','おねがい（〜て）',c=>c.te,c=>c.te+' ください','Nhờ ai đó làm gì. Thân mật: 〜て (thêm ね cho nhẹ nhàng). Lịch sự: 〜て ください.','ひとに たのむ とき。','Nhờ người yêu: "Anh {v} nhé."','Nhờ lịch sự: "Xin hãy {v}."'],
+ ['tai','Muốn làm','〜たい',c=>c.i+'たい',c=>c.i+'たいです','Nói điều mình muốn làm. たい đổi đuôi giống tính từ い: 〜たくない = không muốn.','したい ことを いう とき。','Nói với người yêu: "Em muốn {v}."','Nói lịch sự: "Tôi muốn {v}."'],
+ ['nai','Không làm','〜ない',c=>c.nai,c=>c.i+'ません','Phủ định. Nói 〜ない？ lên giọng ↗ = rủ "… không?" (いかない？ = đi không?).','しない かたち。「〜ない？↗」は さそう ときにも つかう。','Nói với người yêu: "Em không {v}."','Nói lịch sự: "Tôi không {v}."'],
+ ['ta','Đã làm','〜た',c=>c.ta,c=>c.i+'ました','Quá khứ. Dạng た giống dạng て, chỉ đổi て→た, で→だ.','おわった こと。「て」を「た」に かえる。','Nói với người yêu: "Em đã {v} rồi."','Nói lịch sự: "Tôi đã {v}."'],
+ ['teiru','Đang làm','〜ている',c=>c.te+'る',c=>c.te+' います','Đang làm. Khi nói chuyện thường bỏ い: 〜てる (まってる = đang đợi).','いま して いる。はなす ときは「〜てる」。','Nói với người yêu: "Em đang {v}."','Nói lịch sự: "Tôi đang {v}."'],
+ ['naide','Nhờ: đừng làm','〜ないで',c=>c.nai+'で',c=>c.nai+'で ください','Nhờ ai đó ĐỪNG làm. Nhẹ nhàng hơn だめ.','しないで ほしい とき。だめ より やさしい。','Nói với người yêu: "Đừng {v} nhé."','Nói lịch sự: "Xin đừng {v}."'],
+ ['dame','Cấm: không được làm','〜ちゃ だめ',c=>c.te.replace(/て$/,'ちゃ').replace(/で$/,'じゃ')+' だめ',c=>c.te+'は いけません','Cấm, mạnh hơn 〜ないで. Thân mật: 〜ちゃ だめ (〜で → 〜じゃ だめ). Lịch sự: 〜ては いけません (quy định, biển báo).','きんし。「だめ」は つよい いいかた。','Nói với người yêu (cấm): "Không được {v}!"','Nói lịch sự (quy định): "Không được {v}."'],
+ ['temoii','Xin phép: … được không?','〜ても いい？',c=>c.te+'も いい？',c=>c.te+'も いいですか','Hỏi xin phép. Trả lời: いいよ (được) / ちょっと… (hơi khó).','して いいか きく とき。','Hỏi người yêu: "Em {v} được không?"','Hỏi lịch sự: "Tôi {v} được không ạ?"'],
+ ['nakya','Phải làm','〜なきゃ',c=>c.nai.slice(0,-1)+'きゃ',c=>c.nai.slice(0,-1)+'ければ なりません','Phải làm. Thân mật: 〜なきゃ. Lịch sự: 〜なければ なりません.','しないと いけない とき。','Nói với người yêu: "Em phải {v}."','Nói lịch sự: "Tôi phải {v}."'],
+ ['pot','Có thể làm','〜られる（できる）',c=>c.pot,c=>c.pot.slice(0,-1)+'ます','Có thể làm được. Nhóm 1: う→える (いく→いける). Nhóm 2: る→られる. する→できる, くる→こられる.','できる こと。','Nói với người yêu: "Em {v} được."','Nói lịch sự: "Tôi {v} được."'],
+ ['imp','Ra lệnh (rất mạnh)','めいれい',c=>c.imp+'！',c=>c.i+'なさい','Mệnh lệnh mạnh, nghe thô (phim, khi tức giận). Bạn hầu như không cần nói. 〜なさい: bố mẹ, thầy cô nói với trẻ con.','つよい めいれい。あまり つかわない。','Mệnh lệnh mạnh: "{v} đi!"','Bố mẹ nói với con: "Hãy {v} đi."']];
+const cfOf=k=>CF.find(f=>f[0]===k);
+const CSEQ=['masu','vol','te','tai','nai','ta','teiru','naide','dame','temoii','nakya','pot'];
+const GRP={1:['Nhóm 1 (động từ う)','1グループ（う どうし）'],2:['Nhóm 2 (động từ る)','2グループ（る どうし）'],3:['Nhóm 3 (する・くる)','3グループ（する・くる）']};
+const grpTag=d=>{const v=vbInfo(d);if(!v)return'';const vi=S.lang==='vi';return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:6px;white-space:nowrap">${GRP[v[2]][vi?0:1]}${EXC.includes(d)?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
+const grpWhy=d=>{const v=vbInfo(d),vi=S.lang==='vi';if(!v)return'';
+ if(v[2]===3)return vi?'Nhóm 3 là động từ bất quy tắc: する, くる và 〜する (べんきょうする…). Phải nhớ riêng.':'3グループは「する」「くる」と「〜する」。かたちを そのまま おぼえる。';
+ if(v[2]===2)return vi?'Nhóm 2: đuôi い+る hoặc え+る. Chỉ cần bỏ る rồi thêm đuôi: '+v[0]+' → '+v[0].slice(0,-1)+'ます, '+v[0].slice(0,-1)+'ない, '+v[0].slice(0,-1)+'て.':'2グループ：「る」を とって つける。';
+ return vi?(EXC.includes(d)?'Nhóm 1 (ngoại lệ): trông giống nhóm 2 (い/え+る) nhưng chia theo nhóm 1. ':'Nhóm 1: ')+'Đổi âm cuối '+v[0].slice(-1)+' sang hàng khác: ます → '+conj(d,1).i+'ます, ない → '+conj(d,1).nai+'. Dạng て theo đuôi: '+v[0].slice(-1)+' → '+TE[v[0].slice(-1)]+(d==='いく'?' (riêng いく → いって)':'')+'.':(EXC.includes(d)?'1グループ（れいがい）：い/え＋る だけど 1グループ。':'1グループ：')+'さいごの おとを かえる。'};
+function learnedVerbs(){const s=new Set();W.forEach(w=>{if(w.p==='v'&&S.learned[w.id]&&vbInfo(w.ja))s.add(w.ja)});Object.keys(S.conj||{}).forEach(k=>s.add(k.split('|')[0]));return s}
+const cfHead=()=>{const vi=S.lang==='vi';return `<colgroup><col style="width:28%"><col style="width:34%"><col style="width:38%"></colgroup><tr><th>${vi?'Cách nói':'いいかた'}</th><th>${vi?'Thân mật<br>(người yêu, bạn)':'タメぐち<br>（こいびと・ともだち）'}</th><th>${vi?'Lịch sự<br>(nhân viên, cấp trên)':'ていねい<br>（おみせ・じょうし）'}</th></tr>`};
+const cfTr=(f,v,c,note)=>{const vi=S.lang==='vi',a=f[3](c),b=f[4](c),ex=v[3];return `<tr><td class="lab"><b>${vi?f[1]:f[2]}</b>${vi?f[2]:''}</td><td>${sc(a)}</td><td>${sc(b)}</td></tr>${note?`<tr class="note"><td colspan="3">${vi?f[5]:f[6]}${ex?`<br>${vi?'Ví dụ':'れい'}: ${ex} ${a} ／ ${ex} ${b}`:''}</td></tr>`:''}`};
+const cfRow=(f,v,c)=>`<table class="tb vb">${cfHead()}${cfTr(f,v,c,true)}</table>`;
+const groupHelp=()=>{const vi=S.lang==='vi';return `<div class="box small">${vi?`<p><b>Nhóm 1 (động từ う)</b>: đuôi う, く, ぐ, す, つ, ぬ, ぶ, む, る. Đổi âm cuối: のむ → のみます, のまない, のもう.</p><p><b>Nhóm 2 (động từ る)</b>: đuôi い+る hoặc え+る (みる, たべる). Bỏ る: たべます, たべない, たべよう.</p><p><b>Nhóm 3</b>: する và くる (và 〜する). Bất quy tắc: します / しない, きます / こない.</p><p><b>Ngoại lệ</b>: かえる, はいる, はしる trông như nhóm 2 nhưng là nhóm 1 (かえります, かえらない).</p><p><b>Dạng て của nhóm 1</b>: う・つ・る → って, む・ぶ・ぬ → んで, く → いて, ぐ → いで, す → して. Riêng いく → いって.</p>`:`<p><b>1グループ</b>：う・く・ぐ・す・つ・ぬ・ぶ・む・る。さいごの おとが かわる（のむ→のみます・のまない）。</p><p><b>2グループ</b>：い/え＋る（みる・たべる）。るを とる（たべます・たべない）。</p><p><b>3グループ</b>：する・くる（〜する）。</p><p><b>れいがい</b>：かえる・はいる・はしる は 1グループ。</p><p><b>て形</b>：う・つ・る→って、む・ぶ・ぬ→んで、く→いて、ぐ→いで、す→して。いく→いって。</p>`}</div>`};
+let VBsel='いく',VBq='',VBnote=false,VTreg='c',VTgrp=0;
+function vbOptions(){const vi=S.lang==='vi',L=learnedVerbs(),q=VBq.trim().toLowerCase();
+ const fq=fold(q),rq=VBq.trim().toLowerCase();
+ /* rank: exact word or meaning first, then a whole Vietnamese word, then any part */
+ const rank=v=>{if(!fq)return 0;const c=conj(v[0],v[2]),ja=[v[0],VBK[v[0]]||'',c.i+'ます',c.te,c.nai,c.ta],m=v[1].toLowerCase(),words=m.split(/[^\p{L}]+/u).filter(Boolean);
+  if(ja.some(x=>fold(x)===fq)||m===rq)return 0;if(fold(m)===fq)return 1;if(words.includes(rq))return 2;if(words.some(w=>fold(w)===fq))return 3;if(ja.some(x=>fold(x).startsWith(fq)))return 4;if(words.some(w=>fold(w).startsWith(fq)))return 5;if(ja.some(x=>fold(x).includes(fq)))return 6;return 9};
+ const list=VB.map(v=>[v,rank(v)]).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]||(fq?a[0].ord-b[0].ord:0)).map(x=>x[0]);
+ const opt=v=>`<option value="${v[0]}" ${v[0]===VBsel?'selected':''}>${L.has(v[0])?'✓ ':''}${v[0]}${VBK[v[0]]?'（'+VBK[v[0]]+'）':''} — ${v[1]}</option>`;
+ if(fq)return {html:list.map(opt).join(''),list};const a=list.filter(x=>L.has(x[0])),b=list.filter(x=>!L.has(x[0]));
+ return {html:(a.length?`<optgroup label="${vi?'Đã học':'ならった'}">${a.map(opt).join('')}</optgroup>`:'')+(b.length?`<optgroup label="${vi?'Động từ khác':'ほかの どうし'}">${b.map(opt).join('')}</optgroup>`:''),list}}
+function verbs(){
+ /* The search box is drawn once and never re-drawn while typing, so Japanese input (たって → た) is not broken. */
+ const vi=S.lang==='vi';
+ app.innerHTML=`<h2>${t('verbs')}</h2>
+ <p class="small mute">${vi?'Gõ hoặc chọn một động từ để xem nhóm và tất cả các dạng. ✓ = từ đã học.':'どうしを いれるか えらぶと、グループと ぜんぶの かたちが みられます。✓＝ならった ことば。'}</p>
+ <div class="row"><input id="vbq" type="search" value="${esc(VBq)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${vi?'Tìm: たべる, 食べる, ăn, an…':'さがす：たべる、食べる、ăn…'}" style="font:inherit;font-size:16px;min-height:44px;flex:1;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--soft);color:var(--ink)"></div>
+ <div class="row" style="margin-top:8px"><select id="vbs" style="flex:1;font-size:18px;min-height:44px"></select></div>
+ <div id="vbbody"></div>`;
+ const q=document.getElementById('vbq');let comp=false;
+ const upd=()=>{VBq=q.value;const r=vbOptions();if(r.list.length&&r.list[0][0]!==VBsel)VBsel=r.list[0][0];vbDraw()};
+ q.addEventListener('compositionstart',()=>{comp=true});
+ q.addEventListener('compositionend',()=>{comp=false;setTimeout(upd,0)});
+ q.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()});
+ document.getElementById('vbs').onchange=e=>{VBsel=e.target.value;vbDraw()};
+ vbDraw();
+}
+function vbDraw(){const vi=S.lang==='vi',o=vbOptions();if(o.list.length&&!o.list.some(v=>v[0]===VBsel))VBsel=o.list[0][0];
+ const v=vbInfo(VBsel)||VB[0],c=conj(v[0],v[2]);const o2=vbOptions();
+ const sel=document.getElementById('vbs');if(sel){sel.innerHTML=o2.html;sel.value=VBsel}
+ const box=document.getElementById('vbbody');if(!box)return;
+ box.innerHTML=`${o2.list.length?'':`<p class="small">${vi?'Không tìm thấy. Thử gõ dạng từ điển (〜る, 〜う).':'みつかりません。'}</p>`}
+ <div class="box"><div class="row" style="justify-content:space-between"><div><b style="font-size:28px">${v[0]}</b>${VBK[v[0]]?`<span class="mute" style="margin-inline-start:6px">${VBK[v[0]]}</span>`:''}${grpTag(v[0])}<div class="mute">${v[1]}</div></div>${play(v[0])}</div><p class="small" style="margin:6px 0 0">${grpWhy(v[0])}</p></div>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><span class="small mute">${vi?'Chạm vào chữ để nghe.':'ことばを タップすると きけます。'}</span><button data-vbn class="small" style="min-height:36px">${VBnote?(vi?'Ẩn giải thích':'せつめいを けす'):(vi?'Hiện giải thích':'せつめいを みる')}</button></div>
+ <table class="tb vb">${cfHead()}${CF.map(f=>cfTr(f,v,c,VBnote)).join('')}</table>
+ <div class="row" style="margin-top:8px"><button data-go="vtable">${vi?'Bảng tất cả động từ':'ぜんぶの どうしの ひょう'} →</button></div>
+ <h3>${vi?'3 nhóm động từ':'どうしの 3つの グループ'}</h3>${groupHelp()}`}
+/* table of all verbs × forms (scroll sideways; works best in landscape) */
+function vtable(){const vi=S.lang==='vi',L=learnedVerbs(),pol=VTreg==='p';
+ const fs=CF;const hn=f=>f[0]==='masu'?(pol?(vi?'Lịch sự 〜ます':'〜ます'):(vi?'Dạng gốc':'もとの かたち')):(vi?f[1]:f[2]);const head=`<tr><th class="stick">${vi?'Động từ':'どうし'}</th>${fs.map(f=>`<th>${hn(f)}</th>`).join('')}</tr>`;
+ const rows=[1,2,3].filter(g=>!VTgrp||VTgrp===g).map(g=>{const vs=VB.filter(v=>v[2]===g).sort((a,b)=>(L.has(b[0])?1:0)-(L.has(a[0])?1:0));
+  return `<tr class="grp"><td colspan="${fs.length+1}"><span style="position:sticky;left:6px">${GRP[g][vi?0:1]}：${g===1?(vi?'Đổi âm cuối (のむ→のみます)':'さいごの おとが かわる'):g===2?(vi?'Bỏ る (たべる→たべます)':'「る」を とる'):(vi?'Bất quy tắc: する・くる':'する・くる は とくべつ')}</span></td></tr>`+
+  vs.map(v=>{const c=conj(v[0],v[2]);return `<tr><td class="stick"><b>${L.has(v[0])?'✓ ':''}${v[0]}</b><div class="small mute">${v[1]}${EXC.includes(v[0])?(vi?' · ngoại lệ':' · れいがい'):''}</div></td>${fs.map(f=>`<td>${sc(f[pol?4:3](c))}</td>`).join('')}</tr>`}).join('')}).join('');
+ const btn=(k,v,l)=>`<button data-${k}="${v}" class="small ${(k==='vtr'?VTreg:VTgrp)==v?'on':''}" style="min-height:38px">${l}</button>`;
+ app.innerHTML=`<h2>${t('vtable')}</h2>
+ <p class="small mute">${vi?'Mỗi hàng là một động từ, mỗi cột là một cách nói. Vuốt ngang để xem thêm cột. Xoay ngang điện thoại sẽ dễ xem hơn. Chạm vào chữ để nghe. ✓ = từ đã học.':'たて：どうし、よこ：いいかた。よこに スクロール できます。スマホを よこに すると みやすい。ことばを タップすると きけます。✓＝ならった ことば。'}</p>
+ <div class="row">${btn('vtr','c',vi?'Thân mật (người yêu, bạn)':'タメぐち')}${btn('vtr','p',vi?'Lịch sự (nhân viên, cấp trên)':'ていねい')}</div>
+ <div class="row" style="margin-top:6px">${btn('vtg',0,vi?'Tất cả nhóm':'ぜんぶ')}${btn('vtg',1,vi?'Nhóm 1':'1グループ')}${btn('vtg',2,vi?'Nhóm 2':'2グループ')}${btn('vtg',3,vi?'Nhóm 3':'3グループ')}</div>
+ <div class="tbw" style="margin-top:8px"><table class="tb wide">${head}${rows}</table></div>
+ <div class="row" style="margin-top:10px"><button data-go="verbs">${vi?'Tra một động từ (có giải thích)':'どうしを しらべる（せつめい つき）'} →</button></div>
+ <h3>${vi?'3 nhóm động từ':'どうしの 3つの グループ'}</h3>${groupHelp()}`}
+/* one conjugation per day: deterministic from the saved day plan, so finished days never change */
+function conjPlan(){const d=courseDays(),plan=[],used=new Set();
+ for(let k=0;k<d.length;k++){if(k===0){plan.push(null);continue}
+  const vs=[];for(let i=0;i<k;i++)d[i].forEach(id=>{const w=wd(id);if(w&&w.p==='v'&&vbInfo(w.ja)&&!vs.includes(w.ja))vs.push(w.ja)});
+  /* mix: older verbs move on to the next form while newer verbs start with ます (order: ます→よう→て→たい→ない…) */
+  const tk=[];for(let n=0;n<conjN();n++){let pick=null,best=1e9;CSEQ.forEach((f,si)=>vs.forEach((v,vi2)=>{const key=v+'|'+f,sc=si*2+vi2;if(!used.has(key)&&sc<best){best=sc;pick=key}}));if(!pick)break;used.add(pick);tk.push(pick)}
+  plan.push(tk.length?tk:null)}
+ return plan}
+const conjN=()=>S.conjN===undefined?1:S.conjN; /* forms per day, set in settings (default 1) */
+const dayConjs=k=>conjPlan()[k]||[];
+const dayConj=k=>dayConjs(k).length?dayConjs(k).join(','):null;
+const conjName=key=>{const [d,fk]=key.split('|'),v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);return d+' → '+f[3](c)+' ／ '+f[4](c)};
+const dueConj=()=>Object.keys(S.conj||{}).filter(k=>S.conj[k].due<=today()&&vbInfo(k.split('|')[0])&&cfOf(k.split('|')[1]));
+function cgrade(key,ok){dayMark('g');S.conj=S.conj||{};const w=S.conj[key]||{box:0};if(ok){w.box=Math.min((w.box||0)+1,STEPS.length);w.due=addDays(STEPS[Math.min(w.box,STEPS.length)-1]||30)}else{w.box=0;w.due=addDays(1)}S.conj[key]=w;save()}
+
+/* ---------- answer time + "sure / not sure" (added 2026-12-22).
+   Saved in S.qlog only (a NEW field). Old records (S.words, S.conj, S.learned …) keep their shape; the backup code includes S.qlog.
+   Time over QT_MAX seconds is not counted (phone left on the table). A right answer that took QT_SLOW+ seconds,
+   or that she marks "not sure", is NOT moved up a step: it comes back in tomorrow's review. ---------- */
+const QT_MAX=10,QT_SLOW=6;let QT=null,LASTQ=null;
+function qtStart(){QT={t0:Date.now()}}
+function qtStop(){if(!QT||QT.t0==null)return null;const s=(Date.now()-QT.t0)/1000;QT.t0=null;return s>QT_MAX?null:Math.round(s*10)/10}
+function qlogAdd(key,ok,sec){dayMark('n');if(ok)dayMark('ok');S.qlog=S.qlog||{};const r=S.qlog[key]||{n:0,ok:0,t:0,tn:0,sh:0};r.n++;if(ok)r.ok++;if(sec!=null){r.t=Math.round((r.t+sec)*10)/10;r.tn++}r.ls=sec;r.lf='';S.qlog[key]=r;save()}
+const shakyDays=box=>box>=2?STEPS[Math.min(box,STEPS.length)-2]:1;
+function shakyFrom(store,key,prev){const w=prev?{...prev}:{box:0};w.box=w.box||0;w.due=addDays(shakyDays(w.box));store[key]=w;save();return shakyDays(w.box)}
+/* call right after grading a word (kind 'w', id) or a verb form (kind 'c', key). Returns the HTML shown under the answer. */
+function qtAfter(kind,key,ok,prev,sec){const vi=S.lang==='vi';
+ if(kind){qlogAdd((kind==='c'?'c:':'')+key,ok,sec);const slow=ok&&sec!=null&&sec>=QT_SLOW;
+  if(slow)shakyFrom(kind==='c'?S.conj:S.words,key,prev);
+  LASTQ=ok?{kind,key,prev,slow}:null;if(ok&&slow){const r=S.qlog[(kind==='c'?'c:':'')+key];r.lf='s';r.sh=(r.sh||0)+1;save()}}
+ else LASTQ=null;
+ const tl=sec==null?(vi?'⏱ Trả lời sau hơn '+QT_MAX+' giây (không tính thời gian)':'⏱ こたえるまで '+QT_MAX+'びょう いじょう（じかんは かぞえない）'):(vi?'⏱ Thời gian trả lời: '+sec+' giây':'⏱ こたえるまで '+sec+'びょう');
+ const self=kind&&ok?`<div class="small mute" style="margin-top:8px">${vi?'Bạn thấy thế nào?':'じぶんの てごたえは？'}</div><div class="row" style="margin-top:4px"><button data-qself="o" class="${LASTQ.slow?'':'on'}">${vi?'👍 Chắc chắn':'👍 わかった'}</button><button data-qself="s" class="${LASTQ.slow?'on':''}">${vi?'🤔 Chưa chắc':'🤔 あやしい'}</button></div><div class="small mute" id="qselfn">${LASTQ.slow?qShakyTxt(shakyDays((prev&&prev.box)||0),true):''}</div>`:'';
+ return `<div class="small mute" style="margin-top:10px">${tl}</div>${self}`}
+function qSelf(v,b){const vi=S.lang==='vi';if(!LASTQ)return;const {kind,key,prev}=LASTQ,store=kind==='c'?S.conj:S.words,lk=(kind==='c'?'c:':'')+key;
+ if(v==='s'){shakyFrom(store,key,prev)}else{if(prev)store[key]={...prev};else delete store[key];kind==='c'?cgrade(key,true):grade(key,true)}
+ const r=S.qlog&&S.qlog[lk];if(r){if(v==='s'&&r.lf!=='s')r.sh=(r.sh||0)+1;if(v!=='s'&&r.lf==='s'&&r.sh)r.sh--;r.lf=v;save()}
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ const n=document.getElementById('qselfn');if(n)n.textContent=v==='s'?qShakyTxt(shakyDays((prev&&prev.box)||0),false):''}
+function qShakyTxt(d,slow){const vi=S.lang==='vi';return vi?(slow?'Trả lời hơi lâu, nên ':'')+(d<=1?'ngày mai sẽ ôn lại.':'sẽ ôn lại sớm hơn (sau '+d+' ngày).'):(slow?'じかんが かかったので、':'')+(d<=1?'あした もう いちど でます。':'はやめに もう いちど でます（'+d+'日ご）。')}
+function conjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|'),v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);
+ const right=f[pol?4:3](c),reg=f[pol?3:4](c);
+ const others=shuffle(CF.filter(x=>x[0]!==fk&&x[0]!=='imp').map(x=>x[pol?4:3](c)).filter(x=>x!==right&&x!==reg)).slice(0,2);
+ const alt=pol?null:{[reg]:['Cũng đúng! Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'これも せいかい！でも こいびとには「'+right+'」']};
+ return {k:'conj',key,w:null,r:right,c:shuffle([right,reg,...others]),tr:[],alt,sit:f[pol?8:7].replace('{v}',v[4]||v[1]),s:(v[3]?v[3]+' ':'')+'＿＿＿',svi:vi?f[5]:f[6]}}
+const conjQs=(key,n)=>{const out=[conjQ(key,false),conjQ(key,true),conjQ(key,Math.random()<.5)];return out.slice(0,n)};
+let CQ=null;
+const verbDay=d=>{const ds=courseDays();for(let i=0;i<ds.length;i++)if(ds[i].some(id=>{const w=wd(id);return w&&w.ja===d}))return i;return -1};
+function conjCard(key){const vi=S.lang==='vi',[d,fk]=key.split('|'),v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk),k=verbDay(d);
+ return `<div class="box"><div class="small mute">${vi?'Dạng mới của động từ đã học':'ならった どうしの あたらしい かたち'}${k>=0?(vi?' · đã học ở Ngày '+(k+1):' · '+(k+1)+'日目に ならった'):''}</div>
+ <div class="row" style="justify-content:space-between;margin-top:4px"><div><b style="font-size:26px">${d}</b>${grpTag(d)}<div class="mute">${v[1]}</div></div>${play(d)}</div>
+ <p class="small" style="margin:6px 0">${grpWhy(d)}</p></div>${cfRow(f,v,c)}
+ <p class="small mute">${vi?'Muốn xem tất cả các dạng? Mở tab "'+T.verbs[0]+'".':'ぜんぶの かたちは「'+T.verbs[1]+'」タブで。'}</p>`}
+function cqRender(title){const vi=S.lang==='vi';
+ if(CQ.i>=CQ.qs.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${CQ.score} / ${CQ.qs.length}</p>${RUN?runBtn():`<div class="row"><button data-go="verbs">${t('verbs')}</button><button class="pri" data-go="home">${t('home')}</button></div>`}`;return}
+ const q=CQ.qs[CQ.i];
+ app.innerHTML=`<h2>${title}</h2><div class="prog"><i style="width:${CQ.i/CQ.qs.length*100}%"></i></div>
+ <div class="box"><p class="small mute">${vi?'Chọn dạng đúng':'ただしい かたちを えらぶ'}</p><p style="font-size:18px">${q.sit}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>
+ <div class="choices">${q.c.map(c=>`<button data-cqa="${esc(c)}">${c}</button>`).join('')}</div><div id="cqfb"></div></div>`;qtStart()}
+function cqAnswer(b,v){const vi=S.lang==='vi',q=CQ.qs[CQ.i];const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.cqa===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+ if(ok)CQ.score++;const qsec=qtStop(),qprev=S.conj[q.key]?{...S.conj[q.key]}:null;if(!CQ.noGrade)cgrade(q.key,ok);const qfoot=qtAfter(CQ.noGrade?null:'c',q.key,ok,qprev,qsec);
+ document.getElementById('cqfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.s.replace('＿＿＿',q.r)}</b><br><span class="small">${conjName(q.key)}</span><br><span class="mute small">${q.svi}</span></div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',q.r))}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-cqn>${t('next')} →</button></div>`}
+function conjStep(){const vi=S.lang==='vi',k=RUN?RUN.k:curDay(),key=dayConj(k);
+ if(!key){app.innerHTML=`<h2>${stepN('conj')}</h2>${RUN?runBtn():''}`;return}
+ if(!sub||!CQ||CQ.key!==key){sub=null;app.innerHTML=`<h2>${stepN('conj')}</h2>${key.split(',').map(conjCard).join('<hr style="border:0;border-top:2px solid var(--line);margin:16px 0">')}<div class="row" style="margin-top:12px"><button class="pri" data-cqs="${esc(key)}">${vi?'Làm câu hỏi':'もんだいを する'} →</button></div>`;return}
+ cqRender(stepN('conj'))}
+function creview(){if(!sub){const ks=shuffle(dueConj()).slice(0,10);if(!ks.length){app.innerHTML=`<h2>${stepN('creview')}</h2><p>${t('none')}</p>${RUN?runBtn():''}`;return}CQ={qs:ks.map(k=>conjQ(k,Math.random()<.5)),i:0,score:0,key:'review'};sub=1}if(!CQ||CQ.key!=='review'){sub=null;return creview()}cqRender(stepN('creview'))}
+
+const conjShort=keys=>keys.split(',').map(key=>{const [d,fk]=key.split('|'),v=vbInfo(d),f=cfOf(fk);return d+'→'+f[3](conj(d,v[2]))}).join('、');
+/* ---------- views ---------- */
+const app=document.getElementById('app');
+let view='home',sub=null;
+function nav(){
+ const tabs=[['home','home'],['guide','guide'],['flash','flash'],['vtable','vtable'],['verbs','verbs'],['review','review'],['drill','drill'],['list','list'],['rec','rec'],['set','set']];
+ document.getElementById('nav').innerHTML=tabs.map(([v,k])=>`<button data-go="${v}" class="${view===v?'on':''}">${t(k)}</button>`).join('');
+ document.getElementById('lvi').className='lang'+(S.lang==='vi'?' on':'');
+ document.getElementById('lja').className='lang'+(S.lang==='ja'?' on':'');
+}
+function go(v,s){view=v;sub=s||null;render();window.scrollTo(0,0)}
+function runBar(){if(!RUN||document.getElementById('runbar'))return;if(RUN.steps[RUN.i]!==view)return;const vi=S.lang==='vi';app.insertAdjacentHTML('afterbegin',`<div id="runbar" class="mission small"><b>${dayName(RUN.k)}</b> · ${RUN.i+1}/${RUN.steps.length}: ${stepN(view)}<div class="prog" style="margin:6px 0 0;background:rgba(0,0,0,.08)"><i style="width:${RUN.i/(RUN.steps.length-1)*100}%"></i></div></div>`)}
+try{new MutationObserver(runBar).observe(document.getElementById('app'),{childList:true})}catch(e){}
+function intro(){
+ const vi=S.lang==='vi';try{localStorage.setItem('nhan-intro-seen','1')}catch(e){}
+ app.innerHTML=`<h2>${vi?'Chào mừng!':'ようこそ！'}</h2>
+ <div class="box"><b>${vi?'Trang này để làm gì?':'この サイトの もくてき'}</b><p>${vi?'Yuu-kun làm trang này cho Nhàn. ':'ゆうくんが ニャンさんの ために つくりました。'}${vi?'Học tiếng Nhật dùng được ngay trong cuộc sống ở Matsusaka, theo từng <b>tình huống</b> (đi tàu, hẹn hò, mua sắm...).':'まつさかの せいかつで すぐ つかえる にほんごを、<b>ばめん</b>ごとに べんきょうします（でんしゃ・デート・かいもの…）。'}</p><p>${vi?'Mục tiêu: <b>tự đi tàu Kintetsu từ ga Matsusaka</b>, và <b>nói chuyện đơn giản mỗi ngày</b> với Yuu-kun (hôm nay làm gì, có mệt không...).':'もくひょう：<b>松阪駅から ひとりで 近鉄に のる</b>こと、ゆうくんと <b>まいにち かんたんな かいわ</b>が できること（きょう なに した？ つかれてない？）。'}</p></div>
+ <div class="box"><b>${vi?'Mỗi ngày làm gì?':'まいにち やること'}</b><ol style="margin:6px 0;padding-inline-start:1.4em"><li>${vi?'Mở chủ đề, bấm <b>Bắt đầu</b>.':'ばめんを ひらいて「<b>はじめる</b>」を おす。'}</li><li>${vi?'Học '+S.newPerDay+' từ mới: nghe 🔊, nhìn hình, lật thẻ, làm câu đố.':'あたらしい ことば '+S.newPerDay+'こ：🔊で きく・えを みる・カード・クイズ。'}</li><li>${vi?'Từ sai sẽ tự ra lại trong phần <b>Ôn tập</b>.':'まちがえた ことばは「<b>ふくしゅう</b>」に また でます。'}</li></ol><p class="small mute">${vi?'Mỗi ngày một chút là đủ. Không cần vội. Thẻ "Gợi ý hôm nay" chỉ là gợi ý, học chủ đề nào cũng được.':'まいにち すこしずつで だいじょうぶ。「きょうの おすすめ」は あくまで おすすめ。すきな ばめんから どうぞ。'}</p></div>
+ <div class="box"><b>${vi?'Tiến độ được lưu ở đâu?':'きろくは どこに ある？'}</b><p class="small">${vi?'Tự động lưu trên điện thoại này. Nếu xóa dữ liệu trình duyệt thì tiến độ cũng mất, nên thỉnh thoảng vào Cài đặt → Sao chép tiến độ.':'この スマホに じどうで ほぞん。ブラウザの データを けすと きえるので、ときどき せってい → きろくを コピー。'}</p></div>
+ <div class="row" style="margin-top:14px"><button class="pri" data-go="guide">${vi?'Xem cách dùng':'つかいかたを みる'} →</button><button data-go="home">${t('home')}</button></div>`;
+}
+function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,quizall:quiz,review,drill,list,set,prac,rec,dayend,verbs,vtable,conj:conjStep,creview}[view]||home)();runBar()}
+
+
+/* ---------- daily cheer at the top of home (added 2026-12-22). Uses S.days {date:{g,n,ok}} only, a NEW field. ---------- */
+function cheer(){const vi=S.lang==='vi',D=S.days||{},td=today(),N=S.newPerDay;
+ const dayStr=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ const act=r=>r&&((r.g||0)+(r.n||0))>0;const doneToday=act(D[td]);
+ let st=0;for(let i=doneToday?0:1;i<400&&act(D[dayStr(i)]);i++)st++;
+ /* a different line each day: index by the day number, so two days in a row never get the same line */
+ const dn=Math.floor(new Date(td+'T12:00:00').getTime()/864e5);
+ const pick=(a,salt)=>{const x=a[(dn+(salt||0))%a.length];return (vi?x[0]:x[1]).replace(/\{n\}/g,st).replace(/\{m\}/g,st+1).replace(/\{w\}/g,N)};
+ const L={
+  today2:[['🔥 {n} ngày liên tiếp! Hôm nay cũng xong rồi, giỏi lắm!','🔥 {n}日 れんぞく！ きょうも がんばったね。'],['🔥 Đã học {n} ngày liền. Nhàn chăm quá!','🔥 {n}日 つづいてる！ ニャンさん、えらい！'],['✨ {n} ngày liên tiếp rồi. Từng chút một là đủ!','✨ {n}日 れんぞく。すこしずつで じゅうぶん！'],['🔥 Chuỗi {n} ngày vẫn tiếp tục. Tuyệt quá!','🔥 {n}日の れんぞくが つづいてるよ。すごい！'],['🌟 Hôm nay cũng học rồi, {n} ngày liên tiếp. Tự hào về em!','🌟 きょうも できた。{n}日 れんぞく！'],['💪 {n} ngày không nghỉ. Tiếng Nhật đang lên từng ngày!','💪 {n}日 やすまず。にほんごが まいにち のびてるよ！'],['🎉 {n} ngày liên tiếp! Mai gặp lại nhé.','🎉 {n}日 れんぞく！ また あしたね。']],
+  today1:[['🌱 Hôm nay đã học rồi. Ngày mai học tiếp nhé!','🌱 きょうも べんきょう できたね。あしたも つづけよう！'],['🌱 Ngày đầu tiên xong rồi! Mai là ngày thứ 2.','🌱 1日め クリア！ あしたは 2日め。'],['✨ Hôm nay làm tốt lắm. Mai lại gặp nhé!','✨ きょうは よく がんばったね。また あした！'],['🌸 Đã học xong hôm nay. Bắt đầu một chuỗi mới nào!','🌸 きょうの ぶんは おわり。あたらしい れんぞくの スタート！'],['👏 Xong rồi! Học mỗi ngày một chút là giỏi lên thôi.','👏 おわり！ まいにち すこしずつで じょうずに なるよ。']],
+  cont:[['🔥 Đã học {n} ngày liên tiếp. Hôm nay là ngày thứ {m}!','🔥 {n}日 れんぞく。きょうで {m}日め！'],['🔥 {n} ngày liên tiếp rồi. Học tiếp hôm nay để không bị đứt nhé!','🔥 {n}日 つづいてるよ。きょうも つなげよう！'],['💪 Chuỗi {n} ngày đang chờ ngày thứ {m}!','💪 {n}日の れんぞく。きょうで {m}日めに しよう！'],['✨ {n} ngày liền rồi. Chỉ {w} từ hôm nay thôi!','✨ {n}日 れんぞく。きょうは {w}こ だけ！'],['🌟 Giữ chuỗi {n} ngày nhé. 5 phút cũng được!','🌟 {n}日の れんぞくを まもろう。5ふんでも いいよ！'],['🔥 Hôm qua cũng học rồi. Hôm nay là ngày thứ {m}!','🔥 きのうも がんばったね。きょうで {m}日め！']],
+  back:[['🌱 Bắt đầu lại hôm nay nhé. Chỉ {w} từ thôi!','🌱 きょうから また はじめよう。{w}こ だけで いいよ！'],['🌱 Lâu rồi không gặp! Học {w} từ hôm nay nhé.','🌱 ひさしぶり！ きょうは {w}こ やってみよう。'],['💡 Nghỉ cũng không sao. Hôm nay mình làm tiếp nhé!','💡 やすんでも だいじょうぶ。きょうから また つづけよう！'],['🌸 Hôm nay là ngày đầu của chuỗi mới!','🌸 きょうは あたらしい れんぞくの 1日め！'],['☕ Một chút thôi cũng được. Mở thẻ từ xem nào!','☕ すこしだけでも OK。カードを ひらいてみよう！']],
+  first:[['🌱 Chào Nhàn! Hôm nay học {w} từ thôi nhé.','🌱 ニャンさん、こんにちは！ きょうは {w}こ だけ。'],['🌸 Chào mừng Nhàn! Bắt đầu từ từ nhé.','🌸 ようこそ、ニャンさん！ ゆっくり はじめよう。'],['✨ Ngày đầu tiên! Chỉ {w} từ là đủ.','✨ さいしょの 日！ {w}こ で じゅうぶん。']],
+  good:[['Hôm qua trả lời đúng {sc} câu. Tuyệt vời!','きのうは {sc} もん せいかい。すごい！'],['Hôm qua đúng {sc}. Nhớ giỏi quá!','きのうは {sc}。よく おぼえてるね！'],['Hôm qua gần như đúng hết ({sc}). Giỏi lắm!','きのうは ほとんど せいかい（{sc}）。さすが！'],['Hôm qua {sc} câu đúng. Cứ thế mà tiến nhé!','きのうは {sc} もん せいかい。この ちょうし！'],['Đúng {sc} hôm qua. Yuu-kun cũng vui lắm!','きのうは {sc}。ゆうくんも うれしい！']],
+  mid:[['Hôm qua đúng {sc} câu. Cố thêm chút nữa nhé!','きのうは {sc} もん せいかい。もう すこし！'],['Hôm qua {sc}. Ôn lại từ sai là sẽ nhớ thôi!','きのうは {sc}。まちがえた ことばを ふくしゅうすれば だいじょうぶ！'],['Hôm qua đúng hơn một nửa ({sc}). Đang tiến bộ đấy!','きのうは はんぶん いじょう せいかい（{sc}）。のびてるよ！'],['{sc} hôm qua. Hôm nay thử vượt qua nhé!','きのうは {sc}。きょうは それを こえよう！']],
+  low:[['Hôm qua sai hơi nhiều ({sc}), hôm nay ôn lại cùng nhau nhé. Cố lên!','きのうは {sc} もん。まちがえた ことばを きょう ふくしゅうしよう。がんばれ！'],['Hôm qua {sc}. Sai là cách để nhớ, không sao đâu!','きのうは {sc}。まちがえると おぼえられるよ。だいじょうぶ！'],['Hôm qua hơi khó ({sc}). Từ sai sẽ ra lại hôm nay, thử lại nhé!','きのうは むずかしかったね（{sc}）。きょう もう いちど でるよ！'],['{sc} hôm qua. Chậm mà chắc, từ từ thôi!','きのうは {sc}。ゆっくりで いいよ！']]};
+ let l1;
+ if(doneToday)l1=pick(st>=2?L.today2:L.today1);
+ else if(st>=1)l1=pick(L.cont);
+ else l1=pick(Object.keys(D).length?L.back:L.first);
+ const y=D[dayStr(1)];let l2='';
+ if(y&&(y.n||0)>=3){const r=y.ok/y.n,sc=y.ok+'/'+y.n;l2=pick(r>=.8?L.good:r>=.5?L.mid:L.low,3).replace(/\{sc\}/g,sc)}
+ return `<div class="mission" style="margin:0 0 12px"><div style="font-weight:700">${l1}</div>${l2?`<div class="small" style="margin-top:2px">${l2}</div>`:''}</div>`}
+function home(){
+ const vi=S.lang==='vi';if(S.cur&&SC[S.cur])CUR=S.cur;
+ const k=curDay(),n=courseDays().length,due=dueIds().length+dueConj().length;
+ const prog=id=>withScene(id,()=>{const kk=curDay(),nn=courseDays().length;return kk>nn?'✓ '+(vi?'Xong':'おわり'):kk===0&&!courseDays()[0].some(isLearned)?'':dayName(kk)});
+ app.innerHTML=`${cheer()}<h2>${vi?'Hôm nay học gì?':'きょうは なにを べんきょうする？'}</h2>
+ ${k<=n?`<div class="box"><div class="small mute">${vi?'Gợi ý hôm nay':'きょうの おすすめ'}</div><div style="font-size:26px;font-weight:700;line-height:1.3;margin:4px 0 8px">${SC[CUR].ja}<br>${S.lastD[CUR]===today()&&k>0?(vi?'Hôm nay xong rồi! Ngày mai: ':'きょうは おわり！ あしたは ')+dayName(k):dayName(k)}</div><p class="small mute">${vi?'Chỉ là gợi ý. Muốn học chủ đề nào cũng được.':'あくまで おすすめ。すきな ばめんを えらんでも いいよ。'}</p><div class="row"><button class="pri" data-go="scene" data-s="${CUR}">${vi?'Xem':'みる'} →</button></div></div>`:''}
+ ${due?`<div class="box row"><span>${vi?'Có '+due+' từ cần ôn hôm nay.':'ふくしゅう：'+due+'こ'}</span><button class="pri" data-go="review">${t('review')}</button></div>`:''}
+ <h3>${vi?'Chủ đề':'ばめん'}</h3>
+ <div class="list">${SCENES.map(s=>{const pr=prog(s.id);return `<button class="scene" data-go="scene" data-s="${s.id}">${s.img?`<img src="img/${s.img}.webp" alt="">`:'<span style="width:64px"></span>'}<span><b>${s.ja}</b><span class="mute">${s.vi}${pr?' · '+pr:''}</span></span></button>`}).join('')}</div>
+ <div class="row" style="margin-top:16px"><button data-go="intro" class="small" style="min-height:36px">${vi?'Xem lại phần giới thiệu':'はじめにを もう一度 みる'}</button></div>`;
+}
+function scene(){
+ app.innerHTML=`<button data-go="home">← ${t('back')}</button><h2>${SC[CUR].ja}</h2><p class="mute">${SC[CUR].goal[S.lang==='vi'?0:1]}</p>
+ ${todayCard()}
+ <h3>${S.lang==='vi'?'Lịch học':'がくしゅうの よてい'}</h3>
+ ${courseList()}
+ <details class="box small" ${curDay()===0?'open':''}><summary><b>${CUR==='train'?stepN('basics'):(S.lang==='vi'?'Ghi nhớ':'ポイント')}</b></summary><div>${CUR==='train'?basicsHtml():SC[CUR].ov[S.lang==='vi'?0:1]}</div></details>
+ <details class="box small"><summary>${S.lang==='vi'?'Tự chọn bài (không theo lịch)':'じぶんで えらぶ（よていと べつに）'}</summary><div class="steps" style="margin-top:8px">${[['learn','s1'],['flash','s2'],['forms','s3'],['quiz','s4'],['prac','s5']].map(([v,k],i)=>`<button data-go="${v}"><span class="n">${i+1}</span>${t(k).replace(/^\d\. /,'')}</button>`).join('')}</div></details>
+ <h3>${S.lang==='vi'?'Tất cả câu hay dùng':'よく つかう 文（ぜんぶ）'}</h3>
+ ${(SC[CUR].phr||[]).map(([j,v])=>`<div class="word" style="grid-template-columns:minmax(0,1fr) auto"><div><div style="font-size:19px">${j}</div><div class="k">${v}</div></div>${play(j)}</div>`).join('')}`;
+}
+function basicsHtml(){return (S.lang==='vi'?'<b>Tàu điện ở Matsusaka</b><br>• Mục tiêu đầu tiên: tự lên tàu từ ga <b>松阪</b> (Matsusaka) hoặc <b>東松阪</b> (Higashi-Matsusaka).<br>• Có 2 công ty: <b>Kintetsu (近鉄)</b> và <b>JR</b>. Ga 松阪 có cả hai. Bình thường mình đi <b>Kintetsu</b> là chính, <b>JR hầu như không dùng</b>. Cửa soát vé có 2 cái (北口 và 南口), nhưng bên trong thông nhau: vào cửa nào cũng đi được tàu Kintetsu và tàu JR. Vì là 2 công ty khác nhau, hãy xem kỹ <b>số đường ray (番線)</b> và <b>tàu đi đâu (行き先)</b>. Ga 東松阪 chỉ có Kintetsu, không có nhân viên, chạm ICOCA vào máy đọc thẻ nhỏ (không có cửa soát vé tự động).<br>• Tàu Kintetsu <b>普通</b> và <b>急行</b>: chỉ cần vé thường hoặc ICOCA.<br>• Tàu <b>特急</b> của Kintetsu: tất cả ghế đều đặt trước, phải mua thêm vé <b>特急券</b>.<br>• <b>Quan trọng:</b> chạm ICOCA "bíp" ở cửa soát vé chỉ là trả tiền vé thường (<b>乗車券</b>). Vé <b>特急券</b> là vé RIÊNG. Phải mua ở <b>máy bán vé (けんばいき)</b> TRƯỚC khi lên tàu. (Cũng có thể mua trên mạng.)':'<b>まつさかの でんしゃ</b><br>・まずは <b>松阪</b>駅か <b>東松阪</b>駅から ひとりで のれるように なろう。<br>・<b>近鉄</b>と <b>JR</b>が あります。松阪駅は 両方 あります。ふだんは ほとんど <b>近鉄</b>。<b>JRは あまり つかいません</b>。改札は 北口と 南口の 2つ。なかで つながっていて、どちらから 入っても 近鉄にも JRにも のれます。会社が ちがうので、<b>番線</b>と <b>行き先</b>を よく 見よう。東松阪駅は 近鉄だけ。駅員さんは いません。ICOCAは 小さい きかいに タッチします。<br>・近鉄の <b>普通</b>・<b>急行</b>は きっぷ か ICOCAだけで のれます。<br>・近鉄の <b>特急</b>は ぜんぶ していせき。<b>特急券</b>も かいます。<br>・<b>だいじ：</b>改札で ICOCAを ピッと するのは ふつうの きっぷ（<b>乗車券</b>）の ぶん だけ。<b>特急券</b>は べつの チケット。のる まえに <b>けんばいき</b>で かいます。（ネットでも かえます）')+tokkyuHow()}
+function tokkyuHow(){const vi=S.lang==='vi';return `<div style="margin-top:10px"><b>${vi?'Lần đầu đi tàu 特急: từng bước':'はじめての 特急：ひとつずつ'}</b><ol style="margin:4px 0;padding-inline-start:1.4em">${(vi?['Xem giờ tàu 特急 trên Google Maps.','TRƯỚC khi lên tàu, đến <b>máy bán vé</b> và chọn <b>特急券</b>. Nếu đi bằng ICOCA thì chọn <b>特急券のみ</b> (chỉ vé 特急). Nếu không có ICOCA thì chọn <b>乗車券＋特急券</b>.','Trên vé 特急券 có ghi <b>giờ tàu, toa (号車) và số ghế</b>. Ở máy bán vé không chọn được toa hay ghế cạnh cửa sổ.','Qua cửa soát vé bằng ICOCA (hoặc vé thường), đi đến <b>số đường ray</b> trên bảng điện tử.','Lên đúng <b>toa (号車)</b> ghi trên vé, rồi ngồi đúng <b>số ghế</b>. Giữ vé đến khi xuống tàu.']:['Googleマップで 特急の じかんを みる。','のる <b>まえ</b>に <b>けんばいき</b>で <b>特急券</b>を かう。ICOCAで のる ときは <b>特急券のみ</b>。ICOCAが ない ときは <b>乗車券＋特急券</b>。','特急券には <b>じかん・号車・せきの ばんごう</b>が かいて あります。けんばいきでは まどがわや 号車は えらべません。','ICOCA（か きっぷ）で 改札に はいって、けいじばんの <b>番線</b>へ。','特急券の <b>号車</b>に のって、<b>せきの ばんごう</b>に すわる。おりるまで けんは もって おく。']).map(x=>`<li>${x}</li>`).join('')}</ol><p class="small mute">${vi?'Theo trang chính thức của Kintetsu: tàu 特急 tất cả ghế đặt trước; phải mua 特急券 ngoài vé thường trước khi lên tàu.':'近鉄の こうしき ページより：特急は ぜんせき していせき。のる まえに 乗車券の ほかに 特急券を かう。'}</p></div>`}
+function basics(){app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${stepN('basics')}</h2><div class="box">${basicsHtml()}</div>${RUN?runBtn():''}`}
+function todayCard(){
+ const vi=S.lang==='vi',d=courseDays(),n=d.length,k=curDay();
+ if(k>n){const due=dueIds().length;return `<div class="box" style="border:2px solid var(--ok)"><div style="font-size:20px;font-weight:700">${vi?'Đã học xong tất cả! 🎉':'ぜんぶ おわり！ 🎉'}</div><p>${vi?'Từ nay chỉ cần ôn tập.':'これからは ふくしゅう だけ。'}${due?(vi?' Hôm nay: '+due+' từ.':' きょう：'+due+'こ'):''}</p>${due?`<button class="pri" data-go="review">${t('review')} →</button>`:''}</div>`}
+ const fin=S.lastD[CUR]===today()&&k>0;
+ const plan=dayPlan(k,!fin);
+ return `<div class="box" style="border:2px solid var(--acc)"><div class="small mute">${vi?'Gợi ý hôm nay':'きょうの おすすめ'}</div>
+ <div style="font-size:28px;font-weight:700;margin:2px 0 6px">${fin?(vi?'Hôm nay xong rồi! Ngày mai: ':'きょうは おわり！ あしたは ')+dayName(k):dayName(k)}</div>
+ <p class="small mute" style="margin-top:0">${vi?'Chỉ là gợi ý. Muốn học phần nào cũng được.':'あくまで おすすめ。すきな ところから やっても いいよ。'}</p>
+ ${k<n?`<div class="row" style="gap:6px;margin-bottom:6px">${d[k].map(id=>{const w=wd(id);return `<span style="border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:17px">${jaH(w)}</span>`}).join('')}${dayConj(k)?`<span style="border:1px dashed var(--acc);border-radius:8px;padding:2px 8px;font-size:17px">＋ ${conjShort(dayConj(k))}</span>`:''}</div>`:`<p class="small">${CUR==='train'?(vi?'Câu đố tất cả các từ, rồi thực hành ở ga (Google Maps, bảng điện tử, máy bán vé).':'ぜんぶの ことばの クイズ と、駅で れんしゅう（Googleマップ・掲示板・券売機）。'):finTxt()}</p>`}
+ <ol class="small" style="margin:4px 0 8px;padding-inline-start:1.4em">${plan.map(x=>`<li>${stepN(x)}</li>`).join('')}</ol>
+ ${fin?`<p class="small mute">${vi?'Muốn học tiếp hôm nay cũng được.':'つづけて やっても いいよ。'}</p><button data-day="${k}">${vi?'Học tiếp bây giờ':'いま つづける'}</button>`:`<button class="pri" data-day="${k}" style="font-size:20px;width:100%">${vi?'Bắt đầu':'はじめる'} →</button>`}</div>`;
+}
+function courseList(){
+ const vi=S.lang==='vi',d=courseDays(),n=d.length,k=curDay();
+ return `<div class="list">${[...d.map((ids,i)=>i),n].map(i=>{const done=dayDone(i),now=i===k;
+  const mark=done?'<span style="color:var(--ok);font-weight:700">✓</span>':now?'<span style="color:var(--acc);font-weight:700">▶</span>':'<span class="mute">・</span>';
+  const what=i<n?wl(d[i])+(dayConj(i)?' ＋ '+conjShort(dayConj(i)):''):finTxt();
+  const steps=dayPlan(i,false).map(stepN).join(' → ');
+  return `<div class="word" style="grid-template-columns:28px minmax(0,1fr) auto${now?';background:var(--soft);border-radius:8px;padding-inline:6px':''}"><div style="text-align:center">${mark}</div><div><b style="font-size:20px">${dayName(i)}</b>${now?` <span class="small" style="color:var(--acc)">${vi?'hôm nay':'きょう'}</span>`:''}<div class="small">${what}</div><div class="small mute">${steps}</div></div>${done?`<button data-day="${i}" class="small" style="min-height:36px">${vi?'Học lại':'もう一度'}</button>`:''}</div>`}).join('')}</div>`;
+}
+function dayend(){
+ const vi=S.lang==='vi',d=courseDays(),n=d.length;const k=RUN?RUN.k:curDay();
+ if(RUN){if(k<n)d[k].forEach(id=>S.learned[id]=1);else S.fin[CUR]=1;S.lastD[CUR]=today();save();RUN=null}
+ const nk=curDay();
+ app.innerHTML=`<h2>${dayName(k)} ${vi?'xong!':'おわり！'} 🎉</h2>
+ ${nk>n?`<p>${vi?'Bạn đã học xong chủ đề "'+SC[CUR].vi+'". Từ nay hãy ôn tập mỗi ngày. Hãy thử chủ đề khác nữa!':'「'+SC[CUR].ja+'」は ぜんぶ おわり。これからは まいにち ふくしゅう。ほかの ばめんも やってみよう！'}</p>`:
+ `<p>${vi?'Ngày mai: ':'あしたは '}<b>${dayName(nk)}</b></p><p class="small">${nk<n?wl(d[nk]):finTxt()}</p><p class="small mute">${vi?'Từ sai sẽ được ôn lại vào ngày mai.':'まちがえた ことばは あした ふくしゅう。'}</p>`}
+ <div class="row"><button class="pri" data-go="scene">${vi?'Xem lịch học':'よていを みる'}</button><button data-go="home">${t('home')}</button></div>`;
+}
+function wordRow(w){const st=S.words[w.id];return `<div class="word"><div class="e">${w.img?picH(w,''):`<span class="nopic">${w.sign?w.ja.replace('〜',''):'—'}</span>`}</div><div><div class="j">${jaH(w)}${posTag(w.p)}</div><div class="k">${w.sign?w.k+' · ':''}${w.vi}</div>${st?`<div class="small mute">${fmtDue(st.due)}</div>`:''}</div>${play(w.k,w.id)}</div>`}
+function learn(){
+ const d=courseDays(),ids=RUN?dayWords(RUN.k):(d[Math.min(curDay(),d.length-1)]||[]);
+ ids.forEach(seen);
+ app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${t('s1')}</h2>
+ <p class="mute">${S.lang==='vi'?'Nghe và nhìn hình. Mai sẽ ôn lại.':'きいて、みて おぼえよう。あした ふくしゅうします。'}</p>
+ ${ids.length?ids.map(id=>wordRow(wd(id))).join(''):`<p>${S.lang==='vi'?'Hôm nay đã học đủ từ mới. Hãy làm câu đố hoặc ôn tập!':'きょうの 新しい 単語は おわり。'}</p>`}
+ ${(()=>{const ph=dayPhr(RUN?RUN.k:Math.min(curDay(),d.length-1));return ph.length?`<h3>${S.lang==='vi'?'Câu hôm nay':'きょうの 文'}</h3>${ph.map(([j,v])=>`<div class="word" style="grid-template-columns:minmax(0,1fr) auto"><div><div style="font-size:19px">${j}</div><div class="k">${v}</div></div>${play(j)}</div>`).join('')}`:''})()}
+ ${RUN?runBtn():`<div class="row" style="margin-top:14px"><button class="pri" data-go="flash">${t('s2')} →</button></div>`}`;
+}
+/* flashcards */
+let fc={deck:[],i:0,flip:false};
+const FCF={sc:'',t:'all'};
+const FCT={all:['Mọi loại từ','ぜんぶ',w=>true],v:['Chỉ động từ','どうし だけ',w=>w.p==='v'],adj:['Chỉ tính từ','けいようし だけ',w=>w.p==='ia'||w.p==='na'],n:['Chỉ danh từ','めいし だけ',w=>w.p==='n'],exp:['Chỉ câu nói (chào, cảm ơn…)','ひょうげん（文）だけ',w=>w.p==='exp'],reply:['Chỉ câu trả lời, phụ họa','へんじ・あいづち だけ',w=>w.sc==='reply']};
+const FRONTS=[['pic','Chỉ hình','絵だけ'],['ja','Chỉ tiếng Nhật','日本語だけ'],['vi','Chỉ tiếng Việt','ベトナム語だけ'],['audio','Chỉ âm thanh','音声だけ'],['javi','Tiếng Nhật + tiếng Việt','日本語＋ベトナム語'],['random','Ngẫu nhiên','ランダム']];
+function fcFace(w,front,side){
+ const pic=w.img?picH(w):'',ja=`<div class="jp">${jaH(w)}</div>`,vi=`<div class="vi">${w.vi}</div>`;
+ const parts={pic:[pic],ja:[ja],vi:[vi],audio:[`<button data-say="${esc(w.k)}" data-id="${w.id}" style="font-size:40px;min-height:90px;min-width:120px">🔊</button><p class="mute">${S.lang==='vi'?'Bấm để nghe, rồi đoán':'おして きいて、あてよう'}</p>`],javi:[ja,vi]}[front];
+ if(side==='front')return parts.join('');
+ const all={pic,ja,vi};return Object.keys(all).filter(k=>!(front===k||(front==='javi'&&(k==='ja'||k==='vi')))).map(k=>all[k]).join('')+(front==='audio'?'':'');
+}
+function flash(){
+ if(!FCF.sc)FCF.sc=CUR;
+ if(!sub){const ok=w=>w&&(FCF.sc==='all'||w.sc===FCF.sc)&&FCT[FCF.t][2](w);const learned=RUN&&RUN.k<courseDays().length?dayWords(RUN.k):Object.keys(S.words).filter(id=>ok(wd(id)));fc={deck:(learned.length?learned:RUN?W.filter(w=>w.sc===CUR).map(w=>w.id):W.filter(ok).map(w=>w.id)).slice().sort(()=>Math.random()-.5),i:0,flip:false,fr:null};sub=1}
+ const vi0=S.lang==='vi',filt=RUN?'':`<div class="row" style="margin-bottom:8px"><select id="fcsc" style="flex:1;min-height:44px;font-size:16px"><option value="all" ${FCF.sc==='all'?'selected':''}>${vi0?'Tất cả chủ đề':'ぜんぶの ばめん'}</option>${SCENES.map(x=>`<option value="${x.id}" ${FCF.sc===x.id?'selected':''}>${vi0?x.vi:x.ja}</option>`).join('')}</select><select id="fct" style="flex:1;min-height:44px;font-size:16px">${Object.entries(FCT).map(([k,v])=>`<option value="${k}" ${FCF.t===k?'selected':''}>${vi0?v[0]:v[1]}</option>`).join('')}</select></div><p class="small mute" style="margin:0 0 8px">${vi0?'Thẻ của những từ đã học. Nếu chưa học từ nào thì hiện tất cả.':'ならった ことばの カード。まだ ない ときは ぜんぶ。'}</p>`;
+ const bindF=()=>{if(RUN)return;document.getElementById('fcsc').onchange=e=>{FCF.sc=e.target.value;sub=null;flash()};document.getElementById('fct').onchange=e=>{FCF.t=e.target.value;sub=null;flash()}};
+ if(!fc.deck.length){app.innerHTML=`<h2>${t('flash')}</h2>${filt}<p>${vi0?'Không có thẻ nào cho lựa chọn này.':'この えらびかたの カードは ありません。'}</p>`;bindF();return}
+ if(fc.i>=fc.deck.length){app.innerHTML=`<h2>${t('done')}</h2>${RUN?runBtn():`<div class="row"><button class="pri" data-go="flash">${S.lang==='vi'?'Làm lại':'もう一度'}</button><button data-go="drill">${t('drill')}</button></div>`}`;return}
+ const w=wd(fc.deck[fc.i]);
+ if(!fc.fr){const opts=w.img?['pic','ja','vi','audio','javi']:['ja','vi','audio','javi'];fc.fr=S.fcFront==='random'?opts[Math.floor(Math.random()*opts.length)]:S.fcFront;if(fc.fr==='pic'&&!w.img)fc.fr='audio'}
+ app.innerHTML=`<h2>${t('flash')}</h2>${filt}
+ <label class="small mute">${t('front')} <select id="fcf">${FRONTS.map(([v,a,b])=>`<option value="${v}" ${S.fcFront===v?'selected':''}>${S.lang==='vi'?a:b}</option>`).join('')}</select></label>
+ <div class="prog"><i style="width:${fc.i/fc.deck.length*100}%"></i></div>
+ <div class="card" id="fcard" role="button" tabindex="0"><div>${fc.flip?fcFace(w,fc.fr,'front')+'<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">'+fcFace(w,fc.fr,'back'):fcFace(w,fc.fr,'front')+`<p class="mute small">${t('tapflip')}</p>`}</div></div>
+ <div class="row" style="justify-content:center;margin-top:12px">${play(w.k,w.id)}${fc.flip?`<button data-fc="0">${t('again')}</button><button class="pri" data-fc="1">${t('know')}</button>`:''}</div>`;
+ const c=document.getElementById('fcard');const f=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('button'))return;fc.flip=!fc.flip;if(fc.flip)say(w.k,w.id);flash()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};
+ document.getElementById('fcf').onchange=e=>{S.fcFront=e.target.value;S.fcSet=1;save();fc.fr=null;fc.flip=false;flash()};bindF();
+}
+/* verb forms */
+let vq={i:0,ans:null};
+function forms(){
+ const vi=S.lang==='vi',L=sVQ(),q=L.length?L[vq.i%L.length]:null,into=SC[CUR].into,pr=SC[CUR].pairs;
+ const tbl=v=>`<div class="box"><div class="row" style="justify-content:space-between"><div><b style="font-size:24px">${v.d}</b>${posTag(v.p)} <span class="mute">${v.k?v.k+' · ':''}${v.vi}</span></div>${play(v.d)}</div><table class="tb"><colgroup><col style="width:44%"><col style="width:56%"></colgroup>${v.f.map(([a,b,c])=>`<tr><td>${sc(a)}</td><td class="small">${b?`<span class="mute">${b}</span><br>`:''}${c}</td></tr>`).join('')}</table></div>`;
+ app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${t('s3')}</h2>
+ ${sV().length?`<p class="mute">${vi?'Một động từ có nhiều "hình dạng". Mỗi dạng dùng cho một tình huống.':'ひとつの ことばに いろいろな かたちが あります。'}</p>${sV().map(tbl).join('')}
+ <div class="box small">${vi?'<b>Ghi chú:</b> 〜たい (いきたい, たべたい) = động từ + たい. Phần たい đổi dạng giống tính từ đuôi い: いきたくない (không muốn đi), いきたかった (đã muốn đi).':'〜たい（いきたい）は どうし＋たい。たいは い けいようしと おなじように かわります：いきたくない、いきたかった。'}</div>`:''}
+ ${pr?`<h3>${vi?'Thân mật ↔ Lịch sự':'くだけた ↔ ていねい'}</h3><p class="small mute" style="margin:0">${vi?'Chạm vào chữ để nghe.':'ことばを タップすると きけます。'}</p><table class="tb"><colgroup><col style="width:34%"><col style="width:40%"><col style="width:26%"></colgroup><tr><th>${vi?'Thân mật<br>(người yêu, bạn bè)':'タメぐち<br>（こいびと・ともだち）'}</th><th>${vi?'Lịch sự<br>(nhân viên, cấp trên, khách)':'ていねい<br>（おみせ・じょうし・おきゃくさま）'}</th><th>${vi?'Nghĩa':'いみ'}</th></tr>${pr.map(([a,b,c])=>`<tr><td>${sc(a)}</td><td>${sc(b)}</td><td class="small">${c}</td></tr>`).join('')}</table>`:''}
+ ${sA().length?`<h3>${vi?'Tính từ (形容詞)':'形容詞'}</h3>${sA().map(tbl).join('')}`:''}
+ ${into?`<h3>${vi?'Lên giọng ở cuối = câu hỏi':'語尾を 上げると 質問に なる'}</h3>
+ <div class="box small">${vi?'Trong tiếng Nhật nói chuyện thân mật, cùng một từ nhưng <b>lên giọng ở cuối ↗</b> thì thành câu hỏi. Không cần thêm か.':'おなじ ことばでも、さいごを 上げる（↗）と 質問に なります。'}</div>
+ ${into.map(([a,b,c,d])=>`<div class="box"><div class="word" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="font-size:21px">${a} ↘</b><div class="k">${c}</div></div>${play(a)}</div><div class="word" style="grid-template-columns:minmax(0,1fr) auto;border:0"><div><b style="font-size:21px">${b} ↗</b><div class="k">${d}</div></div>${play(b)}</div></div>`).join('')}
+ <p class="small mute">${vi?'Giọng tự động có thể không lên giọng rõ. Nghe bản ghi âm sẽ rõ hơn.':'自動の声では 上げ下げが はっきりしない ことが あります。録音で おぎないます。'}</p>`:''}
+ <h3>${vi?'Loại từ (品詞)':'品詞'}</h3>
+ <div class="box small">${Object.values(POS).map(([a,b,c])=>`<p><b>${a}</b>（${b}）— ${c}</p>`).join('')}</div>
+ ${q?`<h3>${vi?'Luyện tập theo tình huống':'ばめんで れんしゅう'} (${vq.i%L.length+1}/${L.length})</h3>
+ <div class="box"><p style="font-size:19px">${q.sit}</p><div class="choices" id="vqc">${shuffle(q.c).map(c=>`<button data-vq="${esc(c)}">${c}</button>`).join('')}</div><div id="vqfb"></div></div>`:''}${RUN?runBtn():''}`;
+}
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5)}
+/* quiz */
+let qz={list:[],i:0,score:0,done:false,mode:''};
+function startQuiz(ids,mode){const qs=Q.filter(q=>ids.includes(q.w));qz={list:shuffle(qs).map(q=>({...q,c:shuffle(q.c)})),i:0,score:0,done:false,mode}}
+function quiz(){
+ if(!sub){const all=W.filter(w=>w.sc===CUR).map(w=>w.id);if(RUN){startQuiz(RUN.k<courseDays().length?dayWords(RUN.k):all,'quiz')}else{const ids=Object.keys(S.words).filter(id=>all.includes(id));startQuiz(ids.length>=4?ids:all,'quiz')}sub=1}
+ runQuiz(t('s4'));
+}
+function review(){
+ if(!sub){const d=dueIds();if(!d.length&&dueConj().length&&!RUN)return go('creview');if(!d.length){app.innerHTML=`<h2>${t('review')}</h2><p>${t('none')}</p>${RUN?runBtn():`<button data-go="flash">${t('flash')}</button>`}`;return}startQuiz(d,'review');sub=1}
+ runQuiz(t('review'));
+}
+function runQuiz(title){
+ if(qz.i>=qz.list.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${qz.score} / ${qz.list.length}</p><p class="mute">${S.lang==='vi'?'Từ sai sẽ được ôn lại vào ngày mai.':'まちがえた 単語は あした もう一度。'}</p>${RUN?runBtn():''}<div class="row${RUN?' hidden':''}"><button data-go="home">${t('home')}</button><button class="pri" data-go="prac">${t('s5')} →</button></div>`;return}
+ const q=qz.list[qz.i];
+ app.innerHTML=`<h2>${title}</h2><div class="prog"><i style="width:${qz.i/qz.list.length*100}%"></i></div>
+ <div class="box"><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>
+ <div class="choices">${q.c.map(c=>`<button data-qa="${esc(c)}">${c}</button>`).join('')}</div><div id="qfb"></div></div>`;qtStart();
+}
+/* ---------- auto practice: new questions from learned words ---------- */
+let DR=null;
+const kn=w=>w.k.replace('〜','');
+function pickOthers(w,n,key){const A=W.filter(x=>x.id!==w.id),same=shuffle(A.filter(x=>x.sc===w.sc&&x.p===w.p)),near=shuffle(A.filter(x=>x.sc===w.sc&&x.p!==w.p)),rest=shuffle(A.filter(x=>x.sc!==w.sc));const out=[];for(const x of [...same.slice(0,1),...near,...same.slice(1),...rest]){const v=key(x);if(v!==key(w)&&!out.includes(v))out.push(v);if(out.length>=n)break}return out}
+function kanaChoices(w){const q=Q.find(q=>q.w===w.id);const trap=q&&q.tr&&q.tr[0]&&/^[ぁ-んァ-ンー]+$/.test(q.tr[0])&&!/ます$/.test(q.tr[0])?q.tr[0]:null;const r=kn(w);const others=pickOthers(w,trap?2:3,kn);return {r,c:shuffle([r,...(trap?[trap]:[]),...others]),tr:trap?[trap]:[]}}
+function makeDrill(){
+ const ids=Object.keys(S.words).filter(id=>wd(id));if(ids.length<4)return null;
+ const vi=S.lang==='vi',qs=[];const pool=shuffle(ids);
+ const kinds=['fill','ja2vi','vi2ja','audio','pic'];
+ for(let i=0;qs.length<10&&i<40;i++){const w=wd(pool[i%pool.length]);let k=kinds[Math.floor(Math.random()*kinds.length)];
+  if(k==='fill'&&!Q.find(q=>q.w===w.id))k='ja2vi';if(k==='pic'&&!w.img)k='audio';
+  if(qs.some(q=>q.w===w.id&&q.k===k))continue;
+  if(k==='fill'){const q=Q.find(q=>q.w===w.id);qs.push({k,w:w.id,r:q.c[0],c:shuffle(q.c),tr:q.tr||[],alt:q.alt,s:q.s,svi:q.vi})}
+  else if(k==='ja2vi'){qs.push({k,w:w.id,r:w.vi,c:shuffle([w.vi,...pickOthers(w,3,x=>x.vi)]),tr:[]})}
+  else {const kc=kanaChoices(w);qs.push({k,w:w.id,...kc})}}
+ const ck=Object.keys(S.conj||{}).filter(k=>vbInfo(k.split('|')[0])&&cfOf(k.split('|')[1]));shuffle(ck).slice(0,2).forEach(k=>qs.splice(Math.floor(Math.random()*qs.length),0,conjQ(k,Math.random()<.5)));
+ const dsc=new Set(ids.map(id=>wd(id).sc));shuffle(DLG.filter(x=>dsc.has(x.sc))).slice(0,2).forEach(x=>qs.splice(Math.floor(Math.random()*qs.length),0,{k:'phr',w:null,r:x.r,c:shuffle(x.c),tr:[],alt:x.alt,sit:x.sit,say:x.say,svi:x.ex[vi?0:1]}));
+ if(ids.includes('noru')||ids.includes('oriru')){const v=VQ[Math.floor(Math.random()*VQ.length)];qs.splice(Math.floor(Math.random()*qs.length),0,{k:'verb',w:null,r:v.a,c:shuffle(v.c),tr:[],sit:v.sit})}
+ return {qs:qs.slice(0,10),i:0,score:0,miss:[]};
+}
+function drill(){
+ const vi=S.lang==='vi';
+ if(!sub){DR=makeDrill();sub=1}
+ if(!DR){app.innerHTML=`<h2>${t('drill')}</h2><p>${vi?'Cần học ít nhất 4 từ trước. Hãy bắt đầu bài "Học hôm nay".':'まず 4つ いじょう ことばを べんきょうしてね。「きょうの べんきょう」から はじめよう。'}</p><button class="pri" data-go="scene">${vi?'Đi tàu điện':'でんしゃに のる'} →</button>`;return}
+ if(DR.i>=DR.qs.length){const miss=[...new Set(DR.miss)].map(wd).filter(Boolean);
+  app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${DR.score} / ${DR.qs.length}</p>
+  ${miss.length?`<h3>${vi?'Từ cần ôn lại':'まちがえた ことば'}</h3>${miss.map(wordRow).join('')}<p class="small mute">${vi?'Các từ này sẽ ra lại trong phần Ôn tập ngày mai.':'この ことばは あしたの ふくしゅうに でます。'}</p>`:`<p>${vi?'Đúng hết! Giỏi lắm!':'ぜんぶ せいかい！'}</p>`}
+  <div class="row"><button class="pri" data-go="drill">${vi?'Làm bộ câu hỏi mới':'あたらしい もんだい'}</button><button data-go="home">${t('home')}</button></div>`;return}
+ const q=DR.qs[DR.i],w=q.w?wd(q.w):null;
+ let ask='';
+ if(q.k==='fill')ask=`<p class="small mute">${vi?'Chọn từ đúng':'ただしい ことばを えらぶ'}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>`;
+ if(q.k==='ja2vi')ask=`<p class="small mute">${vi?'Từ này nghĩa là gì?':'いみは どれ？'}</p><div class="row" style="justify-content:center"><span class="jp">${jaH(w)}</span>${play(w.k,w.id)}</div>`;
+ if(q.k==='vi2ja')ask=`<p class="small mute">${vi?'Tiếng Nhật là gì?':'にほんごで なんと いう？'}</p><div class="vi" style="font-size:24px">${w.vi}</div>`;
+ if(q.k==='audio')ask=`<p class="small mute">${vi?'Nghe và chọn':'きいて えらぶ'}</p><div style="text-align:center"><button data-say="${esc(w.k)}" data-id="${w.id}" style="font-size:40px;min-height:90px;min-width:120px">🔊</button></div>`;
+ if(q.k==='pic')ask=`<p class="small mute">${vi?'Đây là gì?':'これは なに？'}</p>${picH(w)}`;
+ if(q.k==='conj')ask=`<p class="small mute">${vi?'Chọn dạng đúng':'ただしい かたちを えらぶ'}</p><p style="font-size:18px">${q.sit}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>`;
+ if(q.k==='phr')ask=`<p class="small mute">${vi?'Câu hay dùng: nói thế nào?':'よく つかう 文：なんと いう？'}</p><p style="font-size:18px">${q.sit}</p>${q.say?`<div class="row" style="gap:8px"><div class="fb" style="font-size:22px;margin:0">💬 ${q.say}</div>${play(q.say)}</div>`:''}`;
+ if(q.k==='verb')ask=`<p class="small mute">${vi?'Nói thế nào?':'なんと いう？'}</p><p style="font-size:19px">${q.sit}</p>`;
+ app.innerHTML=`<h2>${t('drill')}</h2><div class="prog"><i style="width:${DR.i/DR.qs.length*100}%"></i></div>
+ <div class="box">${ask}<div class="choices">${q.c.map(c=>`<button data-dq="${esc(c)}">${c}</button>`).join('')}</div><div id="dfb"></div></div>`;qtStart();
+}
+function drillAnswer(b,v){
+ const vi=S.lang==='vi',q=DR.qs[DR.i],w=q.w?wd(q.w):null;const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dq===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+ if(ok)DR.score++;else if(q.w)DR.miss.push(q.w);const qsec=qtStop(),qprev=q.w?(S.words[q.w]?{...S.words[q.w]}:null):q.key?(S.conj[q.key]?{...S.conj[q.key]}:null):null;if(q.w)grade(q.w,ok);if(q.key)cgrade(q.key,ok);const qfoot=qtAfter(q.w?'w':q.key?'c':null,q.w||q.key,ok,qprev,qsec);
+ const cw=q.k==='ja2vi'?W.find(x=>x.vi===v):byKana(v);
+ let note='';if(!ok&&q.tr.includes(v))note=vi?'(không có từ này)':'（この ことばは ありません）';
+ const pics=w?`<div class="row" style="margin-top:8px;align-items:stretch">${!ok&&cw&&cw.id!==w.id?`<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ng);border-radius:10px;padding:6px"><div class="small mute">${vi?'Bạn chọn':'えらんだ ことば'}</div>${picH(cw)}<div style="font-size:20px">${jaH(cw)}</div><div class="small">${cw.vi}</div></div>`:''}<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ok);border-radius:10px;padding:6px"><div class="small mute">${t('answer')}</div>${picH(w)}<div style="font-size:20px">${jaH(w)}</div><div class="small">${w.vi}</div></div></div>`:'';
+ document.getElementById('dfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b> ${note}<br>${t('answer')}: <b>${q.r}</b>${q.key?`<br><span class="small">${conjName(q.key)}</span>`:''}${q.svi?`<br><span class="mute">${q.svi}</span>`:''}${pics}</div><div class="row" style="margin-top:8px">${w?play(w.k,w.id):play(q.r)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-dqn>${t('next')} →</button></div>`;
+}
+let LF={q:'',f:'all',p:'all',sc:'all'};
+function list(){
+ const vi=S.lang==='vi';
+ app.innerHTML=`<h2>${t('list')}</h2>
+ <div class="row"><select id="lsc"><option value="all">${vi?'Tất cả chủ đề':'ぜんぶの ばめん'} (${W.length})</option>${SCENES.map(x=>`<option value="${x.id}" ${LF.sc===x.id?'selected':''}>${vi?x.vi:x.ja} (${W.filter(w=>w.sc===x.id).length})</option>`).join('')}</select></div>
+ <div class="row" style="margin-top:8px"><input id="lq" type="search" value="${esc(LF.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${vi?'Tìm (Nhật / Việt)':'さがす'}" style="font:inherit;font-size:16px;min-height:44px;flex:1;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--soft);color:var(--ink)"></div>
+ <div class="row" style="margin-top:8px">${[['all',vi?'Tất cả':'ぜんぶ'],['known',vi?'Đã nhớ':'おぼえた'],['notyet',vi?'Chưa nhớ':'まだ']].map(([k,l])=>`<button data-lf="${k}" class="${LF.f===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><select id="lp"><option value="all">${vi?'Mọi loại từ':'ぜんぶの 品詞'}</option>${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${LF.p===k?'selected':''}>${v[0]}・${v[1]}</option>`).join('')}</select></div>
+ <div id="lrows"></div>`;
+ const draw=()=>{const q=LF.q.trim().toLowerCase();
+  const rows=W.filter(w=>{const st=S.words[w.id];const known=st&&st.box>=2;if(LF.f==='known'&&!known)return false;if(LF.f==='notyet'&&known)return false;if(LF.p!=='all'&&w.p!==LF.p)return false;if(LF.sc!=='all'&&w.sc!==LF.sc)return false;return !q||(w.ja+w.k+w.vi).toLowerCase().includes(q)});
+  document.getElementById('lrows').innerHTML=rows.map(w=>{const st=S.words[w.id];const mark=!st?'○':st.box>=2?'◎':'△';const v=V.find(x=>x.d===w.ja&&x.sc===w.sc)||V.find(x=>x.d===w.ja)||ADJ.find(x=>x.d===w.ja&&x.sc===w.sc)||ADJ.find(x=>x.d===w.ja);
+   return wordRow(w).replace('<div class="e">',`<div class="e" title="${mark}">`)+(v?`<details style="margin:0 0 8px 66px"><summary>${vi?'Các thể (dạng) của từ này':'かたちの へんか'} <span class="tap">${vi?'(chạm vào đây để xem)':'（ここを タップ）'}</span></summary><table class="forms">${v.f.map(([a,b,c])=>`<tr><td>${a}</td><td><span class="small mute">${b}</span><br>${c}</td><td>${play(a)}</td></tr>`).join('')}</table></details>`:'')}).join('')||`<p class="mute">—</p>`;};
+ draw();
+ {const lq=document.getElementById('lq');let comp=false;lq.addEventListener('compositionstart',()=>{comp=true});lq.addEventListener('compositionend',()=>{comp=false;setTimeout(()=>{LF.q=lq.value;draw()},0)});lq.addEventListener('input',e=>{if(comp||e.isComposing)return;LF.q=lq.value;draw()})}
+ document.getElementById('lp').onchange=e=>{LF.p=e.target.value;draw()};
+ document.getElementById('lsc').onchange=e=>{LF.sc=e.target.value;draw()};
+}
+function set(){
+ const vi=S.lang==='vi';
+ app.innerHTML=`<h2>${t('set')}</h2><label class="box" style="display:block">${t('newn')}<br><select id="npd">${[3,5,7,10].map(n=>`<option ${n===S.newPerDay?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="box" style="display:block">${vi?'Số dạng động từ học mỗi ngày (từ Ngày 2)':'1日に べんきょうする どうしの かたちの かず（2日目から）'}<br><select id="cpd">${[0,1,2,3].map(n=>`<option value="${n}" ${n===conjN()?'selected':''}>${n}</option>`).join('')}</select><div class="small mute">${vi?'0 = không học dạng động từ. Dạng đã học vẫn được giữ.':'0＝かたちは べんきょうしない。ならった かたちの きろくは のこります。'}</div></label>
+ <div class="box"><b>${vi?'Sao lưu tiến độ':'きろくの バックアップ'}</b>
+ <p class="small">${vi?'Tiến độ được tự động lưu trên điện thoại này. Nếu xóa lịch sử hoặc dữ liệu trình duyệt, tiến độ cũng bị xóa. Thỉnh thoảng hãy bấm <b>Sao chép</b> và lưu mã (ví dụ gửi vào tin nhắn cho chính mình). Khi đổi điện thoại, dán mã vào đây và bấm <b>Dán</b>.':'きろくは この スマホに じどうで ほぞん されます。ブラウザの りれきや データを けすと、きろくも きえます。ときどき「きろくを コピー」して、コードを どこかに とっておくと あんしん。べつの スマホに うつす ときは、コードを はって「はりつけ」。'}</p>
+ <div class="row"><button class="pri" id="bkc">${vi?'Sao chép tiến độ':'きろくを コピー'}</button></div>
+ <textarea id="bkt" rows="3" style="width:100%;margin-top:8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:6px" placeholder="${vi?'Dán mã tiến độ vào đây':'ここに コードを はる'}"></textarea>
+ <div class="row"><button id="bkp">${vi?'Dán (đọc tiến độ)':'きろくを はりつけ'}</button></div><div id="bkm" class="small"></div></div>`;
+ document.getElementById('npd').onchange=e=>{S.newPerDay=+e.target.value;S.newDate='';save()};
+ document.getElementById('cpd').onchange=e=>{S.conjN=+e.target.value;save()};
+ const msg=x=>{document.getElementById('bkm').textContent=x};
+ document.getElementById('bkc').onclick=async()=>{const code='NJP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));document.getElementById('bkt').value=code;try{await navigator.clipboard.writeText(code);msg(vi?'Đã sao chép! Hãy dán vào chỗ an toàn.':'コピー しました。どこかに はって とっておいてね。')}catch(e){document.getElementById('bkt').select();msg(vi?'Mã ở ô bên trên. Hãy chọn và sao chép.':'うえの コードを えらんで コピー してね。')}};
+ let confirm1=false;
+ document.getElementById('bkp').onclick=()=>{const v=document.getElementById('bkt').value.trim();let d=null;try{if(!v.startsWith('NJP1:'))throw 0;d=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(typeof d!=='object'||!d.words)throw 0}catch(e){msg(vi?'Mã không đúng.':'コードが ただしく ありません。');return}
+  if(!confirm1){confirm1=true;msg(vi?'Tiến độ hiện tại trên điện thoại này sẽ bị thay thế. Bấm Dán một lần nữa để xác nhận.':'いまの きろくは うわがき されます。もう いちど おすと よみこみます。');return}
+  S=Object.assign({lang:'vi',newPerDay:5,words:{},learned:{},fin:{},lastD:{}},d);save();msg(vi?'Đã đọc tiến độ!':'よみこみました！');render()};
+}
+/* ---------- recordings: audio files kept on this phone ---------- */
+let DB=null;
+function idb(){return new Promise(r=>{try{const q=indexedDB.open('nhan-jp-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{DB=q.result;r(DB)};q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function loadRec(){const db=await idb();if(!db)return;const tx=db.transaction('a');const st=tx.objectStore('a');const req=st.openCursor();req.onsuccess=()=>{const c=req.result;if(c){REC[c.key]=URL.createObjectURL(c.value);c.continue()}}}
+async function putRec(id,file){const db=DB||await idb();if(!db)return false;return new Promise(r=>{const tx=db.transaction('a','readwrite');tx.objectStore('a').put(file,id);tx.oncomplete=()=>{REC[id]=URL.createObjectURL(file);r(true)};tx.onerror=()=>r(false)})}
+async function delRec(id){const db=DB||await idb();if(!db)return;const tx=db.transaction('a','readwrite');tx.objectStore('a').delete(id);delete REC[id]}
+function rec(){
+ const vi=S.lang==='vi';
+ app.innerHTML=`<h2>${t('rec')}</h2>
+ <div class="box">${vi?'Từ có ghi âm của <b>Yuu-kun</b> sẽ phát bằng giọng của Yuu-kun 🎙️. Từ chưa có ghi âm sẽ phát bằng <b>giọng máy</b>.':'<b>ゆうくん</b>が ろくおんした ことばは ゆうくんの こえ 🎙️。ろくおんが ない ことばは <b>きかいの こえ</b> です。'}</div>
+ <div class="box small">${vi?'🔈 Không nghe thấy tiếng? Hãy tắt chế độ im lặng (chế độ rung) và tăng âm lượng.':'🔈 おとが でない ときは マナーモードを きってね。'}</div>
+ ${W.map(w=>`<div class="word"><div class="e">${w.img?picH(w,''):'<span class="nopic">—</span>'}</div><div><div class="j">${jaH(w)}</div><div class="k">${REC[w.id]?'🎙️ '+(vi?'Giọng Yuu-kun':'ゆうくんの こえ'):(vi?'Giọng máy':'きかいの こえ')}</div></div>
+ <div class="row">${play(w.k,w.id)}</div></div>`).join('')}
+ <details class="box small"><summary>${vi?'Dành cho Yuu-kun: thử file ghi âm (chỉ lưu trên điện thoại này)':'ゆうくんよう：ろくおんファイルを ためす（この スマホだけに ほぞん）'}</summary>
+ ${W.map(w=>`<div class="row" style="margin:4px 0"><span style="min-width:7em">${jaH(w)}</span><input type="file" accept="audio/*" data-rec="${w.id}" style="font-size:14px">${REC[w.id]&&!BUNDLED.includes(w.id)?`<button data-rdel="${w.id}" aria-label="delete">✕</button>`:''}</div>`).join('')}</details>`;
+ app.querySelectorAll('input[data-rec]').forEach(i=>i.onchange=async e=>{const f=e.target.files[0];if(f){await putRec(e.target.dataset.rec,f);rec()}});
+}
+/* ---------- how to use (live samples of the real screens) ---------- */
+function guide(){
+ const vi=S.lang==='vi',w=W[0];
+ const step=(n,title,demo,text)=>`<div class="guide"><b>${n}. ${title}</b><div class="demo">${demo}</div><p>${text}</p></div>`;
+ app.innerHTML=`<h2>${t('guide')}</h2>
+ <div class="row"><button data-go="intro" class="small" style="min-height:36px">${vi?'Xem lại phần giới thiệu':'はじめにを もう一度 みる'}</button></div>
+ <p class="mute small">${vi?'Hình bên dưới là màn hình thật của trang này (thu nhỏ).':'したの え は この サイトの ほんとうの がめん です。'}</p>
+ <div class="guide" style="border:2px solid var(--acc)"><b>${vi?'Quan trọng: tiến độ được lưu ở đâu?':'だいじ：きろくは どこに ある？'}</b><p>${vi?'Tiến độ học được <b>tự động lưu trên điện thoại này</b>. Nếu <b>xóa lịch sử hoặc dữ liệu trình duyệt</b>, tiến độ cũng bị xóa. Thỉnh thoảng vào <b>Cài đặt → Sao chép tiến độ</b> để giữ mã. Khi đổi điện thoại, dán mã và bấm <b>Dán</b>.':'きろくは <b>この スマホに じどうで ほぞん</b> されます。<b>ブラウザの りれきや データを けすと、きろくも きえます</b>。ときどき <b>せってい → きろくを コピー</b> で コードを とっておこう。べつの スマホでは コードを はって「はりつけ」。'}</p></div>
+ ${step(1,vi?'Thanh trên cùng':'うえの ボタン',`<div class="row"><button class="lang on">VI</button><button class="lang">JA</button></div>`,vi?'Bấm <b>VI</b> để xem giải thích bằng tiếng Việt, <b>JA</b> để xem bằng tiếng Nhật.':'<b>VI</b>＝ベトナムご、<b>JA</b>＝にほんご で せつめいが でます。')}
+ ${step(2,vi?'Chọn trang ở thanh trên cùng':'いちばん うえで ページを えらぶ',`<div class="row" style="flex-wrap:nowrap;overflow:hidden">${['home','guide','flash','review'].map(k=>`<button style="flex:none" class="${k==='home'?'on':''}">${t(k)}</button>`).join('')}<span class="arrow">→</span></div>`,vi?'Thanh nút ở trên cùng <b>vuốt sang ngang</b> được. Từ đó chọn trang muốn xem: '+['home','guide','flash','review','drill','list','rec','set'].map(k=>t(k)).join('・')+'.':'いちばん うえの ボタンは <b>よこに スクロール</b> できます。ここから いろいろな ページを えらべます：'+['home','guide','flash','review','drill','list','rec','set'].map(k=>t(k)).join('・')+'。')}
+ ${step(3,vi?'Trang chủ → chọn chủ đề':'ホーム → ばめんを えらぶ',`<button class="scene"><img src="img/densha.webp" alt=""><span><b>でんしゃに のる</b><span class="mute">Đi tàu điện</span></span></button>`,vi?'Bấm <b>'+t('home')+'</b> ở trên cùng thì thấy danh sách chủ đề. Bấm vào một chủ đề (ví dụ: đi tàu điện).':'うえの「<b>'+t('home')+'</b>」を おすと、ばめんが ならんで います。ばめんを おすと、べんきょうが はじまります。')}
+ ${step(4,vi?'Bấm "Bắt đầu" để học bài hôm nay':'「はじめる」で きょうの べんきょう',`<div class="box" style="border:2px solid var(--acc);margin:0"><div class="small mute">${vi?'Học hôm nay':'きょうの べんきょう'}</div><b style="font-size:20px">${dayName(0)}</b><ol class="small" style="margin:4px 0;padding-inline-start:1.4em">${dayPlan(0,false).map(x=>`<li>${stepN(x)}</li>`).join('')}</ol><button class="pri" style="width:100%">${vi?'Bắt đầu':'はじめる'} →</button></div>`,vi?'Trong chủ đề, phần <b>Học hôm nay</b> cho biết hôm nay học gì. Bấm <b>Bắt đầu</b> rồi bấm <b>Tiếp</b> để đi lần lượt: (ôn tập) → từ mới → thẻ từ → câu đố. Mỗi ngày '+S.newPerDay+' từ. Ngày cuối: câu đố tất cả các từ và thực hành ở ga. Xong một ngày thì ngày đó có dấu ✓ trong <b>Lịch học</b>.':'ばめんの「きょうの べんきょう」に きょう やることが でます。「はじめる」→「つぎへ」で じゅんばんに すすみます。1日 '+S.newPerDay+'こ。さいごの 日は ぜんぶの クイズ と 駅で れんしゅう。おわった 日には ✓ が つきます。')}
+ ${step(5,vi?'Nút 🔊':'🔊 ボタン',`<div class="word">${'<div class="e">'+picH(w,'')+'</div>'}<div><div class="j">${jaH(w)}</div><div class="k">${w.vi}</div></div><button>🔊</button></div>`,vi?'Trong bài học, bấm 🔊 để nghe. Nếu không có tiếng: <b>tắt chế độ im lặng</b> và tăng âm lượng.':'べんきょうの なかで 🔊 を おすと こえが でます。でない ときは マナーモードを きってね。')}
+ ${step(6,vi?'Thẻ từ':'フラッシュカード',`<div class="card" style="min-height:140px"><div>${picH(w)}<p class="mute small">${t('tapflip')}</p></div></div><div class="row" style="justify-content:center;margin-top:6px"><button>${t('again')}</button><button class="pri">${t('know')}</button></div>`,vi?'Chạm vào thẻ để lật. Phía trên có thể chọn mặt trước hiện gì (hình, tiếng Nhật, tiếng Việt, âm thanh, ngẫu nhiên). Bấm "Nhớ rồi" hoặc "Chưa nhớ".':'カードを タップすると うらが でます。「わかった」か「もう一回」を おします。')}
+ ${step(7,vi?'Câu đố và ôn tập':'クイズ と ふくしゅう',`<p style="font-size:20px">けんばいきで <u>　　　</u>を かいます。</p><div class="choices"><button>きっぷ</button><button>きっぶ</button></div>`,vi?'Chọn 1 trong 4 đáp án. Sau đó sẽ thấy đáp án đúng và nghĩa tiếng Việt. Từ sai sẽ xuất hiện lại sau 1 ngày; từ đúng: sau 1 → 3 → 7 → 14 → 30 ngày. Bên dưới hiện số giây bạn trả lời. Nếu đúng nhưng mất từ '+QT_SLOW+' giây trở lên, hoặc bạn bấm "🤔 Chưa chắc", từ đó sẽ ra lại sớm hơn. Xem ở tab "Ôn tập".':'4つから えらびます。まちがえた ことばは あした もう一度 でます。せいかいすると 1→3→7→14→30日ごに でます。したに こたえるまでの びょうすうが でます。せいかいでも '+QT_SLOW+'びょう いじょう かかったときや「🤔 あやしい」を おしたときは、はやめに もう一度 でます。')}
+ ${step(8,vi?'Luyện tập (câu hỏi tự động)':'れんしゅう もんだい',`<div class="row"><button class="on">${vi?'Luyện tập':'れんしゅう もんだい'}</button></div>`,vi?'Tab <b>Luyện tập</b> tự tạo 10 câu hỏi mới mỗi lần, chỉ từ những từ bạn đã học: điền vào chỗ trống, chọn nghĩa, chọn tiếng Nhật, nghe và chọn, nhìn hình và chọn. Từ sai sẽ ra lại trong phần Ôn tập.':'「れんしゅう もんだい」は ならった ことばだけで、まいかい ちがう もんだいを 10こ つくります。あなうめ・いみ・にほんご・きいて えらぶ・えを みて えらぶ。まちがえた ことばは ふくしゅうに でます。')}
+ ${step(9,vi?'Danh sách từ':'単語いちらん',`<div class="row"><button class="on">${vi?'Tất cả':'ぜんぶ'}</button><button>${vi?'Đã nhớ':'おぼえた'}</button><button>${vi?'Chưa nhớ':'まだ'}</button></div>`,vi?'Xem tất cả từ, tìm kiếm, lọc theo "đã nhớ / chưa nhớ" và loại từ. Dòng "Ôn lại: ..." là ngày sẽ ôn lại từ đó.':'ぜんぶの ことばを みられます。「つぎの ふくしゅう」は つぎに ふくしゅうする ひ です。')}
+ ${step('9b',vi?'Chia động từ':'どうしの へんか',`<div class="cf2"><div><div class="small mute">${vi?'Thân mật':'タメぐち'}</div><div class="cfw">いって</div></div><div><div class="small mute">${vi?'Lịch sự':'ていねい'}</div><div class="cfw">いって ください</div></div></div>`,vi?'Tab <b>'+T.vtable[0]+'</b>: bảng tất cả động từ, chia theo nhóm 1, 2, 3 (xoay ngang điện thoại để xem rộng hơn). Tab <b>'+T.verbs[0]+'</b>: gõ hoặc chọn một động từ, sẽ thấy ngay nó thuộc <b>nhóm 1, 2 hay 3</b> và tất cả các dạng: lịch sự, rủ, nhờ, đừng, cấm, phải, có thể… Cột trái nói với người yêu, cột phải nói với nhân viên, cấp trên. Mỗi ngày học (từ Ngày 2) có thêm <b>1 dạng động từ</b> của động từ đã học, rồi làm câu hỏi. Dạng đó sẽ ra lại trong Ôn tập và Luyện tập.':'「'+T.vtable[1]+'」タブ：ぜんぶの どうしの ひょう（グループべつ、よこむきが みやすい）。「'+T.verbs[1]+'」タブ：どうしを いれると、<b>なんグループか</b>と ぜんぶの かたちが みられる。2日目からは まいにち <b>かたちを 1つ</b> べんきょうして、もんだいを とく。ふくしゅうと れんしゅう もんだいにも でる。')}
+ ${step(10,vi?'Giọng đọc':'こえ',`<div class="k">🎙️ ${vi?'Giọng Yuu-kun':'ゆうくんの こえ'} / ${vi?'Giọng máy':'きかいの こえ'}</div>`,vi?'Từ có ghi âm của Yuu-kun sẽ phát giọng Yuu-kun. Các từ khác là giọng máy.':'ゆうくんが ろくおんした ことばは ゆうくんの こえ。ほかは きかいの こえ。')}
+ ${step(11,vi?'Cài đặt':'せってい',`<select><option>5</option></select>`,vi?'Chọn số từ mới mỗi ngày.':'1日の あたらしい ことばの かずを えらびます。')}
+ <p class="small mute">${vi?'Hình minh họa: いらすとや (irasutoya.com, miễn phí).':'え：いらすとや（irasutoya.com、むりょうの そざい）'}</p>
+ <div class="row" style="margin-top:14px"><button class="pri" data-go="home">${vi?'Đến Trang chủ':'ホームへ'} →</button></div>`;
+}
+/* ---------- practice ---------- */
+let P={step:0,ans:{}};
+const PSTEPS=['mapA','mapB','mapC','boardA','boardB','tvmT','tvmC','tvmX','fin'];
+let DG=null;
+function dlgPrac(){
+ const vi=S.lang==='vi',L=sD();if(!sub){DG={list:shuffle(L).map(x=>({...x,c:shuffle(x.c)})),i:0,score:0};sub=1}
+ if(DG.i>=DG.list.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${DG.score} / ${DG.list.length}</p>${RUN?runBtn():`<div class="row"><button class="pri" data-go="prac">${vi?'Làm lại':'もう一度'}</button><button data-go="scene">${t('back')}</button></div>`}`;return}
+ const q=DG.list[DG.i];
+ app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${stepN('prac')}</h2><div class="prog"><i style="width:${DG.i/DG.list.length*100}%"></i></div>
+ <div class="box"><p class="mute">${q.sit}</p>${q.say?`<div class="row" style="gap:8px"><div class="fb" style="font-size:22px;margin:0">💬 ${q.say}</div>${play(q.say)}</div>`:''}
+ <p class="small mute" style="margin-top:10px">${vi?'Bạn trả lời thế nào?':'なんと こたえる？'}</p>
+ <div class="choices">${q.c.map(c=>`<button data-dg="${esc(c)}">${c}</button>`).join('')}</div><div id="dgfb"></div></div>`;
+}
+function dlgAnswer(b,v){const vi=S.lang==='vi',q=DG.list[DG.i];const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dg===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');if(ok)DG.score++;
+ document.getElementById('dgfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.r}</b><br><span class="mute">${q.ex[vi?0:1]}</span></div><div class="row" style="margin-top:8px">${play(q.r)}<button class="pri" data-dgn>${t('next')} →</button></div>`}
+function prac(){
+ if(CUR!=='train')return dlgPrac();
+ if(!sub){P={step:0,ans:{}};sub=1}
+ const s=PSTEPS[P.step];
+ const head=`<button data-go="scene">← ${t('back')}</button><h2>${t('s5')}</h2><div class="prog"><i style="width:${P.step/(PSTEPS.length-1)*100}%"></i></div>`;
+ const vi=S.lang==='vi';
+ const ask=(id,qtext,choices,right,explain)=>`<div class="box"><p><b>${qtext}</b></p><div class="choices">${choices.map(c=>`<button data-pa="${id}" data-v="${esc(c)}" data-r="${esc(right)}" data-x="${esc(explain)}">${c}</button>`).join('')}</div><div id="pfb-${id}"></div></div>`;
+ const nextBtn=`<div class="row" style="margin-top:10px"><button class="pri" data-pn>${t('next')} →</button></div>`;
+ let h='';
+ if(s==='mapA'){
+  h=`<div class="mission">${vi?'Bước 1. Bạn muốn đi từ ga Matsusaka đến ga Tsu. Tìm đường trên Google Maps.':'ステップ1：松阪駅から 津駅まで。Googleマップで しらべます。'}</div>
+  <div class="phone" aria-label="route search (recreated)"><div class="od">○ 松阪駅</div><div class="od">📍 津駅</div><p class="small mute">🚆 すぐに出発</p>
+   ${[['5:16 - 5:37','21 分','<span class="chip jr">JR 紀勢本線</span>','330円'],['5:36 - 5:54','18 分','<span class="chip">近鉄特急</span>',''],['5:50 - 6:12','22 分','<span class="ltr" style="background:#1aa6b7">M</span><span class="chip">山田線</span>','490円']].map(r=>`<div class="rt"><span>🚆</span><div><div class="t">${r[0]}</div>${r[2]}<div class="small mute">${r[3]}</div></div><span>${r[1]}</span></div>`).join('')}
+  </div>
+  <p class="small mute">${vi?'Màn hình mô phỏng theo Google Maps (20/12/2026). Giờ tàu là ví dụ.':'Googleマップの画面を まねて 作りました（2026年12月20日の検索）。時刻は れいです。'}</p>
+  <div class="box small">${vi?'<b>Chú ý:</b> <span class="chip jr">JR</span> là tàu JR (công ty khác, giá vé khác. Cửa soát vé chung, nhưng chỗ lên tàu khác). <span class="chip">山田線</span> <span class="chip">近鉄特急</span> là tàu Kintetsu.':'<span class="chip jr">JR</span> は JRの でんしゃ（会社が ちがう。改札は おなじだけど、のりばが ちがう）。<span class="chip">山田線</span><span class="chip">近鉄特急</span> は 近鉄です。'}</div>
+  ${ask('a1',vi?'Tàu nào cần mua vé 特急券?':'特急券が いる でんしゃは どれ？',['5:16 JR 紀勢本線','5:36 近鉄特急','5:50 山田線'],'5:36 近鉄特急',vi?'近鉄特急 là tàu tốc hành đặc biệt → phải mua thêm 特急券. 5:50 山田線 chỉ cần vé thường hoặc ICOCA. JR là công ty khác.':'近鉄特急は 特急券が いります。山田線は いりません。')}`+nextBtn;
+ }
+ if(s==='mapB'){
+  h=`<div class="mission">${vi?'Bấm vào tàu 5:50 để xem chi tiết. Phần tô vàng là chỗ quan trọng.':'5:50の でんしゃを くわしく みます。きいろが だいじな ところ。'}</div>
+  <div class="phone"><div class="t" style="font-size:20px">5:50 - 6:12（22 分）</div><div class="small mute">松阪駅から 5:50 · <span class="mark">490円</span></div><hr style="border:0;border-top:1px solid var(--line)">
+   <div class="tl"><b><span class="mark">5:50</span></b><div class="dot"></div><b>松阪駅</b>
+   <span></span><div class="ln"></div><div style="padding:8px 0"><span class="chip">山田線</span> <span class="mark">急行</span> <span class="mark">近鉄名古屋行</span><div class="small mute">7 分（途中停車駅なし）</div><div class="small mute">直通 → <span class="chip">名古屋線</span> 近鉄名古屋行 · 14 分（5 駅乗車）</div></div>
+   <b>6:12</b><div class="dot"></div><div><b>津駅</b><div class="small mute">6 番ホーム</div></div></div>
+  </div>
+  <div class="box">${vi?'<b>Quan trọng:</b> Google Maps cho biết <b>giờ</b> (5:50), <b>loại tàu</b> (急行) và <b>tàu đi đến đâu</b> (近鉄名古屋行). Nhưng ở ga Matsusaka nó <b>không ghi số đường ray</b>. "6番ホーム" ở dưới là chỗ XUỐNG ở ga Tsu. → Số đường ray ở Matsusaka thì xem <b>bảng điện tử</b> trong ga.':'Googleマップには 時刻・種別（急行）・行き先（近鉄名古屋行）が 出ます。でも 松阪駅の 番線は 出ません。下の「6 番ホーム」は 津駅で おりる ところ。松阪の 番線は 駅の 電光掲示板で 見ます。'}</div>
+  ${ask('b1',vi?'Trên bảng điện tử ở ga, bạn tìm chữ nào?':'電光掲示板で なにを さがす？',['急行　近鉄名古屋','特急　大阪上本町','普通　宇治山田'],'急行　近鉄名古屋',vi?'Tìm đúng giờ 5:50, loại 急行, đi 近鉄名古屋.':'5:50・急行・近鉄名古屋 を さがします。')}`+nextBtn;
+ }
+ if(s==='mapC'){
+  h=`<div class="mission">${vi?'Lần này tìm đường từ ga Matsusaka đến ga Osaka-Namba (大阪難波).':'こんどは 松阪駅から 大阪難波駅まで しらべます。'}</div>
+  <div class="phone"><div class="od">○ 松阪駅</div><div class="od">📍 大阪難波駅</div>
+   <div class="t" style="font-size:20px;margin-top:8px">5:53 - 7:33（1 時間 40 分）</div><div class="small mute">松阪駅から 5:53 · <span class="mark">3,220円</span></div><hr style="border:0;border-top:1px solid var(--line)">
+   <div class="tl"><b><span class="mark">5:53</span></b><div class="dot"></div><b>松阪駅</b>
+   <span></span><div class="ln"></div><div style="padding:8px 0"><span class="chip"><span class="mark">近鉄特急</span></span> ビスタカー <span class="mark">大阪上本町行</span><div class="small mute">1 時間 33 分（11 駅乗車）</div></div>
+   <b>7:26<br>7:29</b><div class="dot"></div><div><b>大阪上本町駅</b><div class="small mute"><span class="mark">2 番ホーム</span></div></div>
+   <span></span><div class="ln" style="background:#c8102e"></div><div style="padding:8px 0"><span class="ltr" style="background:#c8102e">A</span><span class="chip">近鉄奈良線</span> 快速急行 神戸三宮行<div class="small mute">4 分（2 駅乗車）</div></div>
+   <b>7:33</b><div class="dot"></div><div><b>大阪難波駅</b><div class="small mute">3 番ホーム</div></div></div>
+  </div>
+  <p class="small mute">${vi?'Mô phỏng theo kết quả Google Maps (20/12/2026). 3,220円 = vé thường 1,880円 + vé 特急 1,340円 (theo trang giá vé của Kintetsu).':'Googleマップの 結果を まねて 作りました。3,220円 ＝ 運賃 1,880円 ＋ 特急料金 1,340円（近鉄の 運賃検索より）。'}</p>
+  ${ask('m1',vi?'Tàu này là loại gì? Cần mua gì thêm?':'この でんしゃは なに？ なにが いる？',['特急 → 特急券が いる','急行 → なにも いらない','普通 → なにも いらない'],'特急 → 特急券が いる',vi?'近鉄特急 = tàu tốc hành đặc biệt → phải có 特急券 (1,340円).':'近鉄特急は 特急券が いります。')}
+  ${ask('m2',vi?'Bạn chuyển tàu ở ga nào?':'どこで のりかえ？',['大阪上本町','伊勢中川','津'],'大阪上本町',vi?'Xuống ở 大阪上本町 (đường ray số 2), rồi đi tàu 近鉄奈良線 2 ga đến Namba.':'大阪上本町で のりかえます。')}`+nextBtn;
+ }
+ const board=`<div class="board" aria-label="departure board (recreated)"><div class="hd"><span>近鉄 6番線 · 名古屋・大阪方面</span><span>Kintetsu</span></div>
+   <div class="r h"><span>種別</span><span>時刻</span><span>行先</span><span style="text-align:center">のりば</span></div>
+   <div class="r"><span class="ty ex">急行</span><span>5:50</span><span class="dest">近鉄名古屋</span><span class="pl">6</span><span class="stops">津・名古屋 方面</span></div>
+   <div class="r"><span class="ty lx">特急</span><span>5:53</span><span class="dest">大阪上本町</span><span class="pl">6</span><span class="stops">大阪 方面（津は 通りません）</span></div>
+  </div>
+  <div class="board" style="margin-top:8px"><div class="hd"><span>近鉄 8番線 · 伊勢・鳥羽・賢島方面</span><span>Kintetsu</span></div>
+   <div class="r h"><span>種別</span><span>時刻</span><span>行先</span><span style="text-align:center">のりば</span></div>
+   <div class="r"><span class="ty lc">普通</span><span>6:01</span><span class="dest">宇治山田</span><span class="pl">8</span><span class="stops">伊勢市・宇治山田 方面</span></div>
+  </div>
+  <p class="small mute">${vi?'Bảng mô phỏng (không phải ảnh thật). Số đường ray theo sơ đồ ga chính thức của Kintetsu: số 6 đi Tsu, Nagoya, Osaka; số 8 đi Ise, Toba, Kashikojima. Giờ là ví dụ.':'駅の 掲示板を まねて 作りました。番線は 近鉄の 構内図より（6番線＝津・名古屋・大阪方面、8番線＝伊勢・鳥羽・賢島方面）。時刻は れいです。'}</p>`;
+ if(s==='boardA'){
+  h=`<div class="mission">${vi?'Bước 2. Bạn đang ở ga Kintetsu Matsusaka. Nhìn bảng điện tử.':'ステップ2：近鉄 松阪駅の 電光掲示板を 見ます。'}</div>${board}
+  ${ask('c1',vi?'Đi Tsu thì lên ở đường ray số mấy?':'津に 行くとき、何番線？',['6番線','7番線','8番線'],'6番線',vi?'Đúng. Tsu, Nagoya và cả Osaka đều ở số 6 (cùng một hướng). Số 8 là đi Ise.':'津・名古屋・大阪は 6番線（おなじ 方向）。8番線は 伊勢方面。')}
+  ${ask('c2',vi?'Đi Ise-shi (伊勢市) thì đường ray số mấy?':'伊勢市に 行くとき、何番線？',['6番線','8番線'],'8番線',vi?'Đi về phía Ise, Toba, Kashikojima là số 8 — ngược hướng với Tsu.':'伊勢方面は 8番線。')}`+nextBtn;
+ }
+ if(s==='boardB'){
+  h=`<div class="mission">${vi?'Cẩn thận! Tàu đi Tsu và tàu đi Osaka dừng ở CÙNG đường ray số 6. Phải nhìn "行先" (tàu đi đến đâu).':'注意！ 津も 大阪も おなじ 6番線。「行先」を 見て えらびます。'}</div>${board}
+  <div class="box">${vi?'Sau ga 伊勢中川 (Ise-Nakagawa), đường ray chia làm hai: <b>đi Nagoya</b> (qua Tsu) và <b>đi Osaka</b> (không qua Tsu).':'伊勢中川の あとで 線路が 2つに わかれます：名古屋へ（津を 通る）と 大阪へ（津を 通らない）。'}</div>
+  ${ask('d1',vi?'Bạn muốn đi Tsu. Lên tàu nào?':'津に いきたい。どの でんしゃ？',['急行 5:50 近鉄名古屋','特急 5:53 大阪上本町'],'急行 5:50 近鉄名古屋',vi?'Tàu đi 近鉄名古屋 chạy qua Tsu. Tàu đi 大阪上本町 rẽ sang hướng Osaka, KHÔNG qua Tsu.':'近鉄名古屋行きは 津を とおります。大阪上本町行きは 津を とおりません。')}
+  ${ask('d2',vi?'Bạn muốn đi Osaka nhanh. Lên tàu nào? Cần gì thêm?':'大阪に はやく いきたい。どれ？ なにが いる？',['特急 5:53 大阪上本町 ＋ 特急券','急行 5:50 近鉄名古屋','特急 5:53 大阪上本町（ICOCAだけ）'],'特急 5:53 大阪上本町 ＋ 特急券',vi?'特急 cần vé 特急券. Nếu đi bằng ICOCA thì vẫn phải mua thêm 特急券 (chỉ vé 特急券 thôi).':'特急は 特急券が いります。ICOCAで のるときも 特急券は べつに かいます。')}`+nextBtn;
+ }
+ if(s==='tvmT'){h=`<div class="mission">${vi?'Bước 3. Mua vé ở máy: <b>1 vé người lớn từ Matsusaka đến Tsu</b>. Giá xem ở Google Maps lúc nãy (490円).':'ステップ3：券売機で <b>松阪→津 大人1枚</b>を かいます（490円）。'}</div><div id="tvm"></div>`+`<div class="row" style="margin-top:10px"><button data-pn>${t('next')} →</button></div>`}
+ if(s==='tvmC'){h=`<div class="mission">${vi?'Bước 4. Nạp <b>1000円 vào ICOCA</b> ở máy bán vé.':'ステップ4：ICOCAに <b>1000円 チャージ</b>します。'}</div><div id="tvm"></div><div class="row" style="margin-top:10px"><button data-pn>${t('next')} →</button></div>`}
+ if(s==='tvmX'){h=`<div class="mission">${vi?'Bước 5. Bạn đi Osaka bằng ICOCA trên tàu 特急 5:53. Mua <b>CHỈ vé 特急券</b> ở máy bán vé 特急券.':'ステップ5：ICOCAで 5:53の 特急に のります。<b>特急券だけ</b> かいます。'}</div><div id="tvm"></div><div class="row" style="margin-top:10px"><button data-pn>${t('next')} →</button></div>`}
+ if(s==='fin'){h=`<h3>${t('done')} 🎉</h3><p>${vi?'Tóm tắt: 1) Xem Google Maps: giờ, loại tàu, đi đến đâu. 2) Xem bảng điện tử ở ga: số đường ray. 3) Tàu 特急 cần 特急券.':'まとめ：①Googleマップで 時刻・種別・行き先 ②駅の 掲示板で 番線 ③特急は 特急券'}</p>${RUN?runBtn():''}<div class="row${RUN?' hidden':''}"><button data-go="home">${t('home')}</button><button data-prst>${vi?'Làm lại':'もう一度'}</button></div>`}
+ app.innerHTML=head+h;
+ if(s.startsWith('tvm'))tvmStart(s);
+}
+/* ---------- ticket machine (recreated, generic look) ---------- */
+let M={};
+function tvmStart(mode){M={mode,scr:'top',paid:0,need:0,pick:null,msg:''};tvmDraw()}
+const FARES=[[260,'伊勢中川'],[490,'津'],[540,'白子'],[920,'四日市'],[1260,'桑名'],[1530,'近鉄名古屋'],[1880,'大阪難波'],[330,'宇治山田']].sort((a,b)=>a[0]-b[0]);
+function tvmDraw(){
+ const vi=S.lang==='vi',el=document.getElementById('tvm');if(!el)return;
+ const hint=x=>`<p class="small" style="margin:6px 0 0">${x}</p>`;
+ let sc='';
+ const coins=`<div class="slot">${[10,50,100,500,1000,5000].map(c=>`<button data-coin="${c}">${c}円</button>`).join('')}</div>`;
+ if(M.scr==='top')sc=`<div class="msg">ご希望の ボタンを 押してください</div><div class="g2"><button data-m="ticket">きっぷ</button><button data-m="charge">ICカード<br>チャージ</button><button data-m="ltd">特急券</button><button data-m="teiki">定期券</button></div><div class="row" style="margin-top:8px"><button>English</button><button>中文</button><button>한국어</button></div>${hint(vi?'"きっぷ" = mua vé thường · "チャージ" = nạp tiền ICOCA · "特急券" = vé tàu tốc hành đặc biệt':'')}`;
+ if(M.scr==='line')sc=`<div class="msg">ご利用の 路線を お選びください</div><div class="g2"><button data-m="kin">近鉄線</button><button data-m="other">他社線<br>連絡</button></div>${hint(vi?'近鉄線 = tuyến Kintetsu · 他社線 = công ty khác':'')}`;
+ if(M.scr==='fare')sc=`<div class="msg">金額を お選びください</div><div class="small">おとな</div><div class="g">${FARES.map(([f])=>`<button class="yen" data-fare="${f}">${f}</button>`).join('')}</div>${hint(vi?'Chọn số tiền. Đến Tsu là bao nhiêu?':'')}`;
+ if(M.scr==='ppl')sc=`<div class="msg">人数を お選びください</div><div class="g2"><button data-ppl="1">大人 1人</button><button data-ppl="2">大人 2人</button><button data-ppl="c">小児 1人</button><button data-ppl="ac">大人1・小児1</button></div>${hint(vi?'大人 = người lớn · 小児 = trẻ em':'')}`;
+ if(M.scr==='card')sc=`<div class="msg">ICカードを 置いてください</div><div style="text-align:center"><button data-m="putcard" style="font-size:22px;padding:14px 24px">💳 ICOCA</button></div>${hint(vi?'Đặt thẻ ICOCA vào khay (bấm vào thẻ).':'')}`;
+ if(M.scr==='camt')sc=`<div class="msg">チャージ金額を お選びください</div><div class="small">残額 120円</div><div class="g">${[1000,2000,3000,5000,10000].map(a=>`<button class="yen" data-camt="${a}">${a.toLocaleString()}円</button>`).join('')}</div>${hint(vi?'残額 = số dư còn lại':'')}`;
+ if(M.scr==='ldest')sc=`<div class="msg">降車駅を お選びください</div><div class="small">乗車駅：松阪</div><div class="g2">${['大阪上本町','大阪難波','近鉄名古屋','津','宇治山田','賢島'].map(d=>`<button data-ld="${d}">${d}</button>`).join('')}</div>${hint(vi?'降車駅 = ga xuống. Google Maps: tàu 特急 đi đến 大阪上本町, rồi chuyển tàu.':'')}`;
+ if(M.scr==='ltrain')sc=`<div class="msg">列車を お選びください</div><div class="list">${[['5:53','大阪上本町行','空席あり'],['6:44','大阪難波行','空席あり'],['7:20','大阪難波行','残りわずか']].map(r=>`<button data-lt="${r[0]}" style="text-align:start">${r[0]} 発　特急 ${r[1]}　<span class="small">${r[2]}</span></button>`).join('')}</div>${hint(vi?'Chọn giờ tàu. 空席あり = còn chỗ.':'')}`;
+ if(M.scr==='lkind')sc=`<div class="msg">きっぷの 種類を お選びください</div><div class="g2"><button data-lk="set">乗車券＋特急券</button><button data-lk="only">特急券のみ</button></div>${hint(vi?'乗車券＋特急券 = vé thường + vé 特急 · 特急券のみ = CHỈ vé 特急 (khi đi bằng ICOCA)':'')}`;
+ if(M.scr==='pay')sc=`<div class="msg">お金を 入れてください</div><div style="font-size:30px;font-weight:700;text-align:center">${M.need.toLocaleString()}円</div><div style="text-align:center">投入 ${M.paid.toLocaleString()}円</div>${coins}${hint(vi?'Bỏ tiền vào (bấm vào đồng xu / tờ tiền).':'')}`;
+ if(M.scr==='done')sc=`<div class="msg">${M.out}</div><div style="font-size:42px;text-align:center">${M.icon}</div>${M.change?`<div style="text-align:center">おつり ${M.change.toLocaleString()}円</div>`:''}${hint(vi?(M.change?'取り忘れ注意 = đừng quên lấy. おつり = tiền thừa.':'Xong!'):'')}`;
+ el.innerHTML=`<div class="tvm" aria-label="ticket machine (recreated)"><div class="scr">${sc}${M.msg?`<div class="fb" style="color:var(--ng)">${M.msg}</div>`:''}</div><div class="row" style="justify-content:space-between;margin-top:8px"><button data-m="cancel" style="background:#c62828;color:#fff;border-color:#c62828">取消</button><span class="small" style="color:#ddd">${vi?'Máy bán vé (mô phỏng)':'券売機（再現）'}</span></div></div>`;
+}
+function tvmAct(d){
+ const vi=S.lang==='vi';M.msg='';
+ const wrong=x=>{M.msg=x;tvmDraw()};
+ if(d.m==='cancel'){tvmStart(M.mode);return}
+ if(M.scr==='top'&&d.m){
+  if(M.mode==='tvmT'&&d.m!=='ticket')return wrong(vi?'Bạn muốn mua vé thường → bấm "きっぷ".':'「きっぷ」を おします。');
+  if(M.mode==='tvmC'&&d.m!=='charge')return wrong(vi?'Nạp tiền → bấm "ICカードチャージ".':'「ICカードチャージ」を おします。');
+  if(M.mode==='tvmX'&&d.m!=='ltd')return wrong(vi?'Vé tàu tốc hành đặc biệt → bấm "特急券".':'「特急券」を おします。');
+  M.scr={ticket:'line',charge:'card',ltd:'ldest'}[d.m];return tvmDraw();
+ }
+ if(M.scr==='line'&&d.m){if(d.m!=='kin')return wrong(vi?'Matsusaka → Tsu là tuyến Kintetsu → "近鉄線".':'「近鉄線」です。');M.scr='fare';return tvmDraw()}
+ if(M.scr==='fare'&&d.fare){if(+d.fare!==490)return wrong(vi?'Chưa đúng. Đến Tsu là 490円 (xem Google Maps).':'津までは 490円。');M.scr='ppl';return tvmDraw()}
+ if(M.scr==='ppl'&&d.ppl){if(d.ppl!=='1')return wrong(vi?'Bạn đi một mình → "大人 1人".':'「大人 1人」です。');M.need=490;M.paid=0;M.scr='pay';M.after=()=>{M.out='きっぷと おつりを お取りください';M.icon='🎫'};return tvmDraw()}
+ if(M.scr==='card'&&d.m==='putcard'){M.scr='camt';return tvmDraw()}
+ if(M.scr==='camt'&&d.camt){if(+d.camt!==1000)return wrong(vi?'Nhiệm vụ là nạp 1000円.':'1000円です。');M.need=1000;M.paid=0;M.scr='pay';M.after=()=>{M.out='ICカードを お取りください（残額 1,120円）';M.icon='💳'};return tvmDraw()}
+ if(M.scr==='ldest'&&d.ld){if(d.ld!=='大阪上本町')return wrong(vi?'Tàu 特急 5:53 đi đến 大阪上本町 (xem Google Maps). Chọn 大阪上本町.':'5:53の 特急は 大阪上本町行きです。');M.scr='ltrain';return tvmDraw()}
+ if(M.scr==='ltrain'&&d.lt){if(d.lt!=='5:53')return wrong(vi?'Bạn đi tàu 5:53.':'5:53の 特急です。');M.scr='lkind';return tvmDraw()}
+ if(M.scr==='lkind'&&d.lk){if(d.lk!=='only')return wrong(vi?'Bạn đi bằng ICOCA (ICOCA = vé thường) → chỉ cần "特急券のみ".':'ICOCAで のるので「特急券のみ」。');M.need=1340;M.paid=0;M.scr='pay';M.after=()=>{M.out='特急券と おつりを お取りください（5:53発 特急 大阪上本町行）';M.icon='🎟️'};return tvmDraw()}
+ if(M.scr==='pay'&&d.coin){
+  if(M.mode==='tvmC'&&+d.coin<1000)return wrong(vi?'Nạp tiền thì chỉ nhận tiền giấy (1000円...).':'チャージは お札を 入れます。');
+  M.paid+=+d.coin;if(M.paid>=M.need){M.change=M.paid-M.need;M.after();M.scr='done'}return tvmDraw();
+ }
+}
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='lvi'){S.lang='vi';save();render();return}
+ if(b.id==='lja'){S.lang='ja';save();render();return}
+ if(d.say!==undefined){say(d.say,d.id);return}
+ if(d.rdel){delRec(d.rdel).then(rec);return}
+ if(d.go){RUN=null;if(d.s)setScene(d.s);go(d.go);return}
+ if(d.day!==undefined){startDay(+d.day);return}
+ if(d.dq!==undefined){drillAnswer(b,d.dq);return}
+ if(d.dg!==undefined){dlgAnswer(b,d.dg);return}
+ if(d.dgn!==undefined){DG.i++;dlgPrac();window.scrollTo(0,0);return}
+ if(d.dqn!==undefined){DR.i++;drill();window.scrollTo(0,0);return}
+ if(d.run!==undefined){runNext();return}
+ if(d.cqs!==undefined){const ks=d.cqs.split(',');CQ={qs:shuffle(ks.flatMap(k=>conjQs(k,ks.length>1?2:3))),i:0,score:0,key:d.cqs};sub=1;render();window.scrollTo(0,0);return}
+ if(d.cqa!==undefined){cqAnswer(b,d.cqa);return}
+ if(d.qself!==undefined){qSelf(d.qself,b);return}
+ if(d.vbn!==undefined){VBnote=!VBnote;vbDraw();return}
+ if(d.vtr!==undefined){VTreg=d.vtr;vtable();return}
+ if(d.vtg!==undefined){VTgrp=+d.vtg;vtable();return}
+ if(d.cqn!==undefined){CQ.i++;render();window.scrollTo(0,0);return}
+ if(d.lf){LF.f=d.lf;list();return}
+ if(d.fc!==undefined){grade(fc.deck[fc.i],d.fc==='1');fc.i++;fc.flip=false;fc.fr=null;flash();return}
+ if(d.vq!==undefined){const L=sVQ(),q=L[vq.i%L.length];const ok=d.vq===q.a;b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.vq===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+  document.getElementById('vqfb').innerHTML=`<div class="fb"><b>${ok?t('correct'):t('wrong')}</b> ${t('answer')}: ${q.a}</div><div class="row" style="margin-top:8px">${play(q.a)}<button class="pri" id="vqn">${t('next')} →</button></div>`;
+  document.getElementById('vqn').onclick=()=>{vq.i++;forms();document.getElementById('vqc').scrollIntoView({block:'center'})};return}
+ if(d.qa!==undefined){const q=qz.list[qz.i],right=q.r;const alt=q.alt&&q.alt[d.qa];const ok=d.qa===right||!!alt;
+  b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.qa===right)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+  if(ok)qz.score++;const qsec=qtStop(),qprev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);const qfoot=qtAfter('w',q.w,ok,qprev,qsec);const w=wd(q.w);const cw=byKana(d.qa);
+  const card=(x,label,isRight)=>`<div style="flex:1;min-width:130px;text-align:center;border:2px solid ${isRight?'var(--ok)':'var(--ng)'};border-radius:10px;padding:6px"><div class="small mute">${label}</div>${x&&x.img?picH(x):''}<div style="font-size:20px">${x?jaH(x):esc(d.qa)}</div><div class="small">${x?x.vi:(q.tr&&q.tr.includes(d.qa))?(S.lang==='vi'?'(không có từ này)':'（この ことばは ありません）'):(EXTRA[d.qa]||'')}</div></div>`;
+  const pics=`<div class="row" style="margin-top:8px;align-items:stretch">${alt?card(cw,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',true)+card(w,t('answer'),true):ok?card(w,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',true):card(cw,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',false)+card(w,t('answer'),true)}</div>`;
+  document.getElementById('qfb').innerHTML=`<div class="fb"><b>${alt?(S.lang==='vi'?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${right}</b>（${jaH(w)}）= ${w.vi}<br><span class="mute">${q.vi}</span>${pics}</div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',right))}${play(w.k,w.id)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" id="qn">${t('next')} →</button></div>`;
+  document.getElementById('qn').onclick=()=>{qz.i++;render()};return}
+ if(d.pa){const ok=d.v===d.r;b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===d.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+  document.getElementById('pfb-'+d.pa).innerHTML=`<div class="fb"><b>${ok?t('correct'):t('wrong')}</b> ${d.x}</div>`;return}
+ if(d.pn!==undefined){P.step=Math.min(P.step+1,PSTEPS.length-1);prac();window.scrollTo(0,0);return}
+ if(d.prst!==undefined){P={step:0,ans:{}};prac();return}
+ if(b.closest('.tvm')){tvmAct(d);return}
+});
+
+/* ---------- furigana: every kanji gets its reading on top (ruby).
+   Sign words (出口, 入口, 番線, 特急 …) are shown WITHOUT furigana in review screens, like real signs. ---------- */
+const FURI={};'特急券:とっきゅうけん 特急料金:とっきゅうりょうきん 近鉄特急:きんてつとっきゅう 特急:とっきゅう 津駅:つえき 津:つ 円:えん 何番線:なんばんせん 番線:ばんせん 近鉄名古屋:きんてつなごや 近鉄奈良線:きんてつならせん 近鉄線:きんてつせん 近鉄:きんてつ 大阪上本町:おおさかうえほんまち 大阪難波:おおさかなんば 大阪:おおさか 快速急行:かいそくきゅうこう 急行:きゅうこう 東松阪:ひがしまつさか 松阪:まつさか 駅員:えきいん 駅:えき 名古屋線:なごやせん 名古屋:なごや 乗車券:じょうしゃけん 乗車駅:じょうしゃえき 乗車:じょうしゃ 降車駅:こうしゃえき 定期券:ていきけん 大人:おとな 小児:しょうに 一度:いちど 一回:いっかい 日本語:にほんご 日目:にちめ 選:えら 普通:ふつう 単語:たんご 時刻:じこく 改札:かいさつ 伊勢中川:いせなかがわ 伊勢市:いせし 伊勢:いせ 宇治山田:うじやまだ 山田線:やまだせん 号車:ごうしゃ 種別:しゅべつ 種類:しゅるい 行先:ゆきさき 取消:とりけし 掲示板:けいじばん 電光掲示板:でんこうけいじばん 券売機:けんばいき 品詞:ひんし 方面:ほうめん 方向:ほうこう 残額:ざんがく 空席:くうせき 北口:きたぐち 南口:みなみぐち 会社:かいしゃ 形容詞:けいようし 質問:しつもん 紀勢本線:きせいほんせん 時間:じかん 鳥羽:とば 賢島:かしこじま 注意:ちゅうい 他社線:たしゃせん 金額:きんがく 出口:でぐち 入口:いりぐち 出発:しゅっぱつ 病院:びょういん 美容院:びよういん 三重:みえ 両方:りょうほう 音声:おんせい 語尾:ごび 自動:じどう 録音:ろくおん 画面:がめん 検索:けんさく 運賃:うんちん 途中停車駅:とちゅうていしゃえき 直通:ちょくつう 神戸三宮:こうべさんのみや 結果:けっか 構内図:こうないず 線路:せんろ 白子:しろこ 四日市:よっかいち 桑名:くわな 希望:きぼう 中文:ちゅうぶん 利用:りよう 路線:ろせん 連絡:れんらく 人数:にんずう 列車:れっしゃ 投入:とうにゅう 再現:さいげん 文:ぶん 分:ふん 番:ばん 人:にん 先:さき 見:み 取:と 出:で 入:い 上:うえ 下:した 作:つく 通:つう 新:あたら 月:がつ 年:ねん 日:にち 語:ご 形:けい 大:だい 小:しょう 絵:え 声:こえ 枚:まい 押:お 置:お 残:のこ 金:かね 忘:わす 札:さつ 言:い 発:はつ 何:なん 線:せん 号:ごう'.split(' ').forEach(x=>{const [a,b]=x.split(':');FURI[a]=b});
+const FKEYS=Object.keys(FURI).sort((a,b)=>b.length-a.length);
+const NOFURI=new Set(['review','drill','creview','quizall','prac']);
+const SIGNK=['特急券','乗車券','特急','急行','普通','番線','出口','入口','改札','駅','大人','行'];
+function furiRun(run,next){let out='',i=0;while(i<run.length){const k=FKEYS.find(x=>run.startsWith(x,i));if(!k){out+=run[i];i++;continue}
+ let r=FURI[k];if(k==='行'||k==='行先'){r=k==='行'?(run[i+1]===undefined&&next==='き'?'ゆ':'ゆき'):r}
+ out+=(NOFURI.has(view)&&SIGNK.includes(k))?k:`<ruby>${k}<rt>${r}</rt></ruby>`;i+=k.length}return out}
+FURI['行']='ゆき';FKEYS.push('行');
+function addFuri(root){if(!root||!root.ownerDocument)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[\u4e00-\u9fff々]/.test(n.nodeValue)&&!n.parentNode.closest('ruby,rt,script,style,option,select,textarea,title')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const list=[];while(tw.nextNode())list.push(tw.currentNode);
+ list.forEach(n=>{const t=n.nodeValue;const html=esc(t).replace(/[\u4e00-\u9fff々]+/g,(m,off,str)=>furiRun(m,str[off+m.length]));if(html===esc(t))return;const sp=document.createElement('span');sp.innerHTML=html;n.replaceWith(...sp.childNodes)})}
+try{new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)addFuri(n);else if(n.nodeType===3&&n.parentNode)addFuri(n.parentNode)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}
+/* quiz "right" answer is always the first listed choice in Q (before shuffle) */
+Q.forEach(q=>q.r=q.c[0]);
+loadRec();
+try{if(!localStorage.getItem('nhan-intro-seen'))view='intro'}catch(e){}
+render();addFuri(document.body);
+}
+</script>
+</body>
+</html>
