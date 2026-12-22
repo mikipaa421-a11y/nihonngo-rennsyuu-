@@ -964,12 +964,50 @@ function cheer(){const vi=S.lang==='vi',D=S.days||{},td=today(),N=S.newPerDay;
  const y=D[dayStr(1)];let l2='';
  if(y&&(y.n||0)>=3){const r=y.ok/y.n,sc=y.ok+'/'+y.n;l2=pick(r>=.8?L.good:r>=.5?L.mid:L.low,3).replace(/\{sc\}/g,sc)}
  return `<div class="mission" style="margin:0 0 12px"><div style="font-weight:700">${l1}</div>${l2?`<div class="small" style="margin-top:2px">${l2}</div>`:''}</div>`}
+/* Recommendation ("きょうの おすすめ"): each scene is split into chunks (KIRI = last day number of each chunk).
+   When a chunk is finished, the recommendation moves to another scene, chosen with a reason.
+   Nothing new is saved: it is worked out from S.learned, S.lastD, S.words and S.order. */
+/* Difficulty stars per word (new, additive; unlisted words count as ★2). A scene's chunks end where all its ★1 words are done,
+   then ★2, then ★3; a ★2/★3 stretch longer than 5 days is also cut every 5 days. The train scene is one chunk (done all at once). */
+const LV={r_un:1,r_hai:1,r_uun:1,r_iie:1,r_wakatta:1,r_arigatou:1,r_gomenne:1,r_iiyo:1,d_au:1,d_iku:1,d_matsu:1,d_taberu:1,d_nomu:1,d_kau:1,d_miru:1,d_kaeru:1,d_eiga:1,d_mise:1,d_issho:1,d_date:1,d_doko:1,d_itsu:1,d_kawaii:1,d_shashin:1,d_kirei:1,d_daisuki:1,d_asobu:1,k_kyou:1,k_ashita:1,k_kinou:1,k_nani:1,k_nanji:1,k_gohan:1,k_shigoto:1,k_neru:1,k_okiru:1,k_tsukareta:1,k_daijoubu:1,k_oyasumi:1,k_asa:1,k_hiru:1,k_yoru:1,k_ima:1,k_ie:1,k_ohayou:1,k_tadaima:1,k_okaeri:1,m_ureshii:1,m_tanoshii:1,m_suki:1,m_sugoi:1,m_yokatta:1,f_atama:1,f_onaka:1,f_te:1,f_ashi:1,f_me:1,f_itai:1,f_atsui:1,f_samui:1,f_nemui:1,f_suita:1,s_ikura:1,s_kore:1,s_sore:1,s_kudasai:1,s_okane:1,s_kaado:1,s_yasui:1,s_takai:1,s_aru:1,s_doko:1,s_ookii:1,s_chiisai:1,s_conveni:1,c_menu:1,c_mizu:1,c_coffee:1,c_ocha:1,c_oishii:1,c_hitotsu:1,c_itadakimasu:1,w_ohayou:1,w_otsukare:1,w_yoroshiku:1,r_tashikani:3,r_naruhodo:3,r_tabun:3,d_mattete:3,d_machiawase:3,d_okureru:3,d_niau:3,d_kakkoii:3,d_yasashii:3,d_tewotsunagu:3,d_ganbatte:3,d_kiwotsukete:3,d_mukae:3,d_okuru:3,d_oishisou:3,d_utau:3,d_oyogu:3,d_oshieru:3,d_tetsudau:3,d_naku:3,d_kariru:3,d_kaesu:3,d_hashiru:3,d_suwaru:3,d_tatsu:3,d_narabu:3,d_miseru:3,d_harau:3,d_wasureru:3,d_yobu:3,d_eigakan:3,d_suizokukan:3,d_yotei:3,k_kesu:3,k_sawaru:3,k_suteru:3,k_sumu:3,k_tsukeru:3,k_nugu:3,k_hataraku:3,k_osu:3,k_norikaeru:3,m_hazukashii:3,m_okoru:3,s_point:3,s_atatameru:3,c_tennai:3,c_mochikaeri:3,c_shokken:3,c_yoyaku:3,w_kashikomari:3,w_shoushou:3};
+const RBASE={reply:9,date:8.5,kaiwa:8,feelings:7.5,feel:7,train:6.5,shop:6,cafe:5.5,work:3};
+const star=id=>LV[id]||2;
+function kiriEnds(id){return withScene(id,()=>{const d=courseDays(),n=d.length,e=[];if(id==='train')return [{end:n,t:1},{end:n+1,t:3}];
+ let prev=0;for(const t of [1,2,3]){let last=0;d.forEach((ids,i)=>{if(ids.some(w=>star(w)===t))last=i+1});if(last<=prev)continue;if(t>1)for(let x=prev+5;x<last;x+=5)e.push({end:x,t});e.push({end:last,t});prev=last}
+ if(prev<n)e.push({end:n,t:3});e.push({end:n+1,t:3});return e})}
+function kiriNow(id){return withScene(id,()=>{const k=curDay(),e=kiriEnds(id);let st=0;for(const x of e){if(k<x.end)return {k,n:courseDays().length,start:st,end:x.end,t:x.t,done:false};st=x.end}return {k,n:courseDays().length,start:st,end:st,t:3,done:true}})}
+const daysAgo=d=>d?Math.round((new Date(today()+'T12:00:00')-new Date(d+'T12:00:00'))/864e5):null;
+function recScene(){
+ const lastSc=Object.keys(S.lastD||{}).filter(id=>SC[id]).sort((a,b)=>(S.lastD[b]>S.lastD[a])-(S.lastD[b]<S.lastD[a])||(b===S.cur)-(a===S.cur))[0];
+ const info={};SCENES.forEach(s=>info[s.id]=kiriNow(s.id));
+ if(lastSc&&!info[lastSc].done&&info[lastSc].k>info[lastSc].start)return {id:lastSc,why:'cont',v:info[lastSc].end-info[lastSc].k};
+ const ok=SCENES.filter(s=>!info[s.id].done);if(!ok.length)return null;
+ const fr=id=>{const i=info[id];return i.n?Math.min(i.k,i.n)/i.n:1};
+ const avg=ok.reduce((a,s)=>a+fr(s.id),0)/ok.length;
+ let best=null;
+ ok.forEach(s=>{const id=s.id,ago=daysAgo((S.lastD||{})[id]);
+  const weak=withScene(id,()=>courseDays().flat().filter(w=>isLearned(w)&&S.words[w]&&(S.words[w].box||0)<=1).length);
+  const f={tier:-(info[id].t-1)*6,base:RBASE[id]||4,long:ago!==null&&ago>=3?Math.min(ago,14)*.6:0,weak:Math.min(weak,6)*.6,fresh:ago===null?2:0,bal:(avg-fr(id))*6};
+  let sc=f.tier+f.base+f.long+f.weak+f.fresh+f.bal-(id===lastSc?8:0);
+  const why=f.long>=2?['long',ago]:f.weak>=1.8?['weak',weak]:f.fresh?['new',0]:f.bal>=1.5?['bal',0]:['base',0];
+  if(!best||sc>best.sc)best={id,sc,why:why[0],v:why[1]}});
+ if(lastSc&&info[lastSc].k>0&&best.id!==lastSc&&daysAgo(S.lastD[lastSc])<=1){best.prev=lastSc;best.pt=info[lastSc].done?0:(kiriEnds(lastSc).filter(x=>x.end<=info[lastSc].k).pop()||{}).t}
+ best.t=info[best.id].t;
+ return best}
+function recWhy(r){const vi=S.lang==='vi';const T={
+ cont:[`Tiếp tục: còn ${r.v} ngày nữa là xong một phần.`,`つづき：あと ${r.v}日で ひとくぎり。`],
+ long:[`Đã ${r.v} ngày chưa học chủ đề này, ôn lại kẻo quên.`,`この ばめんは ${r.v}日 やっていないので、わすれないうちに。`],
+ weak:[`Có ${r.v} từ còn sai hoặc chưa chắc, học tiếp để nhớ chắc hơn.`,`まちがえた・あやしい ことばが ${r.v}こ あるので、もう すこし。`],
+ new:['Chủ đề mới, chưa học lần nào. Thêm chủ đề là thêm nơi dùng được tiếng Nhật.','まだ はじめていない ばめん。つかえる ばめんが ふえるよ。'],
+ bal:['Chủ đề này đang chậm hơn các chủ đề khác, học cho đều.','ほかの ばめんより すすみが すくないので、バランスよく。'],
+ base:['Chủ đề hay dùng mỗi ngày.','まいにち よく つかう ばめんなので。']}[r.why][vi?0:1];
+ const st='★'.repeat(r.t||1);const pre=r.prev?(vi?`Xong một phần “${SC[r.prev].vi}”! Giờ chuyển sang chủ đề khác. `:`「${SC[r.prev].ja}」は ここで ひとくぎり！ べつの ばめんへ。 `):'';return pre+T+(r.id==='train'?'':(vi?` (Từ mức ${st})`:`（${st}の ことば）`))+(r.id==='train'&&r.why!=='cont'?(vi?' Chủ đề tàu điện học hết một lần.':' でんしゃは さいごまで いっきに。'):'')}
 function home(){
  const vi=S.lang==='vi';if(S.cur&&SC[S.cur])CUR=S.cur;
- const k=curDay(),n=courseDays().length,due=dueIds().length+dueConj().length;
+ const due=dueIds().length+dueConj().length,R=recScene();
  const prog=id=>withScene(id,()=>{const kk=curDay(),nn=courseDays().length;return kk>nn?'✓ '+(vi?'Xong':'おわり'):kk===0&&!courseDays()[0].some(isLearned)?'':dayName(kk)});
  app.innerHTML=`${cheer()}<h2>${vi?'Hôm nay học gì?':'きょうは なにを べんきょうする？'}</h2>
- ${k<=n?`<div class="box"><div class="small mute">${vi?'Gợi ý hôm nay':'きょうの おすすめ'}</div><div style="font-size:26px;font-weight:700;line-height:1.3;margin:4px 0 8px">${SC[CUR].ja}<br>${S.lastD[CUR]===today()&&k>0?(vi?'Hôm nay xong rồi! Ngày mai: ':'きょうは おわり！ あしたは ')+dayName(k):dayName(k)}</div><p class="small mute">${vi?'Chỉ là gợi ý. Muốn học chủ đề nào cũng được.':'あくまで おすすめ。すきな ばめんを えらんでも いいよ。'}</p><div class="row"><button class="pri" data-go="scene" data-s="${CUR}">${vi?'Xem':'みる'} →</button></div></div>`:''}
+ ${R?withScene(R.id,()=>{const k=curDay();const td=Object.values(S.lastD||{}).includes(today());return `<div class="box"><div class="small mute">${vi?'Gợi ý hôm nay':'きょうの おすすめ'}</div><div style="font-size:26px;font-weight:700;line-height:1.3;margin:4px 0 8px">${SC[R.id].ja}<br>${td?(vi?'Hôm nay xong rồi! Ngày mai: ':'きょうは おわり！ あしたは ')+dayName(k):dayName(k)}</div><p class="small" style="margin:0 0 6px">${vi?'Vì sao: ':'なぜ：'}${recWhy(R)}</p><p class="small mute">${vi?'Chỉ là gợi ý. Muốn học chủ đề nào cũng được.':'あくまで おすすめ。すきな ばめんを えらんでも いいよ。'}</p><div class="row"><button class="pri" data-go="scene" data-s="${R.id}">${vi?'Xem':'みる'} →</button></div></div>`}):''}
  ${due?`<div class="box row"><span>${vi?'Có '+due+' từ cần ôn hôm nay.':'ふくしゅう：'+due+'こ'}</span><button class="pri" data-go="review">${t('review')}</button></div>`:''}
  <h3>${vi?'Chủ đề':'ばめん'}</h3>
  <div class="list">${SCENES.map(s=>{const pr=prog(s.id);return `<button class="scene" data-go="scene" data-s="${s.id}">${s.img?`<img src="img/${s.img}.webp" alt="">`:'<span style="width:64px"></span>'}<span><b>${s.ja}</b><span class="mute">${s.vi}${pr?' · '+pr:''}</span></span></button>`}).join('')}</div>
