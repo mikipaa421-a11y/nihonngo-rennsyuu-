@@ -145,8 +145,8 @@ const W=[
  {id:'futsu',p:'n',ja:'普通',k:'ふつう',sign:1,vi:'tàu thường (dừng mọi ga)'},
  {id:'kyuko',p:'n',ja:'急行',k:'きゅうこう',sign:1,vi:'tàu nhanh (không cần vé thêm)'},
  {id:'tokkyu',p:'n',ja:'特急',k:'とっきゅう',sign:1,vi:'tàu tốc hành đặc biệt (phải mua thêm vé 特急券)'},
- {id:'tokkyuken',p:'n',ja:'特急券',k:'とっきゅうけん',sign:1,vi:'vé 特急 (vé RIÊNG để đi tàu 特急, mua thêm ở máy bán vé trước khi lên tàu)'},
- {id:'joshaken',p:'n',ja:'乗車券',k:'じょうしゃけん',sign:1,vi:'vé đi tàu (vé thường, tiền đi đường. Chạm ICOCA là trả phần này)'},
+ {id:'tokkyuken',p:'n',ja:'特急券',k:'とっきゅうけん',sign:1,vi:'vé 特急 (vé RIÊNG để đi tàu 特急, mua thêm ở máy bán vé trước khi lên tàu)',img:'tokkyuken'},
+ {id:'joshaken',p:'n',ja:'乗車券',k:'じょうしゃけん',sign:1,vi:'vé đi tàu (vé thường, tiền đi đường. Chạm ICOCA là trả phần này)',img:'joshaken'},
  {id:'noru',p:'v',ja:'のる',k:'のる',vi:'lên (tàu, xe)',img:'noru'},
  {id:'oriru',p:'v',ja:'おりる',k:'おりる',vi:'xuống (tàu, xe)',img:'oriru'},
  {id:'norikae',p:'n',ja:'のりかえ',k:'のりかえ',vi:'chuyển tàu'},
@@ -2449,6 +2449,7 @@ function guide(){
  ${step(10,vi?'Giọng đọc':'こえ',`<div class="k">🎙️ ${vi?'Giọng Yuu-kun':'ゆうくんの こえ'} / ${vi?'Giọng máy':'きかいの こえ'}</div>`,vi?'Từ có ghi âm của Yuu-kun sẽ phát giọng Yuu-kun. Các từ khác là giọng máy.':'ゆうくんが ろくおんした ことばは ゆうくんの こえ。ほかは きかいの こえ。')}
  ${step(11,vi?'Cài đặt':'せってい',`<select><option>5</option></select>`,vi?'Chọn số từ mới mỗi ngày (mặc định 5) và số dạng chia động từ mỗi ngày (0 đến 3, mặc định 1). Ở đây cũng có <b>Sao chép tiến độ</b> / <b>Dán</b> để giữ hoặc chuyển tiến độ sang điện thoại khác.':'1日の あたらしい ことばの かず（はじめは 5）と、1日の かつようの かず（0〜3、はじめは 1）を えらびます。<b>きろくを コピー</b>・<b>はりつけ</b> も ここに あります（べつの スマホに うつす とき）。')}
  <p class="small mute">${vi?'Hình minh họa: いらすとや (irasutoya.com, miễn phí).':'え：いらすとや（irasutoya.com、むりょうの そざい）'}</p>
+ <p class="small mute">${vi?'Ảnh thật (vé 特急券・乗車券): Gamy-Gamy-Gamy, Wikimedia Commons (public domain).':'しゃしん（特急券・乗車券）：Gamy-Gamy-Gamy、Wikimedia Commons（パブリックドメイン）'}</p>
  <div class="row" style="margin-top:14px"><button class="pri" data-go="home">${vi?'Đến Trang chủ':'ホームへ'} →</button></div>`;
 }
 /* ---------- practice ---------- */
