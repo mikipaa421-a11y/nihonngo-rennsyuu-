@@ -2003,8 +2003,12 @@ const grpWhy=d=>{const v=vbInfo(d),vi=S.lang==='vi';if(!v)return'';
  if(v[2]===2)return vi?'Nhóm 2: đuôi い+る hoặc え+る. Chỉ cần bỏ る rồi thêm đuôi: '+v[0]+' → '+v[0].slice(0,-1)+'ます, '+v[0].slice(0,-1)+'ない, '+v[0].slice(0,-1)+'て.':'2グループ：「る」を とって つける。';
  return vi?(EXC.includes(d)?'Nhóm 1 (ngoại lệ): trông giống nhóm 2 (い/え+る) nhưng chia theo nhóm 1. ':'Nhóm 1: ')+'Đổi âm cuối '+v[0].slice(-1)+' sang hàng khác: ます → '+conj(d,1).i+'ます, ない → '+conj(d,1).nai+'. Dạng て theo đuôi: '+v[0].slice(-1)+' → '+TE[v[0].slice(-1)]+(d==='いく'?' (riêng いく → いって)':'')+'.':(EXC.includes(d)?'1グループ（れいがい）：い/え＋る だけど 1グループ。':'1グループ：')+'さいごの おとを かえる。'};
 function learnedVerbs(){const s=new Set();W.forEach(w=>{if(w.p==='v'&&S.learned[w.id]&&vbInfo(w.ja))s.add(w.ja)});Object.keys(S.conj||{}).forEach(k=>{if(!k.startsWith('a:'))s.add(k.split('|')[0])});return s}
+const VFV={masu:'{x}',vol:'cùng {x} nhé',te:'hãy {x} (nhờ)',tai:'muốn {x}',nai:'không {x}',ta:'đã {x}',teiru:'đang {x}',teinai:'không {x} / chưa {x}',teita:'lúc đó đang {x}',q:'{x} không? ↗',qta:'đã {x} chưa? ↗',naide:'đừng {x}',dame:'không được {x}',temoii:'{x} được không?',nakya:'phải {x}',pot:'có thể {x}',imp:'{x} đi! (ra lệnh)'};
+const AFV={d:'{x}',nai:'không {x}',ta:'{x} (quá khứ)',nakatta:'không {x} (quá khứ)',q:'{x} không? ↗',qta:'(lúc đó) {x} không? ↗',te:'{x}, và…',naru:'trở nên {x}',sugi:'{x} quá',sou:'trông có vẻ {x}',noun:'(danh từ) {x}'};
+const vx=m=>String(m||'').split(/[,(;]/)[0].trim().toLowerCase();
+const fvi=(tpl,m)=>tpl?`<div class="small mute fvi">${tpl.replace(/\{x\}/g,vx(m))}</div>`:'';
 const cfHead=()=>{const vi=S.lang==='vi';return `<colgroup><col style="width:28%"><col style="width:34%"><col style="width:38%"></colgroup><tr><th>${vi?'Cách nói':'いいかた'}</th><th>${vi?'Thân mật<br>(người yêu, bạn)':'タメぐち<br>（こいびと・ともだち）'}</th><th>${vi?'Lịch sự<br>(nhân viên, cấp trên)':'ていねい<br>（おみせ・じょうし）'}</th></tr>`};
-const cfTr=(f,v,c,note)=>{const vi=S.lang==='vi',a=f[3](c),b=f[4](c),ex=v[3];return `<tr><td class="lab"><b>${vi?f[1]:f[2]}</b>${vi?f[2]:''}</td><td>${sc(a)}</td><td>${sc(b)}</td></tr>${note&&((vi?f[5]:f[6])||ex)?`<tr class="note"><td colspan="3">${[vi?f[5]:f[6],ex?`${vi?'Ví dụ':'れい'}: ${ex} ${a} ／ ${ex} ${b}`:''].filter(x=>x).join('<br>')}</td></tr>`:''}`};
+const cfTr=(f,v,c,note)=>{const vi=S.lang==='vi',a=f[3](c),b=f[4](c),ex=v[3],fv=fvi(VFV[f[0]],v[1]);return `<tr><td class="lab"><b>${vi?f[1]:f[2]}</b>${vi?f[2]:''}</td><td>${sc(a)}${fv}</td><td>${sc(b)}${fv}</td></tr>${note&&((vi?f[5]:f[6])||ex)?`<tr class="note"><td colspan="3">${[vi?f[5]:f[6],ex?`${vi?'Ví dụ':'れい'}: ${ex} ${a} ／ ${ex} ${b}`:''].filter(x=>x).join('<br>')}</td></tr>`:''}`};
 const cfRow=(f,v,c)=>`<table class="tb vb">${cfHead()}${cfTr(f,v,c,true)}</table>`;
 const groupHelp=()=>{const vi=S.lang==='vi';return `<div class="box small">${vi?`<p><b>Nhóm 1 (động từ う)</b>: đuôi う, く, ぐ, す, つ, ぬ, ぶ, む, る. Đổi âm cuối: のむ → のみます, のまない, のもう.</p><p><b>Nhóm 2 (động từ る)</b>: đuôi い+る hoặc え+る (みる, たべる). Bỏ る: たべます, たべない, たべよう.</p><p><b>Nhóm 3</b>: する và くる (và 〜する). Bất quy tắc: します / しない, きます / こない.</p><p><b>Ngoại lệ</b>: かえる, はいる, はしる trông như nhóm 2 nhưng là nhóm 1 (かえります, かえらない).</p><p><b>Dạng て của nhóm 1</b>: う・つ・る → って, む・ぶ・ぬ → んで, く → いて, ぐ → いで, す → して. Riêng いく → いって.</p>`:`<p><b>1グループ</b>：う・く・ぐ・す・つ・ぬ・ぶ・む・る。さいごの おとが かわる（のむ→のみます・のまない）。</p><p><b>2グループ</b>：い/え＋る（みる・たべる）。るを とる（たべます・たべない）。</p><p><b>3グループ</b>：する・くる（〜する）。</p><p><b>れいがい</b>：かえる・はいる・はしる は 1グループ。</p><p><b>て形</b>：う・つ・る→って、む・ぶ・ぬ→んで、く→いて、ぐ→いで、す→して。いく→いって。</p>`}</div>`};
 let VBsel='いく',VBq='',VBnote=false,VTreg='c',VTgrp=0;
@@ -2050,7 +2054,7 @@ function vtable(){const vi=S.lang==='vi',L=learnedVerbs(),pol=VTreg==='p';
  const fs=CF;const hn=f=>f[0]==='masu'?(pol?(vi?'Lịch sự 〜ます':'〜ます'):(vi?'Dạng gốc':'もとの かたち')):(vi?f[1]:f[2]);const head=`<tr><th class="stick">${vi?'Động từ':'どうし'}</th>${fs.map(f=>`<th>${hn(f)}</th>`).join('')}</tr>`;
  const rows=[1,2,3].filter(g=>!VTgrp||VTgrp===g).map(g=>{const vs=VB.filter(v=>v[2]===g).sort((a,b)=>(L.has(b[0])?1:0)-(L.has(a[0])?1:0));
   return `<tr class="grp"><td colspan="${fs.length+1}"><span style="position:sticky;left:6px">${GRP[g][vi?0:1]}：${g===1?(vi?'Đổi âm cuối (のむ→のみます)':'さいごの おとが かわる'):g===2?(vi?'Bỏ る (たべる→たべます)':'「る」を とる'):(vi?'Bất quy tắc: する・くる':'する・くる は とくべつ')}</span></td></tr>`+
-  vs.map(v=>{const c=conj(v[0],v[2]);return `<tr><td class="stick"><b>${L.has(v[0])?'✓ ':''}${v[0]}</b><div class="small mute">${v[1]}${EXC.includes(v[0])?(vi?' · ngoại lệ':' · れいがい'):''}</div></td>${fs.map(f=>`<td>${sc(f[pol?4:3](c))}</td>`).join('')}</tr>`}).join('')}).join('');
+  vs.map(v=>{const c=conj(v[0],v[2]);return `<tr><td class="stick"><b>${L.has(v[0])?'✓ ':''}${v[0]}</b><div class="small mute">${v[1]}${EXC.includes(v[0])?(vi?' · ngoại lệ':' · れいがい'):''}</div></td>${fs.map(f=>`<td>${sc(f[pol?4:3](c))}${fvi(VFV[f[0]],v[1])}</td>`).join('')}</tr>`}).join('')}).join('');
  const btn=(k,v,l)=>`<button data-${k}="${v}" class="small ${(k==='vtr'?VTreg:VTgrp)==v?'on':''}" style="min-height:38px">${l}</button>`;
  app.innerHTML=`<h2>${t('vtable')}</h2>${vbSearchH()}
  <h3>${vi?'Bảng tất cả động từ':'ぜんぶの どうしの ひょう'}</h3>
@@ -2061,7 +2065,7 @@ function vtable(){const vi=S.lang==='vi',L=learnedVerbs(),pol=VTreg==='p';
  <h3>${vi?'3 nhóm động từ':'どうしの 3つの グループ'}</h3>${groupHelp()}${qHelp()}`;vbBind()}
 
 /* ---------- adjective table (added 2026-12-23). Built from the words list; no new saved data. ---------- */
-let ATreg='c',ATp='ia',ABq='';
+let ATreg='c',ATp='ia',ABq='',ABsel='';
 function aconj(d,p){
  if(p==='na'){const s=d;return {d:s+'だ',nai:s+'じゃない',ta:s+'だった',nakatta:s+'じゃなかった',te:s+'で',naru:s+'に なる',sugi:s+'すぎる',sou:s+'そう',q:s+'？↗',qta:s+'だった？↗',
   pd:s+'です',pnai:s+'じゃないです',pta:s+'でした',pnakatta:s+'じゃなかったです',pte:s+'で',pnaru:s+'に なります',psugi:s+'すぎます',psou:s+'そうです',pq:s+'ですか？',pqta:s+'でしたか？',noun:s+'な ＋ N'}}
@@ -2098,7 +2102,8 @@ const MATG=[
   noteV:'Nối bằng の: つくえの うえ (trên bàn), えきの まえ (trước ga).',
   sub:[['うえ・した・まえ・うしろ','Trên, dưới, trước, sau',[{id:'mc_ue',ex:'つくえの うえ',exv:'trên bàn'},{id:'mc_shita',ex:'いすの した',exv:'dưới ghế'},{id:'d_mae',ex:'えきの まえ',exv:'trước ga'},{id:'mc_ushiro',ex:'いえの うしろ',exv:'sau nhà'}]],
    ['みぎ・ひだり・なか・そと','Phải, trái, trong, ngoài',[{id:'mc_migi',ex:'みぎに まがって',exv:'rẽ phải'},{id:'mc_hidari',ex:'ひだりに まがって',exv:'rẽ trái'},{id:'mc_naka',ex:'かばんの なか',exv:'trong túi'},{id:'mc_soto',ex:'そとは さむい',exv:'bên ngoài lạnh'}]],
-   ['となり・よこ・ちかく・とおく','Bên cạnh, gần, xa',[{id:'mc_tonari',ex:'となりの ひと',exv:'người bên cạnh'},{id:'mc_yoko',ex:'ドアの よこ',exv:'cạnh cửa'},{id:'mc_chikaku',ex:'えきの ちかく',exv:'gần ga'},{id:'mc_tooku',ex:'とおくに すんで いる',exv:'sống ở xa'}]],
+   ['となり・よこ・ちかく・とおく','Bên cạnh, gần, xa',[{id:'mc_tonari',ex:'となりの ひと',exv:'người bên cạnh'},{id:'mc_yoko',ex:'ドアの よこ',exv:'cạnh cửa'},{id:'mc_chikaku',ex:'えきの ちかく',exv:'gần ga'},{id:'mc_tooku',ex:'とおくに すんで いる',exv:'sống ở xa'},{id:'mc_soba',ex:'えきの そば',exv:'ngay cạnh ga'}]],
+   ['あいだ・まんなか・むこう','Giữa, chính giữa, phía bên kia',[{id:'kh_aida',ex:'えきと いえの あいだ',exv:'giữa ga và nhà'},{id:'mc_mannaka',ex:'へやの まんなか',exv:'chính giữa phòng'},{id:'mc_mukou',ex:'みちの むこう',exv:'bên kia đường'},{id:'mc_kado',ex:'つぎの かどを みぎ',exv:'rẽ phải ở góc tiếp theo'}]],
    ['きた・みなみ・ひがし・にし','Bắc, nam, đông, tây',[{id:'mc_kita',ex:'きたぐち',exv:'cửa bắc'},{id:'mc_minami',ex:'みなみぐち',exv:'cửa nam'},{id:'mc_higashi',ex:'ひがしまつさか',exv:'Higashi-Matsusaka'},{id:'mc_nishi',ex:'にしぐち',exv:'cửa tây'}]]]},
  {id:'kazoku',ja:'かぞく',vi:'Gia đình',
   noteJ:'じぶんの かぞくを はなす とき（ちち・はは）と、ひとの かぞく・よびかけ（おとうさん・おかあさん）で ことばが ちがう。',
@@ -2147,19 +2152,27 @@ function atable(){const vi=S.lang==='vi',pol=ATreg==='p',L=new Set(W.filter(w=>S
  const srt=(a,b)=>(L.has(b.ja)?1:0)-(L.has(a.ja)?1:0)||a.ja.localeCompare(b.ja,'ja');
  const list=[...adjList('ia').sort(srt).map(a=>({...a,p:'ia'})),...adjList('na').sort(srt).map(a=>({...a,p:'na'}))];
  const head=`<tr><th class="stick">${vi?'Tính từ':'けいようし'}</th>${AF.map(f=>`<th>${vi?f[1]:f[2]}</th>`).join('')}</tr>`;
- const rows=list.map(a=>{const c=aconj(a.ja,a.p);return `<tr data-p="${a.p}" data-s="${esc(fold(a.ja+' '+(c.nai||'')+' '+(c.ta||'')+' '+a.vi))}"${a.p===ATp?'':' style="display:none"'}><td class="stick"><b>${L.has(a.ja)?'✓ ':''}${a.ja}</b><div class="small mute">${a.vi}${ABq.trim()?(a.p==='ia'?' · い':' · な'):''}</div></td>${AF.map(f=>{const v=f[0]==='noun'?c.noun:c[(pol?'p':'')+f[0]];return `<td>${f[0]==='noun'?v:sc(v)}</td>`}).join('')}</tr>`}).join('');
+ const rows=list.map(a=>{const c=aconj(a.ja,a.p);return `<tr data-p="${a.p}" data-s="${esc(fold(a.ja+' '+(c.nai||'')+' '+(c.ta||'')+' '+a.vi))}"${a.p===ATp||ATp==='all'?'':' style="display:none"'}><td class="stick"><b>${L.has(a.ja)?'✓ ':''}${a.ja}</b><div class="small mute">${a.vi}${ABq.trim()||ATp==='all'?(a.p==='ia'?' · い':' · な'):''}</div></td>${AF.map(f=>{const v=f[0]==='noun'?c.noun:c[(pol?'p':'')+f[0]];return `<td>${f[0]==='noun'?v:sc(v)}${fvi(AFV[f[0]],a.vi)}</td>`}).join('')}</tr>`}).join('');
  const btn=(k,v,l,cur)=>`<button data-${k}="${v}" class="small ${cur===v?'on':''}" style="min-height:38px">${l}</button>`;
  app.innerHTML=`<h2>${t('atable')}</h2>
  <p class="small mute">${vi?'Mỗi hàng là một tính từ, mỗi cột là một cách nói. Vuốt ngang để xem thêm. Xoay ngang điện thoại sẽ dễ xem hơn. Chạm vào chữ để nghe. ✓ = từ đã học.':'たて：けいようし、よこ：いいかた。よこに スクロール できます。スマホを よこに すると みやすい。ことばを タップすると きけます。✓＝ならった ことば。'}</p>
  <div class="row"><input id="abq" type="search" value="${esc(ABq)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${vi?'Tìm tính từ: さむい, lạnh, lanh…':'けいようしを さがす：さむい、しずか…'}" style="font:inherit;font-size:16px;min-height:44px;flex:1;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--soft);color:var(--ink)"></div><div id="abm" class="small mute"></div>
- <div class="row" style="margin-top:6px">${btn('atp','ia',vi?'Tính từ đuôi い':'い けいようし',ATp)}${btn('atp','na',vi?'Tính từ đuôi な':'な けいようし',ATp)}</div>
+ <div class="row" style="margin-top:6px"><select id="abs" style="flex:1;font-size:18px;min-height:44px"></select></div><div id="abbody"></div>
+ <div class="row" style="margin-top:6px">${btn('atp','all',vi?'Tất cả':'ぜんぶ',ATp)}${btn('atp','ia',vi?'Tính từ đuôi い':'い けいようし',ATp)}${btn('atp','na',vi?'Tính từ đuôi な':'な けいようし',ATp)}</div>
  <div class="row" style="margin-top:6px">${btn('atr','c',vi?'Thân mật (người yêu, bạn)':'タメぐち',ATreg)}${btn('atr','p',vi?'Lịch sự (nhân viên, cấp trên)':'ていねい',ATreg)}</div>
  <div class="tbw" style="margin-top:8px"><table class="tb wide">${head}${rows}</table></div>
  <h3>${vi?'Cách đổi':'かわりかた'}</h3>${adjHelp()}${qHelp()}`;
  /* search (2026-12-23): filters rows in place, the box is never re-drawn while typing (Japanese input stays whole). Searches both い and な. */
  const q=document.getElementById('abq');let comp=false;
- const upd=()=>{ABq=q.value;const f=fold(ABq.trim());let n=0;app.querySelectorAll('tr[data-p]').forEach(tr=>{const on=f?tr.dataset.s.includes(f):tr.dataset.p===ATp;tr.style.display=on?'':'none';if(on)n++});
-  document.getElementById('abm').textContent=f&&!n?(vi?'Không tìm thấy.':'みつかりません。'):''};
+ const opts=()=>{const f=fold(ABq.trim());return f?list.filter(a=>fold(a.ja+' '+a.vi+' '+aconj(a.ja,a.p).nai+' '+aconj(a.ja,a.p).ta).includes(f)).sort((a,b)=>(fold(a.ja)===f||fold(vx(a.vi))===f?0:1)-(fold(b.ja)===f||fold(vx(b.vi))===f?0:1)):list.filter(a=>ATp==='all'||a.p===ATp)};
+ const draw=()=>{const o=opts();if(o.length&&!o.some(a=>a.ja+a.p===ABsel))ABsel=o[0].ja+o[0].p;const sel=document.getElementById('abs');
+  sel.innerHTML=o.map(a=>`<option value="${a.ja+a.p}" ${a.ja+a.p===ABsel?'selected':''}>${L.has(a.ja)?'✓ ':''}${a.ja} — ${a.vi}</option>`).join('');
+  const a=list.find(x=>x.ja+x.p===ABsel)||o[0];const box=document.getElementById('abbody');if(!a){box.innerHTML='';return}const c=aconj(a.ja,a.p);
+  box.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><div><b style="font-size:28px">${a.ja}</b><span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:6px">${a.p==='ia'?(vi?'đuôi い':'い けいようし'):(vi?'đuôi な':'な けいようし')}</span><div class="mute">${a.vi}</div></div>${play(a.ja)}</div></div>
+  <table class="tb vb">${cfHead()}${AF.map(f=>{const x=f[0]==='noun'?c.noun:c[f[0]],y=f[0]==='noun'?c.noun:c['p'+f[0]],fv=fvi(AFV[f[0]],a.vi);return `<tr><td class="lab"><b>${vi?f[1]:f[2]}</b>${vi?f[2]:''}</td><td>${f[0]==='noun'?x:sc(x)}${fv}</td><td>${f[0]==='noun'?y:sc(y)}${fv}</td></tr>`}).join('')}</table>`};
+ document.getElementById('abs').onchange=e=>{ABsel=e.target.value;draw()};
+ const upd=()=>{ABq=q.value;const f=fold(ABq.trim());let n=0;app.querySelectorAll('tr[data-p]').forEach(tr=>{const on=f?tr.dataset.s.includes(f):(ATp==='all'||tr.dataset.p===ATp);tr.style.display=on?'':'none';if(on)n++});
+  document.getElementById('abm').textContent=f&&!n?(vi?'Không tìm thấy.':'みつかりません。'):'';draw()};draw();
  q.addEventListener('compositionstart',()=>{comp=true});q.addEventListener('compositionend',()=>{comp=false;setTimeout(upd,0)});
  q.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()});if(ABq.trim())upd()}
 const adjHelp=()=>{const vi=S.lang==='vi';return `<div class="box small">${vi?`<p><b>Tính từ đuôi い</b> (さむい, たかい): bỏ い rồi thêm đuôi. さむい → さむくない (không lạnh), さむかった (đã lạnh), さむくなかった (đã không lạnh), さむくて (lạnh và…), さむく なる (trở nên lạnh), さむすぎる (lạnh quá), さむそう (trông có vẻ lạnh).</p><p><b>Đặc biệt: いい</b> → よくない, よかった, よく なる, よさそう.</p><p><b>Tính từ đuôi な</b> (しずか, きれい): thêm đuôi vào sau. しずかじゃない, しずかだった, しずかで, しずかに なる. Trước danh từ thêm な: しずかな へや.</p><p>Lịch sự: thêm <b>です</b> (さむいです, さむくないです, さむかったです). Với な: です / でした.</p>`:`<p><b>い けいようし</b>：「い」を とって つける。さむい→さむくない・さむかった・さむくて・さむく なる・さむすぎる・さむそう。</p><p><b>とくべつ：いい</b>→よくない・よかった・よさそう。</p><p><b>な けいようし</b>：うしろに つける。しずかじゃない・しずかだった・しずかで・しずかに なる。めいしの まえは「な」：しずかな へや。</p><p>ていねい：「です」を つける。</p>`}</div>`};
