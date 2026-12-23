@@ -1985,7 +1985,7 @@ function conj(d,g){let c;
 /* forms list for the verbs added 2026-12-22 (built from VB + conj) */
 [['date',['あるく','うたう','およぐ','きる','わらう','はなす','もらう','あげる','いう','おしえる','とる','てつだう','なく','かりる','かえす','はしる','すわる','たつ','ならぶ','はいる','みせる','もつ','はらう','わすれる','よぶ','きく','くる','でる']],['kaiwa',['あける','しめる','あらう','いれる','かく','けす','さわる','すてる','すむ','する','つかう','つける','ぬぐ','はたらく','やすむ','よむ','おす','のりかえる']]].forEach(([sc,ds])=>ds.forEach(d=>{const v=VB.find(x=>x[0]===d);if(!v||V.some(x=>x.d===d))return;const c=conj(d,v[2]);vf(sc,d,v[1],[c.i+'ます',c.i+'たい',c.vol,c.nai,c.ta])}));
 const CF=[
- ['masu','Lịch sự (thể ます)','ていねい（〜ます）',c=>c.d,c=>c.i+'ます','','','Nói thân mật: "Em {v}."','Nói lịch sự: "Tôi {v}."'],
+ ['masu','Lịch sự (thể ます)','ていねい（〜ます）',c=>c.d,c=>c.i+'ます','Thể cơ bản. Thân mật: thể từ điển (たべる). Lịch sự: 〜ます (たべます).','じしょの かたちと 〜ます。','Nói thân mật: "Em {v}."','Nói lịch sự: "Tôi {v}."'],
  ['vol','Rủ: cùng làm đi','さそう（〜よう）',c=>c.vol,c=>c.i+'ましょう','Rủ người khác cùng làm. Thân mật: 〜よう / 〜おう (いこう, たべよう). Lịch sự: 〜ましょう.','いっしょに しようと さそう とき。','Rủ người yêu: "Mình {v} đi!"','Rủ lịch sự: "Chúng ta {v} nhé."'],
  ['te','Nhờ: hãy làm','おねがい（〜て）',c=>c.te,c=>c.te+' ください','Nhờ ai đó làm gì. Thân mật: 〜て (thêm ね cho nhẹ nhàng). Lịch sự: 〜て ください.','ひとに たのむ とき。','Nhờ người yêu: "Anh {v} nhé."','Nhờ lịch sự: "Xin hãy {v}."'],
  ['tai','Muốn làm','〜たい',c=>c.i+'たい',c=>c.i+'たいです','Nói điều mình muốn làm. たい đổi đuôi giống tính từ い: 〜たくない = không muốn.','したい ことを いう とき。','Nói với người yêu: "Em muốn {v}."','Nói lịch sự: "Tôi muốn {v}."'],
@@ -2197,21 +2197,29 @@ const keyOk=k=>{const [d,fk]=k.split('|');return isAdjKey(k)?!!(adjInfo(d.slice(
 function cv2From(d){S.cv2=S.cv2||{};if(S.cv2[CUR]===undefined){let k=0;while(k<d.length&&d[k].every(isLearned))k++;if(k<d.length&&d[k].some(isLearned))k++;S.cv2[CUR]=k;save()}return S.cv2[CUR]}
 /* 2026-12-23 evening (ゆうくん's decision): from S.cv3[scene] on, ONE word, 3 forms a day, until all its forms are done; then the next word, rotating
    1グループ → 2グループ → する・くる → い形容詞 → な形容詞 → れいがい (いく・ある・いい) → … Earlier days keep their old plan (records stay the same). */
-const VFORMS=[...CSEQ,...CF.map(f=>f[0]).filter(x=>!CSEQ.includes(x)&&x!=='imp')];
-const AFORMS=AF.map(f=>f[0]).filter(x=>x!=='d');
+const VFORMS=[...CSEQ,...CF.map(f=>f[0]).filter(x=>!CSEQ.includes(x)&&x!=='imp'&&x!=='qta')];
+const AFORMS=AF.map(f=>f[0]).filter(x=>x!=='d'&&x!=='qta');
+/* forms that sound wrong or misleading for some words (checked 2026-12-23) */
+const VSKIP={いく:['teiru','teita','teinai'],くる:['teiru','teita','teinai'],かえる:['teiru','teita','teinai'],おきる:['teiru','teita','teinai'],ねる:['teiru','teita','teinai','naide','dame'],のる:['teiru','teita','teinai'],あう:['teiru','teita','teinai','naide','dame'],つく:['teiru','teita','teinai'],あらう:['naide','dame'],ある:['vol','te','tai','teiru','naide','dame','temoii','nakya','pot','teinai','teita']};
+const NA_SS=['しずか','きれい','げんき','ひま','べんり','たいへん','ふべん','しんせつ','じょうず','へた','にぎやか','しあわせ','ていねい','まじめ','かんたん','ふくざつ','らく','あんぜん','きけん','たいせつ','とくい','にがて','しんぱい','いや','きらい','すき','ゆうめい','すてき','だいすき'];
+const CBAD=['こんな','そんな','あんな','どんな','べつ','いろいろ','よろしい','さかん','おなじ'];
+const formsFor=pre=>{if(pre.startsWith('a:')){const a=pre.slice(2),ai=adjInfo(a);return AFORMS.filter(f=>!(a==='かわいい'&&f==='sou')&&!(ai&&ai.p==='na'&&!NA_SS.includes(a)&&(f==='sugi'||f==='sou')))}const sk=VSKIP[pre]||[];return VFORMS.filter(f=>!sk.includes(f))};
 const CTYPES=['g1','g2','g3','ia','na','ex'];
 const CTN={g1:['Động từ nhóm 1','1グループの どうし'],g2:['Động từ nhóm 2','2グループの どうし'],g3:['Động từ nhóm 3 (する・くる)','3グループ（する・くる）'],ia:['Tính từ đuôi い','い けいようし'],na:['Tính từ đuôi な','な けいようし'],ex:['Từ đặc biệt (ngoại lệ)','とくべつな ことば（れいがい）']};
+const cOk=pre=>pre.startsWith('a:')?!!adjInfo(pre.slice(2))&&!CBAD.includes(pre.slice(2)):!!vbInfo(pre);
+const CPOOL=()=>[...VB.map(v=>v[0]),...adjList('ia').map(a=>'a:'+a.ja),...adjList('na').map(a=>'a:'+a.ja)].filter(cOk);
 const wType=pre=>{if(pre.startsWith('a:')){const a=adjInfo(pre.slice(2));return a&&a.ja==='いい'?'ex':(a?a.p:'ia')}return ['いく','ある'].includes(pre)?'ex':'g'+vbInfo(pre)[2]};
 function cv3From(d){S.cv3=S.cv3||{};if(S.cv3[CUR]===undefined){let k=0;while(k<d.length&&d[k].every(isLearned))k++;if(k<d.length&&d[k].some(isLearned))k++;S.cv3[CUR]=k;save()}return S.cv3[CUR]}
 function conjDay3(d,k,used,st){if(!conjN())return null;
  const avail=[];for(let i=0;i<k;i++)d[i].forEach(id=>{const w=wd(id);if(!w)return;const ja=w.ja.replace(/（.*?）/g,'');
   if(w.p==='v'&&vbInfo(w.ja)){if(!avail.includes(w.ja))avail.push(w.ja)}else if((w.p==='ia'||w.p==='na')&&adjInfo(ja)&&!avail.includes('a:'+ja))avail.push('a:'+ja)});
+ const pool=[...avail.filter(cOk),...CPOOL().filter(p=>!avail.includes(p))];
  for(let guard=0;guard<40;guard++){
   if(st.cur&&st.cur.left.length)break;
   if(st.cur){st.done.add(st.cur.pre);st.cur=null}
-  let found=null;for(let r=0;r<CTYPES.length&&!found;r++){const ty=CTYPES[(st.rot+r)%CTYPES.length];const pre=avail.find(p=>!st.done.has(p)&&wType(p)===ty);if(pre){found=pre;st.rot=(st.rot+r+1)%CTYPES.length}}
+  let found=null;for(let r=0;r<CTYPES.length&&!found;r++){const ty=CTYPES[(st.rot+r)%CTYPES.length];const pre=pool.find(p=>!st.done.has(p)&&wType(p)===ty);if(pre){found=pre;st.rot=(st.rot+r+1)%CTYPES.length}}
   if(!found)return null;
-  const fs=(found.startsWith('a:')?AFORMS:VFORMS).filter(f=>!used.has(found+'|'+f));const nd=Math.ceil(fs.length/3),sz=[];for(let i=0;i<nd;i++)sz.push(Math.floor(fs.length/nd)+(i<fs.length%nd?1:0));st.cur={pre:found,left:fs,sz};if(!fs.length){st.done.add(found);st.cur=null}}
+  const fs=formsFor(found).filter(f=>!used.has(found+'|'+f));const sz=[];for(let i=0;i<fs.length;i+=3)sz.push(Math.min(3,fs.length-i));if(sz.length>1&&sz[sz.length-1]===1){sz[sz.length-2]=2;sz[sz.length-1]=2}st.cur={pre:found,left:fs,sz};if(!fs.length){st.done.add(found);st.cur=null}}
  if(!st.cur||!st.cur.left.length)return null;
  const tk=st.cur.left.splice(0,st.cur.sz.shift()||3).map(f=>st.cur.pre+'|'+f);tk.forEach(x=>used.add(x));return tk}
 function conjPlan(){const d=courseDays(),plan=[],used=new Set(),cut=cv2From(d),cut3=cv3From(d),st={cur:null,rot:0,done:new Set()};
@@ -2267,7 +2275,7 @@ function conjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|');if(isAdjKey
  const right=f[pol?4:3](c),reg=f[pol?3:4](c);
  const fm={};const others=shuffle(CF.filter(x=>x[0]!==fk&&x[0]!=='imp').map(x=>{const o=x[pol?4:3](c);if(!fm[o])fm[o]=[x[1],x[2]];return o}).filter(x=>x!==right&&x!==reg)).slice(0,2);
  const alt=reg===right?null:pol?{[reg]:['Nghĩa giống nhau. Nhưng với nhân viên, cấp trên thì nói lịch sự: '+right,'いみは おなじ。でも おみせの ひとや じょうしには「'+right+'」']}:{[reg]:['Nghĩa giống nhau. Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'いみは おなじ。でも こいびとには「'+right+'」']};
- return {k:'conj',key,w:null,fm,fn:[f[1],f[2]],r:right,c:shuffle([right,reg,...others]),tr:[],alt,sit:f[pol?8:7].replace('{v}',v[4]||v[1]),s:(v[3]?v[3]+' ':'')+'＿＿＿',svi:vi?f[5]:f[6]}}
+ return {k:'conj',key,w:null,fm,fn:[f[1],f[2]],r:right,c:shuffle([right,reg,...others]),tr:[],alt,sit:f[pol?8:7].replace('{v}',v[4]||v[1]),s:(v[3]?(fk==='pot'?v[3].replace(/を$/,'が'):v[3])+' ':'')+'＿＿＿',svi:vi?f[5]:f[6]}}
 function adjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|'),a=adjInfo(d.slice(2)),c=aconj(a.ja,a.p),f=AF.find(x=>x[0]===fk);
  const cas=c[fk],po=c['p'+fk]||c[fk],right=pol?po:cas,reg=pol?cas:po;
  const fm={};const others=shuffle(AF.filter(x=>x[0]!==fk&&x[0]!=='noun').map(x=>{const o=pol?(c['p'+x[0]]||c[x[0]]):c[x[0]];if(!fm[o])fm[o]=[x[1],x[2]];return o}).filter(x=>x!==right&&x!==reg)).slice(0,2);
@@ -2284,14 +2292,14 @@ const memoLine=n=>{const vi=S.lang==='vi';return `<p class="small" style="margin
 function verbCard(d,fs){const vi=S.lang==='vi',v=vbInfo(d),c=conj(d,v[2]),k=verbDay(d);
  return `<div class="box"><div class="small mute">${vi?'Dạng mới của động từ đã học':'ならった どうしの あたらしい かたち'}${k>=0?(vi?' · đã học ở Ngày '+(k+1):' · '+(k+1)+'日目に ならった'):''}</div>
  <div class="row" style="justify-content:space-between;margin-top:4px"><div><b style="font-size:26px">${d}</b>${grpTag(d)}<div class="mute">${v[1]}</div></div>${play(d)}</div>
- <p class="small" style="margin:6px 0">${grpWhy(d)}</p>${cProg(d,fs,VFORMS)}</div>
+ <p class="small" style="margin:6px 0">${grpWhy(d)}</p>${cProg(d,fs,formsFor(d))}</div>
  <table class="tb vb">${cfHead()}${fs.map(fk=>cfTr(cfOf(fk),v,c,true)).join('')}</table>
  ${memoLine(fs.length)}<h3 style="margin:6px 0">${vi?'Tất cả các dạng của '+d:d+' の ぜんぶの かたち'}</h3>
  <div class="tbw"><table class="tb vb">${cfHead()}${CF.filter(f=>!fs.includes(f[0])).map(f=>cfTr(f,v,c,false)).join('')}</table></div>`}
 function adjCard(a0,fs){const vi=S.lang==='vi',a=adjInfo(a0),c=aconj(a.ja,a.p),k=verbDay(a.ja);
  const tr=f=>`<tr><td class="lab"><b>${vi?f[1]:f[2]}</b>${vi?f[2]:''}</td><td>${sc(c[f[0]])}</td><td>${sc(c['p'+f[0]]||c[f[0]])}</td></tr>`;
  return `<div class="box"><div class="small mute">${vi?'Dạng mới của tính từ đã học':'ならった けいようしの あたらしい かたち'}${k>=0?(vi?' · đã học ở Ngày '+(k+1):' · '+(k+1)+'日目に ならった'):''}</div>
- <div class="row" style="justify-content:space-between;margin-top:4px"><div><b style="font-size:26px">${a.ja}</b> <span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px">${a.p==='ia'?(vi?'Tính từ đuôi い':'い けいようし'):(vi?'Tính từ đuôi な':'な けいようし')}</span><div class="mute">${a.vi}</div></div>${play(a.ja)}</div>${cProg('a:'+a.ja,fs,AFORMS)}</div>
+ <div class="row" style="justify-content:space-between;margin-top:4px"><div><b style="font-size:26px">${a.ja}</b> <span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px">${a.p==='ia'?(vi?'Tính từ đuôi い':'い けいようし'):(vi?'Tính từ đuôi な':'な けいようし')}</span><div class="mute">${a.vi}</div></div>${play(a.ja)}</div>${cProg('a:'+a.ja,fs,formsFor('a:'+a.ja))}</div>
  <table class="tb vb">${cfHead()}${fs.map(fk=>tr(AF.find(f=>f[0]===fk))).join('')}</table>
  ${memoLine(fs.length)}<h3 style="margin:6px 0">${vi?'Tất cả các dạng của '+a.ja:a.ja+' の ぜんぶの かたち'}</h3>
  <div class="tbw"><table class="tb vb">${cfHead()}${AF.filter(f=>!fs.includes(f[0])).map(tr).join('')}</table></div>
