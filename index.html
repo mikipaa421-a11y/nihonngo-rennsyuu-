@@ -1825,7 +1825,7 @@ const jaH=w=>w.sign&&!(typeof NOFURI!=='undefined'&&NOFURI.has(view))?`<ruby>${w
 const byKana=k=>W.find(w=>w.k.replace('〜','')===k)||({'のります':W.find(w=>w.id==='noru'),'おります':W.find(w=>w.id==='oriru')})[k];
 const picH=(w,cls)=>w.img?`<img src="img/${w.img}.webp" alt="" class="${cls||'pic'}">`:'';
 const T={
- home:['Trang chủ','ホーム'],list:['Danh sách từ','単語いちらん'],review:['Ôn tập','ふくしゅう'],drill:['Luyện tập','れんしゅう もんだい'],verbs:['Tra động từ','どうしを しらべる'],vtable:['Bảng chia động từ','かつようひょう'],flash:['Thẻ từ','フラッシュカード'],set:['Cài đặt','せってい'],
+ home:['Trang chủ','ホーム'],list:['Danh sách từ','単語いちらん'],review:['Ôn tập','ふくしゅう'],drill:['Luyện tập','れんしゅう もんだい'],verbs:['Tra động từ','どうしを しらべる'],vtable:['Bảng chia động từ','かつようひょう'],atable:['Bảng chia tính từ','けいようしの ひょう'],flash:['Thẻ từ','フラッシュカード'],set:['Cài đặt','せってい'],
  s1:['1. Từ mới hôm nay','1. きょうの 単語'],s2:['2. Thẻ từ (lật thẻ)','2. フラッシュカード'],s3:['3. Thể của động từ','3. ことばの かたち'],s4:['4. Câu đố (4 lựa chọn)','4. クイズ'],s5:['5. Thực hành ở ga','5. 駅で れんしゅう'],
  soon:['Sắp có','じゅんびちゅう'],next:['Tiếp','つぎへ'],back:['Quay lại','もどる'],correct:['Đúng rồi!','せいかい！'],wrong:['Chưa đúng','ざんねん'],answer:['Đáp án','こたえ'],
  tapflip:['Chạm để lật thẻ','タップして めくる'],know:['Nhớ rồi','わかった'],again:['Chưa nhớ','もう一回'],
@@ -1906,7 +1906,7 @@ function sayVoice(text){
  muteHint();
 }
 function muteHint(){try{if(localStorage.getItem('nhan-mute-hint'))return;localStorage.setItem('nhan-mute-hint','1')}catch(e){return}const d=document.createElement('div');d.className='fb';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9;border:1px solid var(--line)';d.innerHTML=S.lang==='vi'?'🔈 Không nghe thấy tiếng? Hãy <b>tắt chế độ im lặng</b> (chế độ rung) trên điện thoại và tăng âm lượng. <button>OK</button>':'🔈 おとが でない ときは、スマホの <b>マナーモードを きって</b>、おとを 大きく してね。 <button>OK</button>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}
-const sc=(txt,id)=>`<button class="sc" data-say="${esc(txt)}" data-id="${id||''}">${txt}<i>🔊</i></button>`;
+const sc=(txt,id)=>`<button class="sc" data-say="${esc(txt.replace(/[↗↘]/g,''))}" data-id="${id||''}">${txt}<i>🔊</i></button>`;
 const play=(txt,id)=>`<button aria-label="play" data-say="${esc(txt)}" data-id="${id||''}">🔊</button>`;
 /* ---------- verb groups & conjugation (どうしの へんか) ----------
    S.conj = {"<verb>|<form>": {box,due}} keeps which conjugations were learned (added 2026-12-22; older records simply have none). */
@@ -1938,6 +1938,10 @@ const CF=[
  ['nai','Không làm','〜ない',c=>c.nai,c=>c.i+'ません','Phủ định. Nói 〜ない？ lên giọng ↗ = rủ "… không?" (いかない？ = đi không?).','しない かたち。「〜ない？↗」は さそう ときにも つかう。','Nói với người yêu: "Em không {v}."','Nói lịch sự: "Tôi không {v}."'],
  ['ta','Đã làm','〜た',c=>c.ta,c=>c.i+'ました','Quá khứ. Dạng た giống dạng て, chỉ đổi て→た, で→だ.','おわった こと。「て」を「た」に かえる。','Nói với người yêu: "Em đã {v} rồi."','Nói lịch sự: "Tôi đã {v}."'],
  ['teiru','Đang làm','〜ている',c=>c.te+'る',c=>c.te+' います','Đang làm. Khi nói chuyện thường bỏ い: 〜てる (まってる = đang đợi).','いま して いる。はなす ときは「〜てる」。','Nói với người yêu: "Em đang {v}."','Nói lịch sự: "Tôi đang {v}."'],
+ ['teinai','Không đang làm / chưa','〜ていない',c=>c.te+'ない',c=>c.te+' いません','Đang không làm, hoặc CHƯA làm. まだ たべて いない = vẫn chưa ăn. Nói chuyện: 〜てない (たべてない).','いま して いない／まだ して いない。はなす ときは「〜てない」。','Nói với người yêu: "Em chưa {v}."','Nói lịch sự: "Tôi chưa {v}."'],
+ ['teita','Lúc đó đang làm','〜ていた',c=>c.te+'た',c=>c.te+' いました','Lúc đó (trong quá khứ) đang làm. きのう 7じに テレビを みて いた = 7 giờ hôm qua đang xem TV. Nói chuyện: 〜てた.','まえに して いた。はなす ときは「〜てた」。','Nói với người yêu: "Lúc đó em đang {v}."','Nói lịch sự: "Lúc đó tôi đang {v}."'],
+ ['q','Câu hỏi (bây giờ)','しつもん（いま）',c=>c.d+'？↗',c=>c.i+'ますか？','Thân mật: chữ giống hệt câu thường, chỉ LÊN GIỌNG ở cuối ↗ là thành câu hỏi. いく。↘ = "Đi." / いく？↗ = "Đi không?". Lịch sự: thêm か (〜ますか).','タメぐちは 文の さいごを あげる ↗ だけで しつもん。ていねいは「〜ますか」。','Hỏi người yêu: "Anh/em {v} không?"','Hỏi lịch sự: "Anh/chị có {v} không ạ?"'],
+ ['qta','Câu hỏi (quá khứ)','しつもん（かこ）',c=>c.ta+'？↗',c=>c.i+'ましたか？','Thân mật: 〜た + lên giọng ↗. たべた。↘ = "Ăn rồi." / たべた？↗ = "Ăn chưa?". Lịch sự: 〜ましたか.','「〜た？↗」で しつもん。ていねいは「〜ましたか」。','Hỏi người yêu: "Anh/em đã {v} chưa?"','Hỏi lịch sự: "Anh/chị đã {v} chưa ạ?"'],
  ['naide','Nhờ: đừng làm','〜ないで',c=>c.nai+'で',c=>c.nai+'で ください','Nhờ ai đó ĐỪNG làm. Nhẹ nhàng hơn だめ.','しないで ほしい とき。だめ より やさしい。','Nói với người yêu: "Đừng {v} nhé."','Nói lịch sự: "Xin đừng {v}."'],
  ['dame','Cấm: không được làm','〜ちゃ だめ',c=>c.te.replace(/て$/,'ちゃ').replace(/で$/,'じゃ')+' だめ',c=>c.te+'は いけません','Cấm, mạnh hơn 〜ないで. Thân mật: 〜ちゃ だめ (〜で → 〜じゃ だめ). Lịch sự: 〜ては いけません (quy định, biển báo).','きんし。「だめ」は つよい いいかた。','Nói với người yêu (cấm): "Không được {v}!"','Nói lịch sự (quy định): "Không được {v}."'],
  ['temoii','Xin phép: … được không?','〜ても いい？',c=>c.te+'も いい？',c=>c.te+'も いいですか','Hỏi xin phép. Trả lời: いいよ (được) / ちょっと… (hơi khó).','して いいか きく とき。','Hỏi người yêu: "Em {v} được không?"','Hỏi lịch sự: "Tôi {v} được không ạ?"'],
@@ -2006,7 +2010,31 @@ function vtable(){const vi=S.lang==='vi',L=learnedVerbs(),pol=VTreg==='p';
  <div class="row" style="margin-top:6px">${btn('vtg',0,vi?'Tất cả nhóm':'ぜんぶ')}${btn('vtg',1,vi?'Nhóm 1':'1グループ')}${btn('vtg',2,vi?'Nhóm 2':'2グループ')}${btn('vtg',3,vi?'Nhóm 3':'3グループ')}</div>
  <div class="tbw" style="margin-top:8px"><table class="tb wide">${head}${rows}</table></div>
  <div class="row" style="margin-top:10px"><button data-go="verbs">${vi?'Tra một động từ (có giải thích)':'どうしを しらべる（せつめい つき）'} →</button></div>
- <h3>${vi?'3 nhóm động từ':'どうしの 3つの グループ'}</h3>${groupHelp()}`}
+ <h3>${vi?'3 nhóm động từ':'どうしの 3つの グループ'}</h3>${groupHelp()}${qHelp()}`}
+
+/* ---------- adjective table (added 2026-12-23). Built from the words list; no new saved data. ---------- */
+let ATreg='c',ATp='ia';
+function aconj(d,p){
+ if(p==='na'){const s=d;return {d:s+'だ',nai:s+'じゃない',ta:s+'だった',nakatta:s+'じゃなかった',te:s+'で',naru:s+'に なる',sugi:s+'すぎる',sou:s+'そう',q:s+'？↗',qta:s+'だった？↗',
+  pd:s+'です',pnai:s+'じゃないです',pta:s+'でした',pnakatta:s+'じゃなかったです',pte:s+'で',pnaru:s+'に なります',psugi:s+'すぎます',psou:s+'そうです',pq:s+'ですか？',pqta:s+'でしたか？',noun:s+'な ＋ N'}}
+ const st=d==='いい'?'よ':d.slice(0,-1),sou=d==='いい'?'よさそう':st+'そう';
+ return {d,nai:st+'くない',ta:st+'かった',nakatta:st+'くなかった',te:st+'くて',naru:st+'く なる',sugi:st+'すぎる',sou,q:d+'？↗',qta:st+'かった？↗',
+  pd:d+'です',pnai:st+'くないです',pta:st+'かったです',pnakatta:st+'くなかったです',pte:st+'くて',pnaru:st+'く なります',psugi:st+'すぎます',psou:sou+'です',pq:d+'ですか？',pqta:st+'かったですか？',noun:d+' ＋ N'}}
+const AF=[['d','Bây giờ','いま'],['nai','Không','〜ない'],['ta','Đã (quá khứ)','〜た'],['nakatta','Đã không','〜なかった'],['q','Câu hỏi ↗','しつもん ↗'],['qta','Câu hỏi (quá khứ) ↗','しつもん（かこ）↗'],['te','Nối câu (và…)','〜て'],['naru','Trở nên','〜なる'],['sugi','Quá …','〜すぎる'],['sou','Trông có vẻ','〜そう'],['noun','Đứng trước danh từ','＋めいし']];
+function adjList(p){const seen=new Set(),out=[];W.forEach(w=>{const ja=w.ja.replace(/（.*?）/g,'');if(w.p!==p||seen.has(ja)||ja==='ない'||/[^ぁ-んー]/.test(ja))return;if(p==='ia'&&!ja.endsWith('い'))return;seen.add(ja);out.push({ja,vi:w.vi,id:w.id})});return out}
+function atable(){const vi=S.lang==='vi',pol=ATreg==='p',L=new Set(W.filter(w=>S.learned[w.id]).map(w=>w.ja.replace(/（.*?）/g,'')));
+ const list=adjList(ATp).sort((a,b)=>(L.has(b.ja)?1:0)-(L.has(a.ja)?1:0)||a.ja.localeCompare(b.ja,'ja'));
+ const head=`<tr><th class="stick">${vi?'Tính từ':'けいようし'}</th>${AF.map(f=>`<th>${vi?f[1]:f[2]}</th>`).join('')}</tr>`;
+ const rows=list.map(a=>{const c=aconj(a.ja,ATp);return `<tr><td class="stick"><b>${L.has(a.ja)?'✓ ':''}${a.ja}</b><div class="small mute">${a.vi}</div></td>${AF.map(f=>{const v=f[0]==='noun'?c.noun:c[(pol?'p':'')+f[0]];return `<td>${f[0]==='noun'?v:sc(v)}</td>`}).join('')}</tr>`}).join('');
+ const btn=(k,v,l,cur)=>`<button data-${k}="${v}" class="small ${cur===v?'on':''}" style="min-height:38px">${l}</button>`;
+ app.innerHTML=`<h2>${t('atable')}</h2>
+ <p class="small mute">${vi?'Mỗi hàng là một tính từ, mỗi cột là một cách nói. Vuốt ngang để xem thêm. Xoay ngang điện thoại sẽ dễ xem hơn. Chạm vào chữ để nghe. ✓ = từ đã học.':'たて：けいようし、よこ：いいかた。よこに スクロール できます。スマホを よこに すると みやすい。ことばを タップすると きけます。✓＝ならった ことば。'}</p>
+ <div class="row">${btn('atp','ia',vi?'Tính từ đuôi い':'い けいようし',ATp)}${btn('atp','na',vi?'Tính từ đuôi な':'な けいようし',ATp)}</div>
+ <div class="row" style="margin-top:6px">${btn('atr','c',vi?'Thân mật (người yêu, bạn)':'タメぐち',ATreg)}${btn('atr','p',vi?'Lịch sự (nhân viên, cấp trên)':'ていねい',ATreg)}</div>
+ <div class="tbw" style="margin-top:8px"><table class="tb wide">${head}${rows}</table></div>
+ <h3>${vi?'Cách đổi':'かわりかた'}</h3>${adjHelp()}${qHelp()}`}
+const adjHelp=()=>{const vi=S.lang==='vi';return `<div class="box small">${vi?`<p><b>Tính từ đuôi い</b> (さむい, たかい): bỏ い rồi thêm đuôi. さむい → さむくない (không lạnh), さむかった (đã lạnh), さむくなかった (đã không lạnh), さむくて (lạnh và…), さむく なる (trở nên lạnh), さむすぎる (lạnh quá), さむそう (trông có vẻ lạnh).</p><p><b>Đặc biệt: いい</b> → よくない, よかった, よく なる, よさそう.</p><p><b>Tính từ đuôi な</b> (しずか, きれい): thêm đuôi vào sau. しずかじゃない, しずかだった, しずかで, しずかに なる. Trước danh từ thêm な: しずかな へや.</p><p>Lịch sự: thêm <b>です</b> (さむいです, さむくないです, さむかったです). Với な: です / でした.</p>`:`<p><b>い けいようし</b>：「い」を とって つける。さむい→さむくない・さむかった・さむくて・さむく なる・さむすぎる・さむそう。</p><p><b>とくべつ：いい</b>→よくない・よかった・よさそう。</p><p><b>な けいようし</b>：うしろに つける。しずかじゃない・しずかだった・しずかで・しずかに なる。めいしの まえは「な」：しずかな へや。</p><p>ていねい：「です」を つける。</p>`}</div>`};
+const qHelp=()=>{const vi=S.lang==='vi';return `<div class="box small" style="border:2px solid var(--acc)"><b>${vi?'Cùng một chữ, chỉ khác giọng ↗↘':'おなじ ことば、こえの あげさげで いみが かわる ↗↘'}</b><table class="tb" style="margin-top:6px"><tr><th>${vi?'Câu thường ↘':'ふつうの 文 ↘'}</th><th>${vi?'Câu hỏi ↗':'しつもん ↗'}</th></tr>${[['べんきょうする','Học.','Học không?'],['べんきょうした','Đã học.','Học chưa?'],['さむい','Lạnh.','Lạnh không?'],['しずかだった','Đã yên tĩnh.','Có yên tĩnh không?']].map(([a,x,y])=>`<tr><td>${sc(a+'。')}${vi?`<div class="mute">${x}</div>`:''}</td><td>${sc(a+'？')}${vi?`<div class="mute">${y}</div>`:''}</td></tr>`).join('')}</table><p>${vi?'Khi nói <b>thân mật</b>, chữ viết giống hệt nhau. Câu thường: giọng đi xuống ở cuối ↘. Câu hỏi: <b>lên giọng ở cuối ↗</b>, không cần thêm か. Khi nói <b>lịch sự</b> thì thêm <b>か</b>: べんきょうしますか？ / べんきょうしましたか？ / さむいですか？':'タメぐちは かく ことばが おなじ。ふつうの 文は さいごを さげる ↘、しつもんは さいごを あげる ↗（「か」は いらない）。ていねいは「か」を つける：べんきょうしますか？・さむいですか？'}</p><p class="mute">${vi?'Bấm 🔊 để nghe. Giọng máy có thể không lên giọng rõ; nhờ Yuu-kun đọc cho nghe nhé.':'🔊で きけます。きかいの こえは あまり あがらない ことも あります。'}</p></div>`};
 /* one conjugation per day: deterministic from the saved day plan, so finished days never change */
 function conjPlan(){const d=courseDays(),plan=[],used=new Set();
  for(let k=0;k<d.length;k++){if(k===0){plan.push(null);continue}
@@ -2081,7 +2109,7 @@ const conjShort=keys=>keys.split(',').map(key=>{const [d,fk]=key.split('|'),v=vb
 const app=document.getElementById('app');
 let view='home',sub=null;
 function nav(){
- const tabs=[['home','home'],['guide','guide'],['flash','flash'],['vtable','vtable'],['verbs','verbs'],['review','review'],['drill','drill'],['list','list'],['rec','rec'],['set','set']];
+ const tabs=[['home','home'],['guide','guide'],['flash','flash'],['vtable','vtable'],['atable','atable'],['verbs','verbs'],['review','review'],['drill','drill'],['list','list'],['rec','rec'],['set','set']];
  document.getElementById('nav').innerHTML=tabs.map(([v,k])=>`<button data-go="${v}" class="${view===v?'on':''}">${t(k)}</button>`).join('');
  document.getElementById('lvi').className='lang'+(S.lang==='vi'?' on':'');
  document.getElementById('lja').className='lang'+(S.lang==='ja'?' on':'');
@@ -2097,7 +2125,7 @@ function intro(){
  <div class="box"><b>${vi?'Tiến độ được lưu ở đâu?':'きろくは どこに ある？'}</b><p class="small">${vi?'Tự động lưu trên điện thoại này. Nếu xóa dữ liệu trình duyệt thì tiến độ cũng mất, nên thỉnh thoảng vào Cài đặt → Sao chép tiến độ.':'この スマホに じどうで ほぞん。ブラウザの データを けすと きえるので、ときどき せってい → きろくを コピー。'}</p></div>
  <div class="row" style="margin-top:14px"><button class="pri" data-go="guide">${vi?'Xem cách dùng':'つかいかたを みる'} →</button><button data-go="home">${t('home')}</button></div>`;
 }
-function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,quizall:quiz,review,drill,list,set,prac,rec,dayend,verbs,vtable,conj:conjStep,creview}[view]||home)();runBar()}
+function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,quizall:quiz,review,drill,list,set,prac,rec,dayend,verbs,vtable,atable,conj:conjStep,creview}[view]||home)();runBar()}
 
 
 /* ---------- daily cheer at the top of home (added 2026-12-22). Uses S.days {date:{g,n,ok}} only, a NEW field. ---------- */
@@ -2417,6 +2445,7 @@ function guide(){
  ${step(9,vi?'Danh sách từ':'単語いちらん',`<div class="row"><button class="on">${vi?'Tất cả':'ぜんぶ'}</button><button>${vi?'Đã nhớ':'おぼえた'}</button><button>${vi?'Chưa nhớ':'まだ'}</button></div>`,vi?'Xem tất cả từ, tìm kiếm, lọc theo "đã nhớ / chưa nhớ" và loại từ. Dòng "Ôn lại: ..." là ngày sẽ ôn lại từ đó.':'ぜんぶの ことばを みられます。「つぎの ふくしゅう」は つぎに ふくしゅうする ひ です。')}
  ${step('9b',vi?'Chia động từ':'どうしの へんか',`<div class="cf2"><div><div class="small mute">${vi?'Thân mật':'タメぐち'}</div><div class="cfw">いって</div></div><div><div class="small mute">${vi?'Lịch sự':'ていねい'}</div><div class="cfw">いって ください</div></div></div>`,vi?'Tab <b>'+T.vtable[0]+'</b>: bảng tất cả động từ, chia theo nhóm 1, 2, 3 (xoay ngang điện thoại để xem rộng hơn). Tab <b>'+T.verbs[0]+'</b>: gõ hoặc chọn một động từ, sẽ thấy ngay nó thuộc <b>nhóm 1, 2 hay 3</b> và tất cả các dạng: lịch sự, rủ, nhờ, đừng, cấm, phải, có thể… Cột trái nói với người yêu, cột phải nói với nhân viên, cấp trên. Mỗi ngày học (từ Ngày 2) có thêm <b>1 dạng động từ</b> của động từ đã học, rồi làm câu hỏi. Dạng đó sẽ ra lại trong Ôn tập và Luyện tập.':'「'+T.vtable[1]+'」タブ：ぜんぶの どうしの ひょう（グループべつ、よこむきが みやすい）。「'+T.verbs[1]+'」タブ：どうしを いれると、<b>なんグループか</b>と ぜんぶの かたちが みられる。2日目からは まいにち <b>かたちを 1つ</b> べんきょうして、もんだいを とく。ふくしゅうと れんしゅう もんだいにも でる。')}
  ${step('9c',vi?'Mức độ ★ và “Gợi ý hôm nay”':'★（むずかしさ）と「きょうの おすすめ」',`<div class="word" style="grid-template-columns:minmax(0,1fr)"><div><div class="j">あう <span class="stars">★<span class="st0">★★</span></span></div><div class="j">まちあわせ <span class="stars">★★★</span></div></div></div>`,vi?'Mỗi từ có mức độ khó: <b>★ dễ, ★★ vừa, ★★★ khó</b>. Mức ★ hiện trong danh sách từ, thẻ từ và câu hỏi. Ở <b>Thẻ từ</b> có thể chọn chỉ học từ ★, ★★ hoặc ★★★.<br>Cách học của trang này: <b>không học dồn một chủ đề</b>, mà học <b>tất cả chủ đề rộng ra, từng chút một</b>. Khi học xong các từ ★ của một chủ đề, “Gợi ý hôm nay” sẽ chuyển sang chủ đề khác. Khi các chủ đề đã đi hết một vòng ★, sẽ quay lại học ★★, rồi ★★★. Bên dưới gợi ý có ghi <b>lý do</b> (ví dụ: lâu chưa học, có từ còn sai). Riêng chủ đề <b>tàu điện</b> thì học hết một lần cho xong. Gợi ý chỉ là gợi ý, muốn học chủ đề nào cũng được.':'ことばには むずかしさが あります：<b>★ かんたん、★★ ふつう、★★★ むずかしい</b>。★は 単語いちらん・カード・もんだいに でます。<b>フラッシュカード</b>では ★だけ・★★だけ・★★★だけ を えらべます。<br>この サイトの べんきょうの しかた：<b>ひとつの ばめんだけを たくさん やるのではなく、ぜんぶの ばめんを ひろく すこしずつ</b> つみあげます。ある ばめんの ★の ことばが おわったら、「きょうの おすすめ」は べつの ばめんに かわります。ぜんぶの ばめんの ★が ひとまわり したら ★★、そのあと ★★★ に もどります。おすすめの したに <b>なぜ</b>（しばらく やっていない、まちがえた ことばが ある など）が でます。<b>でんしゃ</b>だけは さいごまで いっきに やります。おすすめは あくまで おすすめ。すきな ばめんを えらんでも いいよ。')}
+ ${step('9d',vi?'Bảng chia tính từ, câu hỏi ↗':'けいようしの ひょう・しつもん ↗',`<div class="cf2"><div><div class="small mute">さむい</div><div class="cfw">さむくない</div></div><div><div class="small mute">${vi?'Câu hỏi':'しつもん'}</div><div class="cfw">さむい？↗</div></div></div>`,vi?'Tab <b>'+T.atable[0]+'</b>: tất cả tính từ đuôi い và đuôi な, với các dạng: không, đã, đã không, câu hỏi, 〜て, trở nên, quá, trông có vẻ. Bảng động từ cũng có dạng 〜ていない, 〜ていた và câu hỏi. Khi nói thân mật, câu hỏi viết giống câu thường, chỉ <b>lên giọng ở cuối ↗</b>.':'「'+T.atable[1]+'」：い けいようし と な けいようし の かたち（〜ない・〜た・〜なかった・しつもん・〜て・〜なる・〜すぎる・〜そう）。どうしの ひょうにも 〜ていない・〜ていた・しつもん が あります。タメぐちの しつもんは さいごを あげる ↗ だけ。')}
  ${step(10,vi?'Giọng đọc':'こえ',`<div class="k">🎙️ ${vi?'Giọng Yuu-kun':'ゆうくんの こえ'} / ${vi?'Giọng máy':'きかいの こえ'}</div>`,vi?'Từ có ghi âm của Yuu-kun sẽ phát giọng Yuu-kun. Các từ khác là giọng máy.':'ゆうくんが ろくおんした ことばは ゆうくんの こえ。ほかは きかいの こえ。')}
  ${step(11,vi?'Cài đặt':'せってい',`<select><option>5</option></select>`,vi?'Chọn số từ mới mỗi ngày (mặc định 5) và số dạng chia động từ mỗi ngày (0 đến 3, mặc định 1). Ở đây cũng có <b>Sao chép tiến độ</b> / <b>Dán</b> để giữ hoặc chuyển tiến độ sang điện thoại khác.':'1日の あたらしい ことばの かず（はじめは 5）と、1日の かつようの かず（0〜3、はじめは 1）を えらびます。<b>きろくを コピー</b>・<b>はりつけ</b> も ここに あります（べつの スマホに うつす とき）。')}
  <p class="small mute">${vi?'Hình minh họa: いらすとや (irasutoya.com, miễn phí).':'え：いらすとや（irasutoya.com、むりょうの そざい）'}</p>
@@ -2571,6 +2600,8 @@ document.addEventListener('click',e=>{
  if(d.cqa!==undefined){cqAnswer(b,d.cqa);return}
  if(d.qself!==undefined){qSelf(d.qself,b);return}
  if(d.vbn!==undefined){VBnote=!VBnote;vbDraw();return}
+ if(d.atr!==undefined){ATreg=d.atr;atable();return}
+ if(d.atp!==undefined){ATp=d.atp;atable();return}
  if(d.vtr!==undefined){VTreg=d.vtr;vtable();return}
  if(d.vtg!==undefined){VTgrp=+d.vtg;vtable();return}
  if(d.cqn!==undefined){CQ.i++;render();window.scrollTo(0,0);return}
