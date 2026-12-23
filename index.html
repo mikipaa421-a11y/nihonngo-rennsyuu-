@@ -2354,7 +2354,7 @@ function intro(){
  <div class="box"><b>${vi?'Tiến độ được lưu ở đâu?':'きろくは どこに ある？'}</b><p class="small">${vi?'Tự động lưu trên điện thoại này. Nếu xóa dữ liệu trình duyệt thì tiến độ cũng mất, nên thỉnh thoảng vào Cài đặt → Sao chép tiến độ.':'この スマホに じどうで ほぞん。ブラウザの データを けすと きえるので、ときどき せってい → きろくを コピー。'}</p></div>
  <div class="row" style="margin-top:14px"><button class="pri" data-go="guide">${vi?'Xem cách dùng':'つかいかたを みる'} →</button><button data-go="home">${t('home')}</button></div>`;
 }
-function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,quizall:quiz,review,drill,list,set,prac,rec:set,dayend,verbs:vtable,vtable,atable,mat,kw,kwd,kwd2,kwrev,conj:conjStep,creview}[view]||home)();runBar()}
+function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,quizall:quiz,review,drill,list,set,prac,rec:set,dayend,verbs:vtable,vtable,atable,mat,kw,kwd,kwd2,kwrev,conj:conjStep,creview,pop}[view]||home)();runBar()}
 
 
 /* ---------- daily cheer at the top of home (added 2026-12-22). Uses S.days {date:{g,n,ok}} only, a NEW field. ---------- */
@@ -2454,7 +2454,9 @@ function courseList(){
 }
 function dayend(){
  const vi=S.lang==='vi',d=courseDays(),n=d.length;const k=RUN?RUN.k:curDay();
+ const wasRun=!!RUN;
  if(RUN){if(k<n)d[k].forEach(id=>S.learned[id]=1);else S.fin[CUR]=1;S.lastD[CUR]=today();save();RUN=null}
+ if(wasRun&&popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;save();go('pop');return}}
  const nk=curDay();
  app.innerHTML=`<h2>${dayName(k)} ${vi?'xong!':'おわり！'} 🎉</h2>
  ${nk>n?`<p>${vi?'Bạn đã học xong chủ đề "'+SC[CUR].vi+'". Từ nay hãy ôn tập mỗi ngày. Hãy thử chủ đề khác nữa!':'「'+SC[CUR].ja+'」は ぜんぶ おわり。これからは まいにち ふくしゅう。ほかの ばめんも やってみよう！'}</p>`:
@@ -2590,6 +2592,63 @@ function drillAnswer(b,v){
  const pics=w?`<div class="row" style="margin-top:8px;align-items:stretch">${!ok&&cw&&cw.id!==w.id?`<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ng);border-radius:10px;padding:6px"><div class="small mute">${vi?'Bạn chọn':'えらんだ ことば'}</div>${picH(cw)}<div style="font-size:20px">${jaH(cw)}</div><div class="small">${cw.vi}</div></div>`:''}<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ok);border-radius:10px;padding:6px"><div class="small mute">${t('answer')}</div>${picH(w)}<div style="font-size:20px">${jaH(w)}</div><div class="small">${w.vi}</div></div></div>`:'';
  document.getElementById('dfb').innerHTML=`<div class="fb"><b>${alt?'<span class="oshii">'+(vi?'Gần đúng!':'おしい！')+'</span><br>'+(vi?alt[0]:alt[1]).replace(/^(これも せいかい！|Cũng đúng!)\s*/,''):ok?t('correct'):t('wrong')}</b> ${note}<br>${t('answer')}: <b>${q.r}</b>${q.key?`<br><span class="small">${conjName(q.key)}</span>`:''}${q.svi?`<br><span class="mute">${q.svi}</span>`:''}${w?homoNote(w)+multiNote(w):''}${pics}${whyHtml(q)}</div><div class="row" style="margin-top:8px">${w?play(w.k,w.id):play(q.r)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-dqn>${t('next')} →</button></div>`;
 }
+/* ---------- 2026-12-24 surprise test (ぬきうち テスト), user's spec: 1 or 2 times a week (count random per week), random days,
+   starts with no warning right after that day's course, ~15 questions, also from words already marked known,
+   score + list of answered questions with explanation and seconds, an あやしい button on each (correct → review sooner),
+   very slow answers count as あやしい automatically, wrong answers go to review.
+   Saves only a NEW field S.pop {wk,days,done,log}; old keys and ids are untouched. ---------- */
+const POP_N=15,POP_SLOW=10;let POP=null;
+function popPlan(){S.pop=S.pop||{done:{},log:[]};const now=new Date(today()+'T12:00:00'),dow=(now.getDay()+6)%7;const mon=new Date(now);mon.setDate(now.getDate()-dow);
+ const wk=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');
+ if(S.pop.wk!==wk){const n=Math.random()<.5?1:2;const from=S.pop.wk?0:dow;/* first week: only days from today on */const cand=shuffle([0,1,2,3,4,5,6].filter(x=>x>=from));S.pop.wk=wk;S.pop.days=cand.slice(0,Math.min(n,cand.length)).sort();
+  const ks=Object.keys(S.pop.done).sort();while(ks.length>30)delete S.pop.done[ks.shift()];save()}
+ return {dow}}
+function popPool(){return W.filter(w=>!RETIRED.has(w.id)&&wSt(w.id)!=='n')}
+function popDue(){const {dow}=popPlan();return S.pop.days.includes(dow)&&!S.pop.done[today()]&&popPool().length>=8}
+function popQ(w){const kinds=['fill','ja2vi','vi2ja','audio','pic'];let k=kinds[Math.floor(Math.random()*kinds.length)];const q0=Q.find(q=>q.w===w.id);
+ if(k==='fill'&&!q0)k='ja2vi';if(k==='pic'&&!w.img)k='vi2ja';
+ if(k==='fill')return {k,w:w.id,r:q0.c[0],c:shuffle(q0.c),tr:q0.tr||[],alt:q0.alt,s:q0.s,svi:q0.vi};
+ if(k==='ja2vi')return {k,w:w.id,r:w.vi,c:shuffle([w.vi,...pickOthers(w,3,x=>x.vi)]),tr:[]};
+ return {k,w:w.id,...kanaChoices(w)}}
+function makePop(){const pool=popPool();if(pool.length<8)return null;
+ const known=shuffle(pool.filter(w=>wSt(w.id)==='k')),rest=shuffle(pool.filter(w=>wSt(w.id)!=='k'));
+ const nk=Math.min(known.length,Math.max(5,Math.round(POP_N*known.length/pool.length)));
+ const pick=shuffle([...known.slice(0,nk),...rest.slice(0,POP_N-nk),...known.slice(nk)]).slice(0,POP_N);
+ return {qs:pick.map(popQ),i:0,ans:[],t0:null}}
+function popAsk(q){const vi=S.lang==='vi',w=wd(q.w);
+ if(q.k==='fill')return `<p class="small mute">${vi?'Chọn từ đúng':'ただしい ことばを えらぶ'}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>`;
+ if(q.k==='ja2vi')return `<p class="small mute">${vi?'Từ này nghĩa là gì?':'いみは どれ？'}</p><div class="row" style="justify-content:center"><span class="jp">${jaH(w)}</span>${play(w.k,w.id)}</div>`;
+ if(q.k==='vi2ja')return `<p class="small mute">${vi?'Tiếng Nhật là gì?':'にほんごで なんと いう？'}</p><div class="vi" style="font-size:24px">${w.vi}</div>`;
+ if(q.k==='audio')return `<p class="small mute">${vi?'Nghe và chọn':'きいて えらぶ'}</p><div style="text-align:center"><button data-say="${esc(w.k)}" data-id="${w.id}" style="font-size:40px;min-height:90px;min-width:120px">🔊</button></div>`;
+ return `<p class="small mute">${vi?'Đây là gì?':'これは なに？'}</p>${picH(w)}`}
+function pop(){const vi=S.lang==='vi';if(!POP){go('home');return}
+ const title=vi?'Kiểm tra bất ngờ! (ぬきうち テスト)':'ぬきうち テスト！';
+ if(POP.i>=POP.qs.length)return popEnd();
+ const q=POP.qs[POP.i],a=POP.ans[POP.i];
+ app.innerHTML=`<h2>${title}</h2>${POP.i===0&&!a?`<p class="small">${vi?'Hôm nay có bài kiểm tra bất ngờ '+POP.qs.length+' câu từ những từ đã học. Cố lên!':'きょうは ぬきうち テスト！ べんきょうした ことばから '+POP.qs.length+'もん。'}</p>`:''}${segBar(POP.i+(a?1:0),POP.qs.length)}
+ <div class="box">${popAsk(q)}<div class="choices">${q.c.map(c=>`<button data-pq="${esc(c)}" ${a?'disabled':''} class="${a&&c===q.r?'right':a&&c===a.v&&!a.ok?'wrong':''}">${c}</button>`).join('')}</div>
+ ${a?`<div class="fb"><b>${a.ok?t('correct'):t('wrong')}</b> ${t('answer')}: <b>${q.r}</b></div><div class="row" style="margin-top:10px"><button class="pri" data-pqn>${POP.i+1<POP.qs.length?t('next')+' →':(vi?'Xem kết quả':'けっかを みる')+' →'}</button></div>`:''}</div>`;
+ if(!a)POP.t0=Date.now()}
+function popAnswer(v){const q=POP.qs[POP.i];if(POP.ans[POP.i])return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=POP.t0?Math.round((Date.now()-POP.t0)/100)/10:null;
+ const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec!=null&&sec<=QT_MAX?sec:null);const after={...S.words[q.w]};
+ const slow=ok&&sec!=null&&sec>=POP_SLOW;const a={v,ok,sec,prev,after,sh:false};POP.ans[POP.i]=a;if(slow)popShaky(POP.i,true);pop()}
+function popShaky(i,on){const a=POP.ans[i],q=POP.qs[i];if(!a||!a.ok)return;a.sh=on;if(on)shakyFrom(S.words,q.w,a.prev);else{S.words[q.w]={...a.after};save()}
+ const r=S.qlog&&S.qlog[q.w];if(r){r.lf=on?'s':'';save()}}
+function popEnd(){const vi=S.lang==='vi',n=POP.qs.length,sc=POP.ans.filter(a=>a&&a.ok).length;
+ if(!POP.saved){POP.saved=1;S.pop.log=(S.pop.log||[]).concat([{d:today(),sc,n}]).slice(-20);save()}
+ const rows=POP.qs.map((q,i)=>{const a=POP.ans[i]||{},w=wd(q.w),slow=a.sec!=null&&a.sec>=POP_SLOW;
+  const what=q.k==='fill'?q.s.replace('＿＿＿','<u>　　</u>'):q.k==='vi2ja'?w.vi:jaH(w);
+  return `<div class="box small" style="border-color:${a.ok?'var(--ok)':'var(--ng)'}"><div><b style="color:${a.ok?'var(--ok)':'var(--ng)'}">${a.ok?'○':'×'} ${i+1}.</b> ${what}</div>
+  <div>${vi?'Bạn chọn':'えらんだ こたえ'}：${a.v||'—'}${a.ok?'':` ／ ${t('answer')}：<b>${q.r}</b>`}</div>
+  <div class="mute">${w?jaH(w)+' = '+w.vi:''}</div>
+  <div style="${slow?'color:var(--ng);font-weight:700':''}">⏱ ${a.sec==null?'—':(vi?a.sec+' giây':a.sec+'びょう')}${slow?(vi?' (hơi lâu)':'（じかんが かかった）'):''}</div>
+  ${whyHtml(q)}
+  ${a.ok?`<div class="row" style="margin-top:6px"><button data-psh="${i}" class="${a.sh?'on':''}">${vi?'🤔 Chưa chắc':'🤔 あやしい'}</button><span class="mute">${a.sh?(vi?'Sẽ ra lại sớm trong phần ôn tập.':'はやめに ふくしゅうに でます。'):''}</span></div>`:`<div class="mute">${vi?'Sẽ ra lại trong phần ôn tập ngày mai.':'あしたの ふくしゅうに でます。'}</div>`}</div>`}).join('');
+ app.innerHTML=`<h2>${vi?'Kết quả kiểm tra bất ngờ':'ぬきうち テストの けっか'}</h2>${segBar(n,n)}
+ <p style="font-size:24px;font-weight:700">${vi?`Đúng ${sc} / ${n} câu`:`${n}もんちゅう ${sc}もん せいかい`}</p>
+ <p class="small mute">${vi?'Câu đúng nhưng chưa chắc thì bấm 「あやしい」. Câu trả lời mất từ '+POP_SLOW+' giây trở lên được tự động tính là chưa chắc.':'せいかいでも じしんが ない もんだいは「あやしい」を おしてね。'+POP_SLOW+'びょう いじょう かかった もんだいは じどうで あやしい に なります。'}</p>
+ <h3>${vi?'Các câu đã làm':'といた もんだい'}</h3>${rows}
+ <div class="row" style="margin-top:12px"><button class="pri" data-go="scene">${vi?'Xem lịch học':'よていを みる'}</button><button data-go="home">${t('home')}</button></div>`}
 function formRows(w){const vi=S.lang==='vi',ja=w.ja.replace(/（.*?）/g,'');
  if((w.p==='ia'||w.p==='na')&&adjInfo(ja)&&!CBAD.includes(ja)){const a=adjInfo(ja),c=aconj(a.ja,a.p);const ok=formsFor('a:'+a.ja);return AF.filter(f=>f[0]!=='d'&&(ok.includes(f[0])||f[0]==='qta')).map(f=>[c[f[0]],vi?f[1]:f[2],(vi?'Lịch sự: ':'ていねい：')+(c['p'+f[0]]||c[f[0]])])}
  if(w.p==='v'&&vbInfo(w.ja)){const v=vbInfo(w.ja),c=conj(w.ja,v[2]);return CF.map(f=>[f[3](c),vi?f[1]:f[2],(vi?'Lịch sự: ':'ていねい：')+f[4](c)])}
@@ -5230,6 +5289,9 @@ document.addEventListener('click',e=>{
  if(d.dg!==undefined){dlgAnswer(b,d.dg);return}
  if(d.dgn!==undefined){DG.i++;dlgPrac();window.scrollTo(0,0);return}
  if(d.dqn!==undefined){DR.i++;drill();window.scrollTo(0,0);return}
+ if(d.pq!==undefined){popAnswer(d.pq);return}
+ if(d.pqn!==undefined){POP.i++;pop();window.scrollTo(0,0);return}
+ if(d.psh!==undefined){const i=+d.psh;popShaky(i,!POP.ans[i].sh);const y=window.scrollY;popEnd();window.scrollTo(0,y);return}
  if(d.run!==undefined){runNext();return}
  if(d.cqs!==undefined){const ks=d.cqs.split(',');CQ={qs:shuffle(ks.flatMap(k=>conjQs(k,ks.length>1?2:3))),i:0,score:0,key:d.cqs,st:{}};sub=1;render();window.scrollTo(0,0);return}
  if(d.cqa!==undefined){cqAnswer(b,d.cqa);return}
