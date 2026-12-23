@@ -2355,29 +2355,14 @@ function render(){nav();({home,intro,guide,scene,basics,learn,flash,forms,quiz,q
 
 
 /* ---------- daily cheer at the top of home (added 2026-12-22). Uses S.days {date:{g,n,ok}} only, a NEW field. ---------- */
-function cheer(){const vi=S.lang==='vi',D=S.days||{},td=today(),N=S.newPerDay;
- const dayStr=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
- const act=r=>r&&((r.g||0)+(r.n||0))>0;const doneToday=act(D[td]);
- let st=0;for(let i=doneToday?0:1;i<400&&act(D[dayStr(i)]);i++)st++;
- /* a different line each day: index by the day number, so two days in a row never get the same line */
- const dn=Math.floor(new Date(td+'T12:00:00').getTime()/864e5);
- const pick=(a,salt)=>{const x=a[(dn+(salt||0))%a.length];return (vi?x[0]:x[1]).replace(/\{n\}/g,st).replace(/\{m\}/g,st+1).replace(/\{w\}/g,N)};
- const L={
-  today2:[['🔥 {n} ngày liên tiếp! Hôm nay cũng xong rồi, giỏi lắm!','🔥 {n}日 れんぞく！ きょうも がんばったね。'],['🔥 Đã học {n} ngày liền. Chăm quá!','🔥 {n}日 つづいてる！ えらい！'],['✨ {n} ngày liên tiếp rồi. Từng chút một là đủ!','✨ {n}日 れんぞく。すこしずつで じゅうぶん！'],['🔥 Chuỗi {n} ngày vẫn tiếp tục. Tuyệt quá!','🔥 {n}日の れんぞくが つづいてるよ。すごい！'],['🌟 Hôm nay cũng học rồi, {n} ngày liên tiếp. Tự hào về em!','🌟 きょうも できた。{n}日 れんぞく！'],['💪 {n} ngày không nghỉ. Tiếng Nhật đang lên từng ngày!','💪 {n}日 やすまず。にほんごが まいにち のびてるよ！'],['🎉 {n} ngày liên tiếp! Mai gặp lại nhé.','🎉 {n}日 れんぞく！ また あしたね。']],
-  today1:[['🌱 Hôm nay đã học rồi. Ngày mai học tiếp nhé!','🌱 きょうも べんきょう できたね。あしたも つづけよう！'],['🌱 Ngày đầu tiên xong rồi! Mai là ngày thứ 2.','🌱 1日め クリア！ あしたは 2日め。'],['✨ Hôm nay làm tốt lắm. Mai lại gặp nhé!','✨ きょうは よく がんばったね。また あした！'],['🌸 Đã học xong hôm nay. Bắt đầu một chuỗi mới nào!','🌸 きょうの ぶんは おわり。あたらしい れんぞくの スタート！'],['👏 Xong rồi! Học mỗi ngày một chút là giỏi lên thôi.','👏 おわり！ まいにち すこしずつで じょうずに なるよ。']],
-  cont:[['🔥 Đã học {n} ngày liên tiếp. Hôm nay là ngày thứ {m}!','🔥 {n}日 れんぞく。きょうで {m}日め！'],['🔥 {n} ngày liên tiếp rồi. Học tiếp hôm nay để không bị đứt nhé!','🔥 {n}日 つづいてるよ。きょうも つなげよう！'],['💪 Chuỗi {n} ngày đang chờ ngày thứ {m}!','💪 {n}日の れんぞく。きょうで {m}日めに しよう！'],['✨ {n} ngày liền rồi. Chỉ {w} từ hôm nay thôi!','✨ {n}日 れんぞく。きょうは {w}こ だけ！'],['🌟 Giữ chuỗi {n} ngày nhé. 5 phút cũng được!','🌟 {n}日の れんぞくを まもろう。5ふんでも いいよ！'],['🔥 Hôm qua cũng học rồi. Hôm nay là ngày thứ {m}!','🔥 きのうも がんばったね。きょうで {m}日め！']],
-  back:[['🌱 Bắt đầu lại hôm nay nhé. Chỉ {w} từ thôi!','🌱 きょうから また はじめよう。{w}こ だけで いいよ！'],['🌱 Lâu rồi không gặp! Học {w} từ hôm nay nhé.','🌱 ひさしぶり！ きょうは {w}こ やってみよう。'],['💡 Nghỉ cũng không sao. Hôm nay mình làm tiếp nhé!','💡 やすんでも だいじょうぶ。きょうから また つづけよう！'],['🌸 Hôm nay là ngày đầu của chuỗi mới!','🌸 きょうは あたらしい れんぞくの 1日め！'],['☕ Một chút thôi cũng được. Mở thẻ từ xem nào!','☕ すこしだけでも OK。カードを ひらいてみよう！']],
-  first:[['🌱 Xin chào! Hôm nay học {w} từ thôi nhé.','🌱 こんにちは！ きょうは {w}こ だけ。'],['🌸 Chào mừng! Bắt đầu từ từ nhé.','🌸 ようこそ！ ゆっくり はじめよう。'],['✨ Ngày đầu tiên! Chỉ {w} từ là đủ.','✨ さいしょの 日！ {w}こ で じゅうぶん。']],
-  good:[['Hôm qua trả lời đúng {sc} câu. Tuyệt vời!','きのうは {sc} もん せいかい。すごい！'],['Hôm qua đúng {sc}. Nhớ giỏi quá!','きのうは {sc}。よく おぼえてるね！'],['Hôm qua gần như đúng hết ({sc}). Giỏi lắm!','きのうは ほとんど せいかい（{sc}）。さすが！'],['Hôm qua {sc} câu đúng. Cứ thế mà tiến nhé!','きのうは {sc} もん せいかい。この ちょうし！'],['Đúng {sc} hôm qua. Tanaka cũng vui lắm!','きのうは {sc}。たなかさんも うれしい！']],
-  mid:[['Hôm qua đúng {sc} câu. Cố thêm chút nữa nhé!','きのうは {sc} もん せいかい。もう すこし！'],['Hôm qua {sc}. Ôn lại từ sai là sẽ nhớ thôi!','きのうは {sc}。まちがえた ことばを ふくしゅうすれば だいじょうぶ！'],['Hôm qua đúng hơn một nửa ({sc}). Đang tiến bộ đấy!','きのうは はんぶん いじょう せいかい（{sc}）。のびてるよ！'],['{sc} hôm qua. Hôm nay thử vượt qua nhé!','きのうは {sc}。きょうは それを こえよう！']],
-  low:[['Hôm qua sai hơi nhiều ({sc}), hôm nay ôn lại cùng nhau nhé. Cố lên!','きのうは {sc} もん。まちがえた ことばを きょう ふくしゅうしよう。がんばれ！'],['Hôm qua {sc}. Sai là cách để nhớ, không sao đâu!','きのうは {sc}。まちがえると おぼえられるよ。だいじょうぶ！'],['Hôm qua hơi khó ({sc}). Từ sai sẽ ra lại hôm nay, thử lại nhé!','きのうは むずかしかったね（{sc}）。きょう もう いちど でるよ！'],['{sc} hôm qua. Chậm mà chắc, từ từ thôi!','きのうは {sc}。ゆっくりで いいよ！']]};
- let l1;
- if(doneToday)l1=pick(st>=2?L.today2:L.today1);
- else if(st>=1)l1=pick(L.cont);
- else l1=pick(Object.keys(D).length?L.back:L.first);
- const y=D[dayStr(1)];let l2='';
- if(y&&(y.n||0)>=3){const r=y.ok/y.n,sc=y.ok+'/'+y.n;l2=pick(r>=.8?L.good:r>=.5?L.mid:L.low,3).replace(/\{sc\}/g,sc)}
- return `<div class="mission" style="margin:0 0 12px"><div style="font-weight:700">${l1}</div>${l2?`<div class="small" style="margin-top:2px">${l2}</div>`:''}</div>`}
+/* 2026-12-24: the home top line now shows plain counts only (user asked to remove the cheer lines). Reads S.learned/S.words/S.qlog/S.days, writes nothing. */
+function wSt(id){const st=S.words[id],r=S.qlog&&S.qlog[id];if(!S.learned[id]&&!st)return 'n';const b=st?(st.box||0):0;if(b>=2&&!(r&&r.lf==='s'))return 'k';if(b===0&&r&&r.n>(r.ok||0)&&!(r.lf==='s'))return 'x';if(!S.learned[id]&&!r)return 'n';return 's'}
+function streak(){const D=S.days||{},td=today();const dayStr=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};const act=r=>r&&((r.g||0)+(r.n||0))>0;let st=0;for(let i=act(D[td])?0:1;i<400&&act(D[dayStr(i)]);i++)st++;return st}
+function cheer(){const vi=S.lang==='vi',n=W.length;let l=0,k=0;W.forEach(w=>{const x=wSt(w.id);if(x!=='n')l++;if(x==='k')k++});const st=streak();
+ return `<div class="mission" style="margin:0 0 12px"><div style="font-weight:700">${vi?`Đã học ${l} / ${n} từ`:`${n}ごの うち ${l}ご べんきょうした`}</div><div class="small" style="margin-top:2px">${vi?`Đã nhớ: ${k} từ`:`わかった：${k}ご`}${st?(vi?` · Học liên tiếp ${st} ngày`:` ・ ${st}にち つづけてる`):''}</div></div>`}
+function sceneCounts(sc){const vi=S.lang==='vi',ws=W.filter(w=>w.sc===sc);const c={k:0,s:0,x:0,n:0};ws.forEach(w=>c[wSt(w.id)]++);
+ const L=[['k',vi?'Đã nhớ':'おぼえた'],['s',vi?'Chưa chắc':'あやしい'],['x',vi?'Chưa hiểu':'わからない'],['n',vi?'Chưa học':'まだ べんきょうしてない']];
+ return `<div class="box small"><div><b>${vi?'Tổng số từ: ':'ぜんぶで '}${ws.length}${vi?'':'ご'}</b></div><div class="row" style="margin-top:6px;gap:12px">${L.map(([k,l])=>`<span>${l}：<b>${c[k]}</b></span>`).join('')}</div></div>`}
 /* Recommendation ("きょうの おすすめ"): each scene is split into chunks (KIRI = last day number of each chunk).
    When a chunk is finished, the recommendation moves to another scene, chosen with a reason.
    Nothing new is saved: it is worked out from S.learned, S.lastD, S.words and S.order. */
@@ -2432,6 +2417,7 @@ function home(){
 }
 function scene(){
  app.innerHTML=`<button data-go="home">← ${t('back')}</button><h2>${SC[CUR].ja}</h2><p class="mute">${SC[CUR].goal[S.lang==='vi'?0:1]}</p>
+ ${sceneCounts(CUR)}
  ${todayCard()}
  <h3>${S.lang==='vi'?'Lịch học':'がくしゅうの よてい'}</h3>
  ${courseList()}
@@ -2613,8 +2599,8 @@ function list(){
  <div class="row" style="margin-top:8px"><input id="lq" type="search" value="${esc(LF.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${vi?'Tìm (Nhật / Việt)':'さがす'}" style="font:inherit;font-size:16px;min-height:44px;flex:1;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--soft);color:var(--ink)"></div>
  <div class="row" style="margin-top:8px">${[['all',vi?'Tất cả':'ぜんぶ'],['known',vi?'Đã nhớ':'おぼえた'],['notyet',vi?'Chưa nhớ':'まだ']].map(([k,l])=>`<button data-lf="${k}" class="${LF.f===k?'on':''}">${l}</button>`).join('')}</div>
  <div class="row" style="margin-top:8px"><select id="lp"><option value="all">${vi?'Mọi loại từ':'ぜんぶの 品詞'}</option>${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${LF.p===k?'selected':''}>${v[0]}・${v[1]}</option>`).join('')}</select></div>
- <div id="lrows"></div>`;
- const draw=()=>{const q=LF.q.trim().toLowerCase();
+ <div id="lcnt"></div><div id="lrows"></div>`;
+ const draw=()=>{const q=LF.q.trim().toLowerCase();{const e=document.getElementById('lcnt');if(e)e.innerHTML=LF.sc!=='all'?sceneCounts(LF.sc):''}
   const rows=W.filter(w=>{const st=S.words[w.id];const known=st&&st.box>=2;if(LF.f==='known'&&!known)return false;if(LF.f==='notyet'&&known)return false;if(LF.p!=='all'&&w.p!==LF.p)return false;if(LF.sc!=='all'&&w.sc!==LF.sc)return false;return !q||(w.ja+w.k+w.vi).toLowerCase().includes(q)});
   document.getElementById('lrows').innerHTML=rows.map(w=>{const st=S.words[w.id];const mark=!st?'○':st.box>=2?'◎':'△';const fr=formRows(w),v=fr?{f:fr}:(V.find(x=>x.d===w.ja&&x.sc===w.sc)||V.find(x=>x.d===w.ja)||ADJ.find(x=>x.d===w.ja&&x.sc===w.sc)||ADJ.find(x=>x.d===w.ja));
    return wordRow(w).replace('<div class="e">',`<div class="e" title="${mark}">`)+(v?`<details style="margin:0 0 8px 66px"><summary>${vi?'Các thể (dạng) của từ này':'かたちの へんか'} <span class="tap">${vi?'(chạm vào đây để xem)':'（ここを タップ）'}</span></summary><table class="forms">${v.f.map(([a,b,c])=>`<tr><td>${a}</td><td><span class="small mute">${b}</span><br>${c}</td><td>${play(a)}</td></tr>`).join('')}</table></details>`:'')}).join('')||`<p class="mute">—</p>`;};
