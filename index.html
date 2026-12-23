@@ -82,6 +82,7 @@ table{border-collapse:collapse;width:100%}
 td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start;vertical-align:top}
 .forms td:first-child{font-weight:700;white-space:nowrap;font-size:19px}
 .prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.seg{display:flex;gap:3px;margin:6px 0 12px}.seg i{flex:1;height:8px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}.seg i.d{background:var(--acc);border-color:var(--acc)}.seg i.c{background:var(--acc);opacity:.4;border-color:var(--acc)}.seg.many{gap:2px}
 .prog i{display:block;height:100%;background:var(--acc)}
 /* recreated route search screen */
 .phone{border:1px solid var(--line);border-radius:18px;padding:12px;background:light-dark(#fff,#1b1f23);max-width:420px;margin:10px auto;font-family:Roboto,"Noto Sans JP",system-ui,sans-serif}
@@ -2316,7 +2317,7 @@ function conjCard(key){const vi=S.lang==='vi',[d,fk]=key.split('|'),v=vbInfo(d),
 function cqRender(title){const vi=S.lang==='vi';
  if(CQ.i>=CQ.qs.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${CQ.score} / ${CQ.qs.length}</p>${RUN?runBtn():`<div class="row"><button data-go="vtable">${t('vtable')}</button><button class="pri" data-go="home">${t('home')}</button></div>`}`;return}
  const q=CQ.qs[CQ.i];
- app.innerHTML=`<h2>${title}</h2><div class="prog"><i style="width:${CQ.i/CQ.qs.length*100}%"></i></div>
+ app.innerHTML=`<h2>${title}</h2>${segBar(CQ.i,CQ.qs.length)}
  <div class="box"><p class="small mute">${vi?'Chọn dạng đúng':'ただしい かたちを えらぶ'}</p><p style="font-size:18px">${q.sit}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>
  <div class="choices">${q.c.map(c=>`<button data-cqa="${esc(c)}">${c}</button>`).join('')}</div><div id="cqfb"></div></div>`;qtStart()}
 function cqAnswer(b,v){const vi=S.lang==='vi',q=CQ.qs[CQ.i];const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
@@ -2341,7 +2342,9 @@ function nav(){
  document.getElementById('lja').className='lang'+(S.lang==='ja'?' on':'');
 }
 function go(v,s){view=v;sub=s||null;render();window.scrollTo(0,0)}
-function runBar(){if(!RUN||document.getElementById('runbar'))return;if(RUN.steps[RUN.i]!==view)return;const vi=S.lang==='vi';app.insertAdjacentHTML('afterbegin',`<div id="runbar" class="mission small"><b>${dayName(RUN.k)}</b> · ${RUN.i+1}/${RUN.steps.length}: ${stepN(view)}<div class="prog" style="margin:6px 0 0;background:rgba(0,0,0,.08)"><i style="width:${RUN.i/(RUN.steps.length-1)*100}%"></i></div></div>`)}
+/* 2026-12-24: segmented progress bar (user asked). One block per question; done blocks are filled, the current one is light. Over 30 questions, each block stands for a few. */
+function segBar(done,total){total=Math.max(1,total|0);done=Math.max(0,Math.min(done|0,total));const n=Math.min(total,30),f=Math.floor(done/total*n),cur=done<total?Math.floor(done/total*n):-1;let h='';for(let k=0;k<n;k++)h+=`<i class="${k<f?'d':k===cur?'c':''}"></i>`;return `<div class="seg${n>15?' many':''}" role="progressbar" aria-valuenow="${done}" aria-valuemax="${total}">${h}</div>`}
+function runBar(){if(!RUN||document.getElementById('runbar'))return;if(RUN.steps[RUN.i]!==view)return;const vi=S.lang==='vi';app.insertAdjacentHTML('afterbegin',`<div id="runbar" class="mission small"><b>${dayName(RUN.k)}</b> · ${RUN.i+1}/${RUN.steps.length}: ${stepN(view)}<div style="margin-top:6px">${segBar(RUN.i,RUN.steps.length)}</div></div>`)}
 try{new MutationObserver(runBar).observe(document.getElementById('app'),{childList:true})}catch(e){}
 function intro(){
  const vi=S.lang==='vi';try{localStorage.setItem('nhan-intro-seen','1')}catch(e){}
@@ -2490,7 +2493,7 @@ function flash(){
  if(!fc.fr){const opts=w.img?['pic','ja','vi','audio','javi']:['ja','vi','audio','javi'];fc.fr=S.fcFront==='random'?opts[Math.floor(Math.random()*opts.length)]:S.fcFront;if(fc.fr==='pic'&&!w.img)fc.fr='audio'}
  app.innerHTML=`<h2>${t('flash')}</h2>${filt}
  <label class="small mute">${t('front')} <select id="fcf">${FRONTS.map(([v,a,b])=>`<option value="${v}" ${S.fcFront===v?'selected':''}>${S.lang==='vi'?a:b}</option>`).join('')}</select></label>
- <div class="prog"><i style="width:${fc.i/fc.deck.length*100}%"></i></div>
+ ${segBar(fc.i,fc.deck.length)}
  <div class="card" id="fcard" role="button" tabindex="0"><div>${fc.flip?fcFace(w,fc.fr,'front')+'<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">'+fcFace(w,fc.fr,'back'):fcFace(w,fc.fr,'front')+`<p class="mute small">${t('tapflip')}</p>`}</div></div>
  <div class="row" style="justify-content:center;margin-top:12px">${play(w.k,w.id)}${fc.flip?`<button data-fc="0">${t('again')}</button><button class="pri" data-fc="1">${t('know')}</button>`:''}</div>`;
  const c=document.getElementById('fcard');const f=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('button'))return;fc.flip=!fc.flip;if(fc.flip)say(w.k,w.id);flash()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};
@@ -2532,7 +2535,7 @@ function review(){
 function runQuiz(title){
  if(qz.i>=qz.list.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${qz.score} / ${qz.list.length}</p><p class="mute">${S.lang==='vi'?'Từ sai sẽ được ôn lại vào ngày mai.':'まちがえた 単語は あした もう一度。'}</p>${RUN?runBtn():''}<div class="row${RUN?' hidden':''}"><button data-go="home">${t('home')}</button><button class="pri" data-go="prac">${t('s5')} →</button></div>`;return}
  const q=qz.list[qz.i];
- app.innerHTML=`<h2>${title}</h2><div class="prog"><i style="width:${qz.i/qz.list.length*100}%"></i></div>${qz.st?`<p class="small mute" style="margin:4px 0">${S.lang==='vi'?'Mỗi từ ra lại cho đến khi bạn đúng 2 lần liên tiếp.':'1つの ことばが 2かい つづけて せいかい するまで でます。'}</p>`:''}
+ app.innerHTML=`<h2>${title}</h2>${segBar(qz.i,qz.list.length)}${qz.st?`<p class="small mute" style="margin:4px 0">${S.lang==='vi'?'Mỗi từ ra lại cho đến khi bạn đúng 2 lần liên tiếp.':'1つの ことばが 2かい つづけて せいかい するまで でます。'}</p>`:''}
  <div class="box">${qStar(q.w)}<p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>
  <div class="choices">${q.c.map(c=>`<button data-qa="${esc(c)}">${c}</button>`).join('')}</div><div id="qfb"></div></div>`;qtStart();
 }
@@ -2575,7 +2578,7 @@ function drill(){
  if(q.k==='conj')ask=`<p class="small mute">${vi?'Chọn dạng đúng':'ただしい かたちを えらぶ'}</p><p style="font-size:18px">${q.sit}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>`;
  if(q.k==='phr')ask=`<p class="small mute">${vi?'Câu hay dùng: nói thế nào?':'よく つかう 文：なんと いう？'}</p><p style="font-size:18px">${q.sit}</p>${q.say?`<div class="row" style="gap:8px"><div class="fb" style="font-size:22px;margin:0">💬 ${q.say}</div>${play(q.say)}</div>`:''}`;
  if(q.k==='verb')ask=`<p class="small mute">${vi?'Nói thế nào?':'なんと いう？'}</p><p style="font-size:19px">${q.sit}</p>`;
- app.innerHTML=`<h2>${t('drill')}</h2><div class="prog"><i style="width:${DR.i/DR.qs.length*100}%"></i></div>
+ app.innerHTML=`<h2>${t('drill')}</h2>${segBar(DR.i,DR.qs.length)}
  <div class="box">${qStar(q.w)}${ask}<div class="choices">${q.c.map(c=>`<button data-dq="${esc(c)}">${c}</button>`).join('')}</div><div id="dfb"></div></div>`;qtStart();
 }
 function drillAnswer(b,v){
@@ -4986,7 +4989,8 @@ function kw(){const vi=S.lang==='vi';
  const bub=(l,txt,v)=>l.w==='s'?`<div class="small mute" style="text-align:center;margin:8px 0">— ${v||l.vi} —</div>`:`<div style="display:flex;${l.w==='n'?'justify-content:flex-end':''};margin:6px 0"><div style="max-width:85%;padding:8px 10px;border-radius:14px;background:${l.w==='n'?'var(--acc2,#ffe3ee)':'var(--soft)'};border:1px solid var(--line)"><div class="small mute">${who(l.w)}</div><div style="font-size:20px">${txt} ${play(txt)}</div>${v?`<div class="small mute">${v}</div>`:''}</div></div>`;
  if(KW.stage==='talk'){const l=L[KW.step];
   const hist=L.slice(0,KW.step).map(x=>bub(x,kwLine(x),vi||x.w==='s'?x.vi:'')).join('');
-  app.innerHTML=`<h2>${vi?c.vi:c.ja}</h2>${kwPicH(c)}${hist}
+  const nT=L.filter(x=>x.w==='n').length,dT=L.slice(0,KW.step).filter(x=>x.w==='n').length+(KW.ok?1:0);
+  app.innerHTML=`<h2>${vi?c.vi:c.ja}</h2>${segBar(dT,nT)}${kwPicH(c)}${hist}
   ${KW.ok?bub(l,l.c[0],vi&&l.vi?l.vi:'')+`<div class="fb"><b style="color:var(--ok)">${t('correct')}</b><br>${vi?l.ex[0]:l.ex[1]}${whyHtml({r:l.c[0],c:l.c,alt:l.alt,why:l.why})}</div><div class="row" style="margin-top:8px"><button class="pri" data-kwnext>${t('next')} →</button></div>`
   :`<p class="small mute">${vi?'Bạn trả lời thế nào?':'なんて こたえる？'}</p><div class="choices">${KW.opts.map(o=>`<button data-kwc="${esc(o)}" class="${KW.wrong.includes(o)?'ng':''}" ${KW.wrong.includes(o)?'disabled':''}>${o}</button>`).join('')}</div>${KW.wrong.length?`<p class="small">${vi?'Chưa đúng. Thử lại nhé!':'ちがうよ。もう いちど！'}</p>${whyHtml({r:l.c[0],c:l.c,alt:l.alt,why:l.why},KW.wrong[KW.wrong.length-1])}`:''}`}`;return}
  const all=L.map(x=>kwLine(x));
@@ -5026,7 +5030,7 @@ let KR=null;
 function kwrev(){const vi=S.lang==='vi';if(!sub||!KR){const ks=shuffle(kwDue()).slice(0,8);KR={ks,i:0,score:0,ans:null};sub=1}
  if(!KR.ks.length||KR.i>=KR.ks.length){app.innerHTML=`<h2>${stepN('kwrev')}</h2>${KR.ks.length?`<p style="font-size:22px">${KR.score} / ${KR.ks.length}</p>`:`<p>${t('none')}</p>`}${RUN?runBtn():''}`;return}
  const key=KR.ks[KR.i],r=KWS.t[key],q=r.q;if(!KR.opts)KR.opts=shuffle(q.c);
- app.innerHTML=`<h2>${stepN('kwrev')}</h2><div class="prog"><i style="width:${KR.i/KR.ks.length*100}%"></i></div><div class="box"><p class="small mute">${vi?'Bạn trả lời thế nào?':'なんて こたえる？'}</p><p class="small">${q.sit||''}</p>${q.say?`<div class="row" style="align-items:center"><span style="font-size:22px">${q.say}</span>${play(q.say)}</div>`:''}
+ app.innerHTML=`<h2>${stepN('kwrev')}</h2>${segBar(KR.i,KR.ks.length)}<div class="box"><p class="small mute">${vi?'Bạn trả lời thế nào?':'なんて こたえる？'}</p><p class="small">${q.sit||''}</p>${q.say?`<div class="row" style="align-items:center"><span style="font-size:22px">${q.say}</span>${play(q.say)}</div>`:''}
  <div class="choices">${KR.opts.map(o=>`<button data-kra="${esc(o)}" ${KR.ans?'disabled':''} class="${KR.ans&&o===q.c[0]?'right':KR.ans===o?'wrong':''}">${o}</button>`).join('')}</div>
  ${KR.ans?`<div class="fb"><b>${KR.ans===q.c[0]?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.c[0]}</b> ${play(q.c[0])}<br><span class="small">${q.ex?(vi?q.ex[0]:q.ex[1]):''}</span>${whyHtml({r:q.c[0],c:q.c})}</div><div class="row" style="margin-top:8px"><button class="pri" data-krn>${t('next')} →</button></div>`:''}</div>`}
 function kwRevAns(o){const key=KR.ks[KR.i],r=KWS.t[key],ok=o===r.q.c[0];KR.ans=o;if(ok)KR.score++;const lv=ok?Math.min(r.lv+1,KWIV.length-1):0;r.lv=lv;r.due=addDays(ok?KWIV[lv]:1);kwSave();if(ok)say(o);kwrev()}
@@ -5078,7 +5082,7 @@ function dlgPrac(){
  const vi=S.lang==='vi',L=sD();if(!sub){DG={list:shuffle(L).map(x=>({...x,c:shuffle(x.c)})),i:0,score:0};sub=1}
  if(DG.i>=DG.list.length){app.innerHTML=`<h2>${t('done')}</h2><p style="font-size:22px">${DG.score} / ${DG.list.length}</p>${RUN?runBtn():`<div class="row"><button class="pri" data-go="prac">${vi?'Làm lại':'もう一度'}</button><button data-go="scene">${t('back')}</button></div>`}`;return}
  const q=DG.list[DG.i];
- app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${stepN('prac')}</h2><div class="prog"><i style="width:${DG.i/DG.list.length*100}%"></i></div>
+ app.innerHTML=`<button data-go="scene">← ${t('back')}</button><h2>${stepN('prac')}</h2>${segBar(DG.i,DG.list.length)}
  <div class="box"><p class="mute">${q.sit}</p>${q.say?`<div class="row" style="gap:8px"><div class="fb" style="font-size:22px;margin:0">💬 ${q.say}</div>${play(q.say)}</div>`:''}
  <p class="small mute" style="margin-top:10px">${vi?'Bạn trả lời thế nào?':'なんと こたえる？'}</p>
  <div class="choices">${q.c.map(c=>`<button data-dg="${esc(c)}">${c}</button>`).join('')}</div><div id="dgfb"></div></div>`;
@@ -5090,7 +5094,7 @@ function prac(){
  if(CUR!=='train')return dlgPrac();
  if(!sub){P={step:0,ans:{}};sub=1}
  const s=PSTEPS[P.step];
- const head=`<button data-go="scene">← ${t('back')}</button><h2>${t('s5')}</h2><div class="prog"><i style="width:${P.step/(PSTEPS.length-1)*100}%"></i></div>`;
+ const head=`<button data-go="scene">← ${t('back')}</button><h2>${t('s5')}</h2>${segBar(P.step,PSTEPS.length-1)}`;
  const vi=S.lang==='vi';
  const ask=(id,qtext,choices,right,explain)=>`<div class="box"><p><b>${qtext}</b></p><div class="choices">${choices.map(c=>`<button data-pa="${id}" data-v="${esc(c)}" data-r="${esc(right)}" data-x="${esc(explain)}">${c}</button>`).join('')}</div><div id="pfb-${id}"></div></div>`;
  const nextBtn=`<div class="row" style="margin-top:10px"><button class="pri" data-pn>${t('next')} →</button></div>`;
