@@ -70,6 +70,8 @@ ruby rt{font-size:.5em;color:var(--mute)}
 .choices button{font-size:20px;text-align:start}
 .choices button.right{background:var(--ok);border-color:var(--ok);color:#fff}
 .choices button.wrong{background:var(--ng);border-color:var(--ng);color:#fff}
+.choices button.close{background:#f4c542;border-color:#e0a800;color:#222}
+.oshii{display:inline-block;background:#f4c542;color:#222;border-radius:6px;padding:0 8px;margin-bottom:2px}
 .fb{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft)}
 .card{border:1px solid var(--line);border-radius:16px;min-height:260px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;user-select:none}
 table{border-collapse:collapse;width:100%}
@@ -2096,12 +2098,12 @@ function qShakyTxt(d,slow){const vi=S.lang==='vi';return vi?(slow?'Trả lời h
 function conjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|');if(isAdjKey(key))return adjQ(key,pol);const v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);
  const right=f[pol?4:3](c),reg=f[pol?3:4](c);
  const others=shuffle(CF.filter(x=>x[0]!==fk&&x[0]!=='imp').map(x=>x[pol?4:3](c)).filter(x=>x!==right&&x!==reg)).slice(0,2);
- const alt=reg===right?null:pol?{[reg]:['Cũng đúng! Nhưng với nhân viên, cấp trên thì nói lịch sự: '+right,'これも せいかい！でも おみせの ひとや じょうしには「'+right+'」']}:{[reg]:['Cũng đúng! Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'これも せいかい！でも こいびとには「'+right+'」']};
+ const alt=reg===right?null:pol?{[reg]:['Nghĩa giống nhau. Nhưng với nhân viên, cấp trên thì nói lịch sự: '+right,'いみは おなじ。でも おみせの ひとや じょうしには「'+right+'」']}:{[reg]:['Nghĩa giống nhau. Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'いみは おなじ。でも こいびとには「'+right+'」']};
  return {k:'conj',key,w:null,r:right,c:shuffle([right,reg,...others]),tr:[],alt,sit:f[pol?8:7].replace('{v}',v[4]||v[1]),s:(v[3]?v[3]+' ':'')+'＿＿＿',svi:vi?f[5]:f[6]}}
 function adjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|'),a=adjInfo(d.slice(2)),c=aconj(a.ja,a.p),f=AF.find(x=>x[0]===fk);
  const cas=c[fk],po=c['p'+fk]||c[fk],right=pol?po:cas,reg=pol?cas:po;
  const others=shuffle(AF.filter(x=>x[0]!==fk&&x[0]!=='noun').map(x=>pol?(c['p'+x[0]]||c[x[0]]):c[x[0]]).filter(x=>x!==right&&x!==reg)).slice(0,2);
- const alt=reg===right?null:pol?{[reg]:['Cũng đúng! Nhưng với nhân viên, cấp trên thì nói lịch sự: '+right,'これも せいかい！でも おみせの ひとや じょうしには「'+right+'」']}:{[reg]:['Cũng đúng! Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'これも せいかい！でも こいびとには「'+right+'」']};
+ const alt=reg===right?null:pol?{[reg]:['Nghĩa giống nhau. Nhưng với nhân viên, cấp trên thì nói lịch sự: '+right,'いみは おなじ。でも おみせの ひとや じょうしには「'+right+'」']}:{[reg]:['Nghĩa giống nhau. Nhưng với người yêu thì hơi xa cách. Thân mật: '+right,'いみは おなじ。でも こいびとには「'+right+'」']};
  const sit=(pol?(vi?'Nói lịch sự':'ていねいに いう'):(vi?'Nói với người yêu':'こいびとに いう'))+(vi?': "'+a.vi+'" — '+f[1]:'：「'+a.ja+'」の '+f[2]);
  return {k:'conj',key,w:null,r:right,c:shuffle([...new Set([right,reg,...others])]),tr:[],alt,sit,s:'＿＿＿',svi:vi?f[1]:f[2]}}
 const conjQs=(key,n)=>{const out=[conjQ(key,false),conjQ(key,true),conjQ(key,Math.random()<.5)];return out.slice(0,n)};
@@ -2137,9 +2139,9 @@ function cqRender(title){const vi=S.lang==='vi';
  <div class="box"><p class="small mute">${vi?'Chọn dạng đúng':'ただしい かたちを えらぶ'}</p><p style="font-size:18px">${q.sit}</p><p style="font-size:24px;line-height:1.5">${q.s.replace('＿＿＿','<u>　　　　</u>')}</p>
  <div class="choices">${q.c.map(c=>`<button data-cqa="${esc(c)}">${c}</button>`).join('')}</div><div id="cqfb"></div></div>`;qtStart()}
 function cqAnswer(b,v){const vi=S.lang==='vi',q=CQ.qs[CQ.i];const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
- b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.cqa===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.cqa===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('close');
  if(ok)CQ.score++;const qsec=qtStop(),qprev=S.conj[q.key]?{...S.conj[q.key]}:null;if(!CQ.noGrade)cgrade(q.key,ok);const qfoot=qtAfter(CQ.noGrade?null:'c',q.key,ok,qprev,qsec);
- document.getElementById('cqfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.s.replace('＿＿＿',q.r)}</b><br><span class="small">${conjName(q.key)}</span><br><span class="mute small">${q.svi}</span></div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',q.r))}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-cqn>${t('next')} →</button></div>`}
+ document.getElementById('cqfb').innerHTML=`<div class="fb"><b>${alt?'<span class="oshii">'+(vi?'Gần đúng!':'おしい！')+'</span><br>'+(vi?alt[0]:alt[1]).replace(/^(これも せいかい！|Cũng đúng!)\s*/,''):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.s.replace('＿＿＿',q.r)}</b><br><span class="small">${conjName(q.key)}</span><br><span class="mute small">${q.svi}</span></div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',q.r))}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-cqn>${t('next')} →</button></div>`}
 function conjStep(){const vi=S.lang==='vi',k=RUN?RUN.k:curDay(),key=dayConj(k);
  if(!key){app.innerHTML=`<h2>${stepN('conj')}</h2>${RUN?runBtn():''}`;return}
  if(!sub||!CQ||CQ.key!==key){sub=null;app.innerHTML=`<h2>${stepN('conj')}</h2>${conjCards(key)}<div class="row" style="margin-top:12px"><button class="pri" data-cqs="${esc(key)}">${vi?'Làm câu hỏi':'もんだいを する'} →</button></div>`;return}
@@ -2407,12 +2409,12 @@ function drill(){
 }
 function drillAnswer(b,v){
  const vi=S.lang==='vi',q=DR.qs[DR.i],w=q.w?wd(q.w):null;const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
- b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dq===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dq===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('close');
  if(ok)DR.score++;else if(q.w)DR.miss.push(q.w);const qsec=qtStop(),qprev=q.w?(S.words[q.w]?{...S.words[q.w]}:null):q.key?(S.conj[q.key]?{...S.conj[q.key]}:null):null;if(q.w)grade(q.w,ok);if(q.key)cgrade(q.key,ok);const qfoot=qtAfter(q.w?'w':q.key?'c':null,q.w||q.key,ok,qprev,qsec);
  const cw=q.k==='ja2vi'?W.find(x=>x.vi===v):byKana(v);
  let note='';if(!ok&&q.tr.includes(v))note=vi?'(không có từ này)':'（この ことばは ありません）';
  const pics=w?`<div class="row" style="margin-top:8px;align-items:stretch">${!ok&&cw&&cw.id!==w.id?`<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ng);border-radius:10px;padding:6px"><div class="small mute">${vi?'Bạn chọn':'えらんだ ことば'}</div>${picH(cw)}<div style="font-size:20px">${jaH(cw)}</div><div class="small">${cw.vi}</div></div>`:''}<div style="flex:1;min-width:130px;text-align:center;border:2px solid var(--ok);border-radius:10px;padding:6px"><div class="small mute">${t('answer')}</div>${picH(w)}<div style="font-size:20px">${jaH(w)}</div><div class="small">${w.vi}</div></div></div>`:'';
- document.getElementById('dfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b> ${note}<br>${t('answer')}: <b>${q.r}</b>${q.key?`<br><span class="small">${conjName(q.key)}</span>`:''}${q.svi?`<br><span class="mute">${q.svi}</span>`:''}${pics}</div><div class="row" style="margin-top:8px">${w?play(w.k,w.id):play(q.r)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-dqn>${t('next')} →</button></div>`;
+ document.getElementById('dfb').innerHTML=`<div class="fb"><b>${alt?'<span class="oshii">'+(vi?'Gần đúng!':'おしい！')+'</span><br>'+(vi?alt[0]:alt[1]).replace(/^(これも せいかい！|Cũng đúng!)\s*/,''):ok?t('correct'):t('wrong')}</b> ${note}<br>${t('answer')}: <b>${q.r}</b>${q.key?`<br><span class="small">${conjName(q.key)}</span>`:''}${q.svi?`<br><span class="mute">${q.svi}</span>`:''}${pics}</div><div class="row" style="margin-top:8px">${w?play(w.k,w.id):play(q.r)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" data-dqn>${t('next')} →</button></div>`;
 }
 let LF={q:'',f:'all',p:'all',sc:'all'};
 function list(){
@@ -2508,8 +2510,8 @@ function dlgPrac(){
  <div class="choices">${q.c.map(c=>`<button data-dg="${esc(c)}">${c}</button>`).join('')}</div><div id="dgfb"></div></div>`;
 }
 function dlgAnswer(b,v){const vi=S.lang==='vi',q=DG.list[DG.i];const alt=q.alt&&q.alt[v];const ok=v===q.r||!!alt;
- b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dg===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');if(ok)DG.score++;
- document.getElementById('dgfb').innerHTML=`<div class="fb"><b>${alt?(vi?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.r}</b><br><span class="mute">${q.ex[vi?0:1]}</span></div><div class="row" style="margin-top:8px">${play(q.r)}<button class="pri" data-dgn>${t('next')} →</button></div>`}
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.dg===q.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('close');if(ok)DG.score++;
+ document.getElementById('dgfb').innerHTML=`<div class="fb"><b>${alt?'<span class="oshii">'+(vi?'Gần đúng!':'おしい！')+'</span><br>'+(vi?alt[0]:alt[1]).replace(/^(これも せいかい！|Cũng đúng!)\s*/,''):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${q.r}</b><br><span class="mute">${q.ex[vi?0:1]}</span></div><div class="row" style="margin-top:8px">${play(q.r)}<button class="pri" data-dgn>${t('next')} →</button></div>`}
 function prac(){
  if(CUR!=='train')return dlgPrac();
  if(!sub){P={step:0,ans:{}};sub=1}
@@ -2654,11 +2656,11 @@ document.addEventListener('click',e=>{
   document.getElementById('vqfb').innerHTML=`<div class="fb"><b>${ok?t('correct'):t('wrong')}</b> ${t('answer')}: ${q.a}</div><div class="row" style="margin-top:8px">${play(q.a)}<button class="pri" id="vqn">${t('next')} →</button></div>`;
   document.getElementById('vqn').onclick=()=>{vq.i++;forms();document.getElementById('vqc').scrollIntoView({block:'center'})};return}
  if(d.qa!==undefined){const q=qz.list[qz.i],right=q.r;const alt=q.alt&&q.alt[d.qa];const ok=d.qa===right||!!alt;
-  b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.qa===right)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('right');
+  b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.qa===right)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(alt)b.classList.add('close');
   if(ok)qz.score++;const qsec=qtStop(),qprev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);const qfoot=qtAfter('w',q.w,ok,qprev,qsec);const w=wd(q.w);const cw=byKana(d.qa);
   const card=(x,label,isRight)=>`<div style="flex:1;min-width:130px;text-align:center;border:2px solid ${isRight?'var(--ok)':'var(--ng)'};border-radius:10px;padding:6px"><div class="small mute">${label}</div>${x&&x.img?picH(x):''}<div style="font-size:20px">${x?jaH(x):esc(d.qa)}</div><div class="small">${x?x.vi:(q.tr&&q.tr.includes(d.qa))?(S.lang==='vi'?'(không có từ này)':'（この ことばは ありません）'):(EXTRA[d.qa]||'')}</div></div>`;
   const pics=`<div class="row" style="margin-top:8px;align-items:stretch">${alt?card(cw,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',true)+card(w,t('answer'),true):ok?card(w,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',true):card(cw,S.lang==='vi'?'Bạn chọn':'えらんだ ことば',false)+card(w,t('answer'),true)}</div>`;
-  document.getElementById('qfb').innerHTML=`<div class="fb"><b>${alt?(S.lang==='vi'?alt[0]:alt[1]):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${right}</b>（${jaH(w)}）= ${w.vi}<br><span class="mute">${q.vi}</span>${pics}</div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',right))}${play(w.k,w.id)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" id="qn">${t('next')} →</button></div>`;
+  document.getElementById('qfb').innerHTML=`<div class="fb"><b>${alt?'<span class="oshii">'+(S.lang==='vi'?'Gần đúng!':'おしい！')+'</span><br>'+(S.lang==='vi'?alt[0]:alt[1]).replace(/^(これも せいかい！|Cũng đúng!)\s*/,''):ok?t('correct'):t('wrong')}</b><br>${t('answer')}: <b>${right}</b>（${jaH(w)}）= ${w.vi}<br><span class="mute">${q.vi}</span>${pics}</div><div class="row" style="margin-top:8px">${play(q.s.replace('＿＿＿',right))}${play(w.k,w.id)}</div>${qfoot}<div class="row" style="margin-top:12px"><button class="pri" id="qn">${t('next')} →</button></div>`;
   document.getElementById('qn').onclick=()=>{qz.i++;render()};return}
  if(d.pa){const ok=d.v===d.r;b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===d.r)x.classList.add('right')});if(!ok)b.classList.add('wrong');
   document.getElementById('pfb-'+d.pa).innerHTML=`<div class="fb"><b>${ok?t('correct'):t('wrong')}</b> ${d.x}</div>`;return}
