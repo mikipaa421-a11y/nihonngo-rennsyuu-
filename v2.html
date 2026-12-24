@@ -5577,11 +5577,11 @@ function flConj(){const f=fl(),ks=f.ckeys||[];if(f.qi>=ks.length){flNext();retur
  <div class="v2card" style="text-align:center"><div>${esc(L2(ci.name[0],ci.name[1]))}</div><div style="font-size:42px;font-weight:800;margin:4px 0">${hiChg(ci.base,ci.form)}</div>
  <div class="small">${esc(ci.base)} → ${hiChg(ci.base,ci.form)}</div>${ci.how[0]?`<details class="small" style="text-align:left;margin-top:8px"><summary>${L2('Cách chia','かわりかた')}</summary>${esc(L2(ci.how[0],ci.how[1]))}</details>`:''}</div>
  <div class="small mute">${L2('Bạn có thể nhắn:','こう へんじ できるよ：')}</div><div class="brow r" style="align-items:center">${spkB(ex)}<div class="bub r">${esc(nm(ex))}<span class="vi">${esc(nm(q.sit||''))}</span></div></div>
- ${panel(`<button class="v2b" data-fl="next">${f.qi+1<ks.length?L2('Dạng tiếp theo','つぎの かたち'):L2('Tiếp','つぎへ')}</button>`)}`}
+ ${panel(`<button class="v2b" data-fl="next">${f.qi+1<ks.length?L2('Dạng tiếp theo','つぎの かたち'):L2('Trả lời '+youN(),youN()+'に へんじを する')}</button>`)}`}
 /* ---- questions (review + today's quiz), chat style ---- */
 function qAsk(q){const w=q.w?wd(q.w):null;
  if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),L=c.l;let h='';for(let i=0;i<q.li;i++){const l=L[i];if(l.w==='s')h+=`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;else if(l.w==='n')h+=bub('r',l.c?l.c[0]:l.ja);else h+=bub('l',l.ja,vi2()?l.vi:'',i===q.li-1)}
-  return h+`<div class="small mute" style="margin-top:8px">${L2('Bạn trả lời thế nào?','なんて へんじする？')}</div>`}
+  const lw=L[q.li-1]&&L[q.li-1].w;return h+`<div class="small mute" style="margin-top:8px">${lw==='y'?L2('Bạn trả lời người yêu thế nào?','こいびとに なんて へんじする？'):L2('Bạn trả lời thế nào?','なんて へんじする？')}</div>`}
  if(q.t==='kr')return `${q.say?bub('l',q.say,'',true):''}<div class="small">${esc(nm(q.sit||''))}</div><div class="small mute">${L2('Bạn trả lời thế nào?','なんて へんじする？')}</div>`;
  if(q.t==='c')return `<div class="small mute">${L2('Chọn dạng đúng','ただしい かたちを えらぶ')}</div><div class="v2card"><div style="font-size:24px;line-height:1.5">${esc(nm(q.s)).replace('＿＿＿','<u>　　　　</u>')}</div><div class="small mute">${esc(nm(q.sit||''))}</div></div>`;
  if(q.k==='fill')return `<div class="v2card"><div style="font-size:24px;line-height:1.5">${esc(nm(q.s)).replace('＿＿＿','<u>　　　　</u>')}</div><div class="small mute" style="margin-top:6px">${esc(nm(q.svi||''))}</div></div>`;
