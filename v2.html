@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="manifest" href="manifest-test.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="にほんご試"><meta name="application-name" content="にほんご試"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE7F3">
 <title>[v2] にほんご れんしゅう</title>
 <meta name="claude:search" content="A Japanese study site for a Vietnamese speaker, built scene by scene: riding the train, dates, daily talk, body and feelings, casual and polite replies, shopping, cafes and restaurants, emotions and polite work language. Each scene runs as a day-by-day course of picture words with Vietnamese meanings and audio, word forms, flashcards, four-choice quizzes with spaced review, auto-made practice questions and short practice conversations, plus a recreated route search, departure board and ticket machine for the train.">
 <style>
@@ -134,7 +135,12 @@ html,body{background-color:var(--bg)!important;color:var(--ink)}
 body.goldbg{background-color:#FFE9A6!important}
 body.v2{margin:0;font-family:"M PLUS Rounded 1c",-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 body.v2 header{display:none}
-body.v2 #app{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 190px);box-sizing:border-box;min-height:100vh}
+body.v2 #app{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 190px);box-sizing:border-box}
+html,body{overscroll-behavior-y:none}html.lock,html.lock body{overflow:hidden;height:100%}
+body.v2::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40}
+.v2b.gold+.tabs3{margin-top:16px}
+u.newu{text-decoration:underline dotted var(--org) 3px;text-underline-offset:6px}
+.mhint{position:fixed;left:20px;right:20px;max-width:390px;margin:0 auto;z-index:60;background:var(--navy);color:#fff;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(31,42,90,.25)}
 body.v2 button,body.v2 .bub,body.v2 .chs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:inherit}
 body.v2 input,body.v2 textarea{-webkit-user-select:text;user-select:text;font-family:inherit}
 body.v2 h2{font-size:28px;font-weight:800;line-height:1.3;margin:6px 0 14px}
@@ -154,7 +160,7 @@ body.v2 .small{font-size:15px}
 .brow{display:flex;align-items:flex-end;gap:8px}.brow.r{justify-content:flex-end}
 .face{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#CFE0F2;flex:none}
 .panel{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -4px 18px rgba(31,42,90,.10)}
-.panel .in{max-width:430px;margin:0 auto;padding:16px 20px calc(env(safe-area-inset-bottom) + 14px);box-sizing:border-box}
+.panel .in{max-width:430px;margin:0 auto;padding:16px 20px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box}
 .panel .scroll{max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .tabs3{display:flex;justify-content:space-around;margin-top:10px}
 .tabs3 button{background:none;border:none;font-size:16px;font-weight:700;color:var(--mute);min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer}
@@ -5417,6 +5423,18 @@ W_ALL=[...W];for(let i=W.length-1;i>=0;i--)if(RETIRED.has(W[i].id))W.splice(i,1)
 S.ver=S.ver||1;S.me=S.me||{n:'グエン',h:'さん'};S.you=S.you||{n:'たなか',h:'さん'};if(S.tame===undefined)S.tame=true;if(!S.conjN&&S.conjN!==0)S.conjN=3;
 S.stamps=S.stamps||[];S.cards=S.cards||[];S.gold=S.gold||[];S.bg=S.bg||{have:[],cur:'sky'};S.sdays=S.sdays||{};
 const V2=true;let TAB='m';
+/* first use starts at the date scene, day 1 = 「あした、ひま？」 (2026-12-24, user). Only when nothing is saved yet. */
+if(!S.cur){S.cur='date';CUR='date'}
+S.order=S.order||{};if(!S.order.date){S.order.date=['d_hima','d_eiga','d_miru','d_iku','d_au','d_matsu','d_taberu','d_nomu','d_kau','d_kaeru','d_mise','d_issho','d_date','d_doko','d_itsu','d_mattete']}
+/* conversations follow that order: day 1 = date1 (あした、ひま？), day 2 = dd0 */
+(()=>{const g=id=>KWC.find(c=>c.id===id);const a=g('date1'),b=g('dd0'),a2=g('dd1b'),b2=g('dd0b');if(a&&b){a.day=0;b.day=1}if(a2&&b2){a2.day=0;b2.day=1}})();
+let NOAU=false,LASTBTN=null;
+const whyNoHead=q=>whyHtml(q).replace(/<div class="small mute">[^<]*<\/div>/,'');
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b)LASTBTN=b},true);
+/* first press of a sound button: one small hint next to it (user's own words) */
+muteHint=function(){const k=PFX+'-mute-hint';try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
+ const d=document.createElement('div');d.className='mhint';d.textContent=L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng.','きこえない ときは、しょうおんモードを オフにして、おとを 大（おお）きく してね。');
+ const r=LASTBTN&&document.body.contains(LASTBTN)?LASTBTN.getBoundingClientRect():null;let top=r?r.bottom+8:80;if(top>innerHeight-120&&r)top=Math.max(20,r.top-96);d.style.top=top+'px';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),8000)};
 const IC={
  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -5441,9 +5459,21 @@ function tabs3(){return `<div class="tabs3">${[['m',L2('Tin nhắn','メッセ�
 function topQ(done,total){return `<div class="topq"><button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button>${segBar(done,total)}</div>`}
 /* today's message: first line of today's conversation spoken by the partner */
 function todayConv(){const k=curDay();return kwFor(Math.min(k,courseDays().length-1))}
-function todayMsg(){const c=todayConv();if(c){const l=c.l.find(x=>x.w&&x.w!=='n'&&x.w!=='s'&&x.ja);if(l)return {ja:l.ja,vi:l.vi}}
- const ids=dayWords(Math.min(curDay(),courseDays().length-1))||[];for(const id of ids){const q=Q.find(q=>q.w===id);if(q)return {ja:q.s.replace('＿＿＿',q.c[0]),vi:q.vi}}return {ja:'こんにちは！',vi:'Xin chào!'}}
-function ulNew(txt){const ids=dayWords(Math.min(curDay(),courseDays().length-1))||[];let h=esc(nm(txt));ids.map(wd).filter(Boolean).forEach(w=>{const k=kn(w);if(k.length>1)h=h.split(esc(k)).join(`<u style="text-decoration:underline dotted var(--org) 3px;text-underline-offset:6px">${esc(k)}</u>`)});return h}
+/* the forms of a word that can show up in a sentence (verbs: いく → いかない, いって, いこう …) */
+function wForms(w){const base=[kn(w),String(w.ja||'').replace(/（.*?）/g,'').replace('〜','')];const f=new Set(base.filter(x=>x&&x.length>1));
+ const d=kn(w),v=w.p==='v'||vbInfo(d)?vbInfo(d):null;if(v){const c=conj(d,v[2]);[c.i+'ます',c.i+'たい',c.i+'に',c.i+'ました',c.i+'ません',c.nai,c.te,c.ta,c.vol,c.te+'る'].forEach(x=>{if(x&&x.length>1)f.add(x)})}
+ if(w.p==='ia'&&d.endsWith('い')&&d.length>2)[d.slice(0,-1)+'くない',d.slice(0,-1)+'かった',d.slice(0,-1)+'くて'].forEach(x=>f.add(x));
+ return [...f].sort((a,b)=>b.length-a.length)}
+const todayIds=()=>dayWords(Math.min(curDay(),courseDays().length-1))||[];
+function msgHits(t){const out=[];todayIds().map(wd).filter(Boolean).forEach(w=>{for(const f of wForms(w)){const i=t.indexOf(f);if(i>=0){out.push([i,i+f.length]);break}}});return out}
+function todayMsg(){const c=todayConv();const ok=t=>t&&msgHits(nm(t)).length;
+ const lines=c?c.l.filter(x=>x.w&&x.w!=='n'&&x.w!=='s'&&x.ja):[];
+ let l=lines.find(x=>ok(x.ja));if(l)return {ja:l.ja,vi:l.vi};
+ for(const cc of KWC.filter(x=>x.sc===CUR)){l=cc.l.find(x=>x.w&&x.w!=='n'&&x.w!=='s'&&ok(x.ja));if(l)return {ja:l.ja,vi:l.vi}}
+ for(const id of todayIds()){const q=Q.find(q=>q.w===id);if(q){const t=q.s.replace('＿＿＿',q.c[0]);if(ok(t))return {ja:t,vi:q.vi}}}
+ if(lines[0])return {ja:lines[0].ja,vi:lines[0].vi};return {ja:'こんにちは！',vi:'Xin chào!'}}
+/* today's new words get an orange dotted line */
+function ulNew(txt){const t=nm(txt);const hs=msgHits(t).sort((a,b)=>a[0]-b[0]);let h='',p=0;for(const [a,b] of hs){if(a<p)continue;h+=esc(t.slice(p,a))+`<u class="newu">${esc(t.slice(a,b))}</u>`;p=b}return h+esc(t.slice(p))}
 function stampRow(){const card=S.stamps;const done=card.some(x=>x.d===today());let h='';for(let i=0;i<7;i++){const x=card[i];h+=x?`<span class="stp">${imgId(x.img)}</span>`:(!done&&i===card.length?'<span class="stp today"></span>':'<span class="stp"></span>')}return `<div class="stamps">${h}</div>`}
 function v2home(){TAB='m';const m=todayMsg(),k=curDay(),n=courseDays().length;const fin=S.flow&&S.flow.d===today()&&S.flow.done;
  app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
@@ -5459,12 +5489,16 @@ function v2words(){TAB='w';v2soon(L2('Từ','ことば'))}
 const V2VIEWS={v2home:()=>{const f=S.flow;if(f&&f.d===today()&&f.done){v2after();return}v2home()},v2words,v2mem,v2flow,v2bg,v2gold,v2scenes,v2set,v2guide,v2open};
 const V2MAP={home:'v2home',intro:'v2open',scene:'v2scenes',set:'v2set',rec:'v2set',guide:'v2guide',list:'v2words',vtable:'v2words',atable:'v2words',mat:'v2words'};
 const oldRender=render;
-render=function(){document.body.classList.add('v2');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();return}oldRender();if(!document.getElementById('v2back'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon]');if(!b)return;const d=b.dataset;
+render=function(){document.body.classList.add('v2');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();if(!document.getElementById('v2back'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
+/* room for the bottom panel = its real height, so a screen that fits does not scroll */
+function fitPad(){requestAnimationFrame(()=>{const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
+addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
  if(d.v2say!==undefined){say(d.v2say,d.id||null);b.classList.add('play');setTimeout(()=>b.classList.remove('play'),1500);return}
  if(d.v2go){if(d.v2go==='drill10'){view='drill';sub=null;render();return}if(d.v2go==='talk2'){const c=kwFor2(S.flow?S.flow.k:curDay());if(c){kwStart(c.id);view='kw';render()}return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',gold:'v2gold',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
  if(rwHandle(d)||wHandle(d)||setHandle(d)||opHandle(d))return;
+ if(d.noau!==undefined){NOAU=true;if(view==='pop'&&POP){const q=POP.qs[POP.i];POP.qs[POP.i]=popQ(wd(q.w));pop();return}const f=fl(),q=f&&f.q&&f.q[f.qi];if(q&&q.w){f.q[f.qi]=wQ(wd(q.w));FQ=null;if(!FLX)flSave();flQuestion()}return}
  if(d.v2start!==undefined){startFlow();return}
  if(d.fa!==undefined){flAnswer(d.fa);return}
  if(d.fl){flHandle(d,b);return}
@@ -5480,7 +5514,7 @@ function revItems(){const d=courseDays(),k=curDay(),todays=new Set(d[k]||[]);con
  dueConj().forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
  kwDue().forEach(key=>its.push({t:'kr',key,due:KWS.t[key].due}));
  its.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);return its.slice(0,FL_REV_MAX)}
-function wQ(w,kinds){kinds=kinds||['fill','ja2vi','vi2ja','audio','pic'];let k=kinds[Math.floor(Math.random()*kinds.length)];const q0=Q.find(q=>q.w===w.id);
+function wQ(w,kinds){kinds=kinds||['fill','ja2vi','vi2ja','audio','pic'];if(NOAU)kinds=kinds.filter(k=>k!=='audio');if(!kinds.length)kinds=['ja2vi'];let k=kinds[Math.floor(Math.random()*kinds.length)];const q0=Q.find(q=>q.w===w.id);
  if(k==='fill'&&!q0)k='ja2vi';if(k==='pic'&&!w.img)k=q0?'fill':'vi2ja';
  if(k==='fill')return {t:'w',k,w:w.id,r:q0.c[0],c:shuffle([...q0.c]),tr:q0.tr||[],alt:q0.alt,s:q0.s,svi:q0.vi};
  if(k==='ja2vi')return {t:'w',k,w:w.id,r:w.vi,c:shuffle([w.vi,...pickOthers(w,3,x=>x.vi)]),tr:[]};
@@ -5550,7 +5584,7 @@ function qAsk(q){const w=q.w?wd(q.w):null;
  if(q.k==='fill')return `<div class="v2card"><div style="font-size:24px;line-height:1.5">${esc(nm(q.s)).replace('＿＿＿','<u>　　　　</u>')}</div><div class="small mute" style="margin-top:6px">${esc(nm(q.svi||''))}</div></div>`;
  if(q.k==='ja2vi')return `<div class="small mute">${L2('Từ này nghĩa là gì?','いみは どれ？')}</div><div class="v2card v2row" style="justify-content:center"><span style="font-size:38px;font-weight:800">${jaH(w)}</span>${spkB(w.k,w.id)}</div>`;
  if(q.k==='vi2ja')return `<div class="small mute">${L2('Tiếng Nhật là gì?','にほんごで なんと いう？')}</div><div class="v2card" style="font-size:26px;font-weight:700;text-align:center">${esc(w.vi)}</div>`;
- if(q.k==='audio')return `<div class="small mute">${L2('Nghe và chọn','きいて えらぶ')}</div><div style="text-align:center;margin:20px 0"><button class="icb y" style="width:96px;height:96px" data-v2say="${esc(w.k)}" data-id="${w.id}">${IC.spk}</button></div>`;
+ if(q.k==='audio')return `<div class="small mute">${L2('Nghe và chọn','きいて えらぶ')}</div><div style="text-align:center;margin:20px 0"><button class="icb y" style="width:96px;height:96px" data-v2say="${esc(w.k)}" data-id="${w.id}">${IC.spk}</button></div><div style="text-align:center"><button class="v2l" data-noau>${L2('Bây giờ không nghe được','いまは きけない')}</button></div>`;
  return `<div class="small mute">${L2('Đây là gì?','これは なに？')}</div><div class="v2card" style="text-align:center">${picH(w,'bp')}</div>`}
 function qTotal(f){return f.q.length}
 function flQuestion(){const f=fl(),s=f.steps[f.i];if(f.qi>=f.q.length){flNext();return}const q=f.q[f.qi];
@@ -5566,7 +5600,7 @@ function flQuestion(){const f=fl(),s=f.steps[f.i];if(f.qi>=f.q.length){flNext();
   :`<div style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>${q.why&&q.why[a.v]?`<div class="small">${esc(nm(L2(q.why[a.v][0],q.why[a.v][1])))}</div>`:''}`;
  const pics=!ok&&w&&w.img?(()=>{const cw=q.k==='ja2vi'?W.find(x=>x.vi===a.v):byKana(a.v);return cw&&cw.id!==w.id&&cw.img?`<div class="v2row" style="margin:6px 0"><div style="flex:1;text-align:center" class="small">${picH(cw,'sp')}<br>${L2('Bạn chọn','えらんだ')}: ${jaH(cw)}</div><div style="flex:1;text-align:center" class="small">${picH(w,'sp')}<br>${L2('Đúng','ただしい')}: ${jaH(w)}</div></div>`:''})():'';
  const rightBox=`<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${esc(nm(q.k==='fill'||q.t==='c'?q.s.replace('＿＿＿',right):right))}</div><div class="small">${esc(nm(rvi))}</div></div>${spkB(q.k==='fill'||q.t==='c'?q.s.replace('＿＿＿',right):right,null,'n')}</div>`;
- const why=whyHtml(q);
+ const why=whyNoHead(q);
  const btns=ok&&!a.slow?`<div class="v2row"><button class="v2b sub half" data-fl="shaky" style="flex:0 0 38%">${L2('Chưa chắc','あやしい')}</button><button class="v2b half" data-fl="qnext">${L2('Nhớ rồi, tiếp','わかった、つぎへ')}</button></div>`:`<button class="v2b" data-fl="qnext">${L2('Tiếp','つぎへ')}</button>`;
  app.innerHTML=`${topQ(f.qi+1,f.q.length)}${title}${qAsk(q)}${chosen}${panel(`<div class="scroll">${head}${pics}${rightBox}${!ok?`<div class="small mute">${L2('Lát nữa bạn sẽ gặp lại câu này.','あとで もういちど でるよ')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px">${btns}</div>`)}`}
 function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
@@ -5646,7 +5680,25 @@ function flHandle(d,b){const f=fl();
  if(d.fl==='stamp'){flStampPress();return}
  if(d.fl==='popdone'){POP=null;flNext();return}
  if(d.fl==='end'){if(S.cardDone){S.cardDone=0;save();view='v2bg';render();return}f.done=1;flSave();view='v2home';render();return}}
-const oldPopEnd=popEnd;popEnd=function(){oldPopEnd();const f=S.flow;if(f&&f.d===today()&&f.steps[f.i]==='pop'){const r=app.querySelector('.row:last-child');if(r)r.outerHTML=panel(`<button class="v2b" data-fl="popdone">${L2('Đóng dấu hôm nay','きょうの スタンプを おす')}</button>`)}};
+/* surprise test in the v2 look (screens 12-13 style questions, results = screen 27) */
+const oldPopQ=popQ;popQ=function(w){for(let i=0;i<8;i++){const q=oldPopQ(w);if(!NOAU||q.k!=='audio')return q}return {...wQ(w,['ja2vi','vi2ja']),t:undefined}};
+pop=function(){if(!POP){go('home');return}const n=POP.qs.length;if(POP.i>=n)return popEnd();const q=POP.qs[POP.i],a=POP.ans[POP.i],w=wd(q.w);
+ const title=`<div class="small" style="font-weight:700;margin-bottom:6px">${L2('Kiểm tra bất ngờ!','ぬきうち テスト！')}${POP.i===0&&!a?` <span class="mute" style="font-weight:500">${L2(n+' câu từ những từ đã học','べんきょうした ことばから '+n+'もん')}</span>`:''}</div>`;
+ if(!a){app.innerHTML=`${topQ(POP.i,n)}${title}${qAsk(q)}${panel(`<div class="chs">${q.c.map(c=>`<button data-pq="${esc(c)}">${esc(nm(c))}</button>`).join('')}</div>`)}`;POP.t0=Date.now();return}
+ const right=q.k==='fill'?q.s.replace('＿＿＿',q.r):q.r,rvi=q.k==='fill'?(q.svi||''):w?w.vi:'';
+ const head=a.ok?`<div style="color:var(--ok);font-size:24px;font-weight:800;display:flex;gap:6px;align-items:center">${IC.chk.replace('<svg','<svg width="26" height="26"')} ${L2('Đúng rồi!','せいかい！')}</div>`:`<div style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>`;
+ const why=whyNoHead(q);
+ app.innerHTML=`${topQ(POP.i+1,n)}${title}${qAsk(q)}${panel(`<div class="scroll">${head}<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${esc(nm(right))}</div><div class="small">${esc(nm(rvi))}</div></div>${spkB(right,null,'n')}</div>${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px"><button class="v2b" data-pqn>${POP.i+1<n?L2('Tiếp','つぎへ'):L2('Xem kết quả','けっかを みる')}</button></div>`)}`};
+popEnd=function(){S.pop=S.pop||{done:{},log:[]};const n=POP.qs.length,sc=POP.ans.filter(a=>a&&a.ok).length;
+ if(!POP.saved){POP.saved=1;S.pop.log=(S.pop.log||[]).concat([{d:today(),sc,n}]).slice(-20);save()}
+ const idx=POP.qs.map((q,i)=>i),order=[...idx.filter(i=>!(POP.ans[i]||{}).ok),...idx.filter(i=>(POP.ans[i]||{}).ok)];
+ const inFlow=S.flow&&S.flow.d===today()&&S.flow.steps[S.flow.i]==='pop';
+ app.innerHTML=`<h2>${L2('Kiểm tra bất ngờ xong rồi!','ぬきうちテスト おわり！')}</h2><div style="background:var(--yel);border-radius:22px;padding:14px 20px;margin-bottom:12px">${vi2()?`<b style="font-size:48px">${sc}</b> <span style="font-size:20px;font-weight:700">/ ${n} câu đúng</span>`:`<span style="font-size:20px;font-weight:700">${n}もん ちゅう </span><b style="font-size:48px">${sc}</b><span style="font-size:20px;font-weight:700">もん せいかい</span>`}</div>
+ <div class="small mute">${L2('Chạm vào từ để xem giải thích. Câu trả lời mất từ '+POP_SLOW+' giây được tự tính là chưa chắc.','ことばを さわると せつめいが でるよ。'+POP_SLOW+'びょう いじょう かかった もんだいは あやしい に なるよ。')}</div>
+ ${order.map(i=>{const q=POP.qs[i],a=POP.ans[i]||{},w=wd(q.w),slow=a.sec!=null&&a.sec>=POP_SLOW;
+  const lab=a.ok?`<button data-psh="${i}" class="small" style="border-radius:16px;padding:4px 10px;font:inherit;font-size:14px;font-weight:700;${a.sh?'background:var(--navy);color:#fff;border:2px solid var(--navy)':'background:#fff;color:var(--navy);border:2px solid var(--navy)'}">${a.sh?L2('Chưa chắc ✓','あやしい ✓'):L2('Chưa chắc','あやしい')}</button>`:`<span class="small" style="border-radius:16px;padding:4px 10px;background:var(--navy);color:#fff">${L2('Sẽ ôn lại','ふくしゅうする')}</span>`;
+  return `<details class="v2card" style="padding:10px 14px"><summary style="list-style:none;display:flex;gap:10px;align-items:center"><b style="color:${a.ok?'var(--ok)':'var(--ng)'};font-size:22px">${a.ok?'✓':'✕'}</b><span style="flex:1"><b>${w?jaH(w):esc(q.r)}</b><br><span class="small">${w?esc(w.vi):''} · <span style="${slow?'color:var(--ng);font-weight:700':''}">${a.sec==null?'—':a.sec+L2(' giây','びょう')}</span></span></span>${lab}</summary><div class="small" style="margin-top:6px">${L2('Bạn chọn','えらんだ')}：${esc(nm(a.v||'—'))}${a.ok?'':` ／ ${L2('Đúng','ただしい')}：<b>${esc(nm(q.r))}</b>`}</div>${whyHtml(q)}</details>`}).join('')}
+ ${panel(inFlow?`<button class="v2b" data-fl="popdone">${L2('Đóng dấu hôm nay','きょうの スタンプを おす')}</button>`:`<button class="v2b" data-tab="m">${L2('Trang chủ','ホーム')}</button>`)}`};
 
 /* ===== v2 rewards: backgrounds (19), gold stamp (20), memories (21) ===== */
 const BGS={
@@ -5793,6 +5845,7 @@ function v2guide(){if(!CREDITS){const keep=app.innerHTML;guide();const ps=[...ap
  [L2('"Nhớ rồi" và "Chưa chắc"','「わかった」と「あやしい」'),L2('Đúng mà chưa chắc thì bấm "Chưa chắc", từ đó sẽ ra lại sớm hơn. Trả lời lâu (6 giây trở lên) cũng tự tính là chưa chắc.','せいかいでも じしんが ない ときは「あやしい」。はやめに また でるよ。6びょう いじょう かかった ときも あやしい に なるよ。')],
  [L2('Khi nào từ quay lại?','ことばは いつ もういちど でる？'),L2('Sau 1, 3, 7, 14, 30 ngày. Sai thì ngày mai ra lại. Ôn tối đa 10 câu mỗi ngày.','1・3・7・14・30にち あと。まちがえたら あした。ふくしゅうは 1にち 10もんまで。')],
  [L2('Chép tiến độ sang máy khác','ほかの スマホに うつす'),L2('Cài đặt → Sao chép, gửi mã cho mình, rồi Dán ở máy mới.','せってい → コピー。あたらしい スマホで はりつけ。')],
+ [L2('Khi không có tiếng','おとが でない とき'),L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng. Nếu bây giờ không nghe được, ở câu "Nghe và chọn" hãy bấm "Bây giờ không nghe được": câu hỏi sẽ đổi sang dạng khác, không tính là sai.','きこえない ときは、しょうおんモードを オフにして、おとを 大（おお）きく してね。いま きけない ときは、「きいて えらぶ」もんだいで「いまは きけない」を おしてね。べつの もんだいに かわるよ。まちがいには ならないよ。')],
  [L2('Thêm vào màn hình chính','ホームがめんに ついか'),L2('Safari → nút Chia sẻ → "Thêm vào MH chính". Mở từ biểu tượng đó. Tiến độ ở Safari và ở biểu tượng là riêng.','Safari → きょうゆう → ホームがめんに ついか。Safariと アイコンでは きろくが べつ。')],
  [L2('Nguồn hình ảnh','えの しゅってん'),CREDITS||'いらすとや']];
  app.innerHTML=`<div class="topq"><button class="icb" data-v2go="set">${IC.back}</button><h2 style="margin:0">${L2('Cách dùng','つかいかた')}</h2></div>${Qs.map(([q,a],i)=>`<div style="border-bottom:1px solid #C8D2E2"><button data-gq="${i}" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;font:inherit;font-weight:700;font-size:18px;min-height:56px;cursor:pointer;color:inherit;text-align:left">${q}<span style="transform:rotate(${GOPEN===i?180:0}deg)">${IC.down}</span></button>${GOPEN===i?`<div class="small" style="padding:0 0 12px">${i===6?a:esc(a)}</div>`:''}</div>`).join('')}
