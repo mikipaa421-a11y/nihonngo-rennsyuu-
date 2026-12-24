@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="nhan-build" content="20261224075422">
+<meta name="nhan-build" content="20261224075832">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="manifest" href="manifest-test.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="にほんご試"><meta name="application-name" content="にほんご試"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE7F3">
@@ -5595,23 +5595,23 @@ document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]')
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
  if(d.v2say!==undefined){say(d.v2say,d.id||null);b.classList.add('play');setTimeout(()=>b.classList.remove('play'),1500);return}
- if(d.v2go){if(d.v2go==='drill10'){startPrac();return}if(d.v2go==='talk2'){startTalk2();return}if(d.v2go==='todaytalk'){view='v2talk';render();window.scrollTo(0,0);return}if(d.v2go==='cards'){CSEL=null;view='v2cards';render();window.scrollTo(0,0);return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
+ if(d.v2go){if(d.v2go==='drill10'){startPrac();return}if(d.v2go==='talk2'){startTalk2();return}if(d.v2go==='revday'){if(SNAPS.length){FLX=null;REV=0;view='v2flow';revShow()}return}if(d.v2go==='todaytalk'){view='v2talk';render();window.scrollTo(0,0);return}if(d.v2go==='cards'){CSEL=null;view='v2cards';render();window.scrollTo(0,0);return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
  if(rwHandle(d)||wHandle(d)||setHandle(d)||opHandle(d))return;
  if(d.matg!==undefined){e.stopPropagation();MATsel=d.matg;wGroups();return}
  if(d.v2prev!==undefined){if(view==='prac'){if(P&&P.step>0){P.step--;render()}else{SCOPEN='train';view='v2scenes';render()}window.scrollTo(0,0);return}flPrev();window.scrollTo(0,0);return}
- if(d.v2peeknext!==undefined){const f=fl();if(f&&f.hist&&PEEK!=null&&PEEK<f.hist.length-1){PEEK++;flQuestion()}else{PEEK=null;if(view==='pop')pop();else v2flow()}window.scrollTo(0,0);return}
+ if(d.v2peeknext!==undefined&&revNext()){window.scrollTo(0,0);return}if(d.v2peeknext!==undefined){const f=fl();if(f&&f.hist&&PEEK!=null&&PEEK<f.hist.length-1){PEEK++;flQuestion()}else{PEEK=null;if(view==='pop')pop();else v2flow()}window.scrollTo(0,0);return}
  if(d.ppn!==undefined){if(POPV!=null){POPV++;if(POPV>=POP.i)POPV=null}pop();return}
  if(d.noau!==undefined){NOAU=true;if(view==='pop'&&POP){const q=POP.qs[POP.i];POP.qs[POP.i]=popQ(wd(q.w));pop();return}const f=fl(),q=f&&f.q&&f.q[f.qi];if(q&&q.w){f.q[f.qi]=wQ(wd(q.w));FQ=null;if(!FLX)flSave();flQuestion()}return}
- if(d.v2start!==undefined){PEEK=null;POPV=null;startFlow();return}
+ if(d.v2start!==undefined){PEEK=null;POPV=null;REV=null;startFlow();return}
  if(d.fa!==undefined){flAnswer(d.fa);return}
  if(d.fl){flHandle(d,b);return}
- if(d.v2quit!==undefined){PEEK=null;POPV=null;if(FLX){FLX=null;view='v2home';render();return}if(view==='pop'){POP=null;const f=S.flow;if(f){f.i++;flSave()}}view='v2home';render();return}
+ if(d.v2quit!==undefined){PEEK=null;POPV=null;REV=null;if(FLX){FLX=null;view='v2home';render();return}if(view==='pop'){POP=null;const f=S.flow;if(f){f.i++;flSave()}}view='v2home';render();return}
 },true);
 
 /* ===== v2 daily flow (screens 8-18) ===== */
 const FL_REV_MAX=10,FL_SLOW=6;let FQ=null; /* FQ: in-memory state of the current question (choice made, flags) */
 const fl=()=>FLX||S.flow;
-function flSave(){save()}
+function flSave(){if(!RO)save()}
 function revItems(){const d=courseDays(),k=curDay(),todays=new Set(d[k]||[]);const its=[];
  dueIds().filter(id=>wd(id)&&!todays.has(id)&&!RETIRED.has(id)).forEach(id=>its.push({t:'w',id,due:S.words[id].due}));
  dueConj().forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
@@ -5627,7 +5627,7 @@ function itemQ(it){if(it.t==='w')return wQ(wd(it.id));if(it.t==='c')return {t:'c
  const r=KWS.t[it.key],q=r.q;return {t:'kr',key:it.key,r:q.c[0],c:shuffle([...q.c]),tr:[],sit:q.sit,say:q.say,ex:q.ex}}
 function startFlow(){const k=curDay(),d=courseDays(),n=d.length;
  if(S.flow&&S.flow.d===today()&&S.flow.sc===CUR&&!S.flow.done){flGo();return}
- const steps=[],f={d:today(),sc:CUR,k,steps,i:0,qi:0,q:[],st:{}};
+ snReset();const steps=[],f={d:today(),sc:CUR,k,steps,i:0,qi:0,q:[],st:{}};
  const rev=revItems();if(rev.length){steps.push('rev');f.rq=rev.map(itemQ)}
  if(k<n){f.words=dayWords(k);steps.push('new','card');f.ckeys=(dayConjs(k)||[]).slice(0,S.conjN);if(k>=1&&f.ckeys.length)steps.push('conj');steps.push('quiz')}
  else{f.words=[];steps.push('quiz')}
@@ -5707,7 +5707,7 @@ function qTotal(f){return f.q.length}
 let PEEK=null;
 /* ‹ back: one screen back. Words, cards and forms go back one; questions are only looked at again;
    nothing that was saved is changed, and a pressed stamp stays. On the first screen: home. */
-function flPrev(){if(view==='pop'&&POP){if(POPV==null){if(POP.i>0){POPV=POP.i-1;pop()}else stepBack(S.flow)}else if(POPV>0){POPV--;pop()}return}
+function flPrev(){if(view==='pop'&&POP&&(POPV!=null||POP.i>0)){}else if(revBack())return;if(view==='pop'&&POP){if(POPV==null){if(POP.i>0){POPV=POP.i-1;pop()}else stepBack(S.flow)}else if(POPV>0){POPV--;pop()}return}
  const f=fl();if(!f){view='v2home';render();return}const s=f.steps[f.i];
  if(PEEK!=null){if(PEEK>0){PEEK--;flQuestion()}return}
  if(s==='quiz'||s==='rev'){if(f.hist&&f.hist.length){PEEK=f.hist.length-1;flQuestion();return}return stepBack(f)}
@@ -5778,6 +5778,25 @@ function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.fi
 async function spkSaid(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
  if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
  if(!f.talk2&&popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;f.steps.splice(f.i+1,0,'pop')}}flNext()}
+
+/* ---- look back (user 2026-12-24): ‹ goes back one screen at a time through the whole day, view only.
+   Each screen she leaves is kept as a copy; going back shows that copy, つぎへ goes forward, and the last one
+   returns to where she really is. Records never change while looking back. Kept for today only (new save name). ---- */
+let RO=false,REV=null,SNAPS=[],XSN=[],XOWN=null;const snArr=()=>{if(FLX){if(XOWN!==FLX){XOWN=FLX;XSN=[]}return XSN}return SNAPS};const SNKEY=PFX+'-screens';
+function snLoad(){try{const o=JSON.parse(localStorage.getItem(SNKEY)||'null');SNAPS=o&&o.d===today()&&S.flow&&S.flow.d===today()?o.list:[]}catch(e){SNAPS=[]}}
+function snSave(){if(FLX)return;try{localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS.slice(-60)}))}catch(e){try{SNAPS=SNAPS.slice(-25);localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS}))}catch(e2){}}}
+function snPush(){const f=fl();if(!f)return;const L=snArr();L.push({f:JSON.stringify(f),fq:FQ?JSON.stringify(FQ):null,fc:FC?JSON.stringify(FC):null});if(L.length>60)L.shift();snSave()}
+function snReset(){SNAPS=[];REV=null;if(!FLX)try{localStorage.removeItem(SNKEY)}catch(e){}}
+function revShow(){const sn=snArr()[REV];if(!sn){REV=null;v2flow();return}const rF=S.flow,rX=FLX,rq=FQ,rc=FC,rp=PEEK;RO=true;
+ try{if(FLX)FLX=JSON.parse(sn.f);else S.flow=JSON.parse(sn.f);FQ=sn.fq?JSON.parse(sn.fq):null;FC=sn.fc?JSON.parse(sn.fc):null;PEEK=null;view='v2flow';v2flow()}catch(e){}
+ finally{S.flow=rF;FLX=rX;FQ=rq;FC=rc;PEEK=rp;RO=false}
+ app.querySelectorAll('[data-fa],[data-fl],[data-pq]').forEach(b=>{if(b.dataset.fa!==undefined||b.dataset.pq!==undefined)b.disabled=true;else b.remove()});
+ app.querySelectorAll('[data-vihint]').forEach(b=>b.remove());app.querySelectorAll('.kth').forEach(x=>x.style.display='block');
+ const tq=app.querySelector('.topq');const lab=`<div class="small" style="font-weight:700;margin:2px 0 6px;color:var(--mute)">${L2('Màn hình trước (chỉ xem lại)','まえの がめん（みるだけ）')}</div>`;if(tq)tq.insertAdjacentHTML('afterend',lab);else app.insertAdjacentHTML('afterbegin',lab);
+ const nb=`<button class="v2b" style="margin-top:8px" data-v2peeknext>${L2('Tiếp','つぎへ')}</button>`;const pin=app.querySelector('.panel .in');if(pin)pin.insertAdjacentHTML('beforeend',nb);else app.insertAdjacentHTML('beforeend',panel(nb));window.scrollTo(0,0)}
+function revBack(){if(REV==null){const L=snArr();if(!L.length)return false;REV=L.length-1}else if(REV>0)REV--;else{REV=null;view='v2home';render();return true}revShow();return true}
+function revNext(){if(REV==null)return false;REV++;if(REV>=snArr().length){REV=null;const lf=fl();if(!lf||lf.i>=lf.steps.length||lf.done){view='v2home';render()}else if(view==='pop'||(fl()&&fl().steps[fl().i]==='pop'&&POP)){view='pop';pop()}else{view='v2flow';v2flow()}}else revShow();return true}
+snLoad();
 /* ---- surprise test inside the flow: reuse the test, then go on to the stamp ---- */
 function flPop(){if(!POP){flNext();return}view='pop';render()}
 /* ---- stamp (screen 17) ---- */
@@ -5814,7 +5833,7 @@ function v2after(){TAB='m';const f=fl();const c2=kwFor2(f?f.k:curDay());
  <div class="v2card" style="text-align:center;padding:22px 16px"><div style="font-size:30px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div>
  <div style="margin:14px 0" data-v2go="cards">${cardSlots()}</div>
  <div style="font-size:19px;font-weight:700">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div></div>
- <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${c2?`<button class="v2b sub" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}<button class="v2b sub" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん')}</button><button class="v2b sub" data-v2go="todaytalk">${L2('Xem lại hội thoại hôm nay','きょうの かいわを みる')}</button></div>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${c2?`<button class="v2b sub" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}<button class="v2b sub" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん')}</button><button class="v2b sub" data-v2go="todaytalk">${L2('Xem lại hội thoại hôm nay','きょうの かいわを みる')}</button>${SNAPS.length?`<button class="v2b sub" data-v2go="revday">${L2('Xem lại bài hôm nay từ đầu','きょうの べんきょうを はじめから みる')}</button>`:''}<button class="v2b sub" data-v2go="scenes">${L2('Xem các chủ đề khác','ほかの ばめんを みる')}</button></div>
  ${panel(tabs3())}`}
 /* today's conversation, to read again */
 function v2talk(){const f=S.flow,c=f&&f.conv&&KWC.find(x=>x.id===f.conv);
@@ -5825,7 +5844,7 @@ function v2talk(){const f=S.flow,c=f&&f.conv&&KWC.find(x=>x.id===f.conv);
 function startTalk2(){const k=S.flow?S.flow.k:curDay();const c=kwFor2(k);if(!c)return;regConv(c);
  const q=[];c.l.forEach((l,i)=>{if(l.w==='n'&&l.c)q.push({t:'kt',conv:c.id,li:i,r:l.c[0],c:shuffle([...l.c]),tr:[],alt:l.alt,why:l.why,ex:l.ex})});
  FLX={talk2:true,steps:['quiz','speak'],i:0,qi:0,q,st:{},words:[],conv:c.id,started:1};FQ=null;view='v2flow';render();window.scrollTo(0,0)}
-function flHandle(d,b){const f=fl();
+function flHandle(d,b){if(REV!=null)return;if(view==='v2flow'&&['next','later','got','qnext','shaky','said'].includes(d.fl))snPush();const f=fl();
  if(d.fl==='pracend'){pracEnd();return}
  if(d.fl==='next'){f.qi++;flSave();v2flow();window.scrollTo(0,0);return}
  if(d.fl==='flip'){FC.flip=!FC.flip;if(FC.flip){const w=wd(FC.id);say(w.k,w.id)}flCard();return}
@@ -6083,7 +6102,7 @@ function opHandle(d){
 render();addFuri(document.body);
 }
 /* newer page on the server? load it (only the page; saved progress is kept) */
-(function(){const B='20261224075422';const chk=()=>{try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="nhan-build" content="(\d+)"/);if(m&&m[1]>B&&sessionStorage.getItem('nhan-upd')!==m[1]){sessionStorage.setItem('nhan-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}};setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
+(function(){const B='20261224075832';const chk=()=>{try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="nhan-build" content="(\d+)"/);if(m&&m[1]>B&&sessionStorage.getItem('nhan-upd')!==m[1]){sessionStorage.setItem('nhan-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}};setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 </script>
 </body>
 </html>
