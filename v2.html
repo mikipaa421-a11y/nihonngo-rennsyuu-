@@ -194,8 +194,8 @@ body.v2 .seg.many{gap:3px}
 .bigstamp.done{border:6px solid var(--rec);background:#fff}.bigstamp img{width:100%;height:100%;object-fit:cover}
 .bigstamp.pop{animation:stampin .28s ease-out}
 @keyframes stampin{from{transform:scale(1.6);opacity:.3}to{transform:scale(1);opacity:1}}
-.cslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stp.big{width:64px;height:64px}
+.cslots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;justify-items:center}
+.stp.big{width:70px;height:70px}
 details summary{cursor:pointer}
 .goldc{width:230px;height:230px;border-radius:50%;background:#F2C230;border:8px solid #D9A400;margin:20px auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#5A3D00;transform:rotate(-8deg)}
 .goldc.pop{animation:stampin .28s ease-out}
@@ -5637,9 +5637,9 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
  const h=c.l.map((l,i)=>l.w==='s'?`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`:l.w==='n'?`<div class="brow r"><div class="bub r">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`:bub('l',l.ja,'',false)).join('');
  app.innerHTML=`<div class="topq"><button class="icb" data-v2quit>${IC.x}</button><span style="flex:1"></span><button class="v2l" style="background:#fff;border-radius:22px;padding:0 14px;text-decoration:none" data-fl="hide">${SPK.hide?L2('Hiện câu của mình','じぶんの セリフを みせる'):L2('Che câu của mình','じぶんの セリフを かくす')}</button></div>${h}
  ${panel(`<div style="text-align:center;font-weight:700;margin-bottom:10px">${L2('Nói phần màu vàng nhé','きいろの ところを いってみよう')}</div>
- <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b sub" style="width:auto;min-height:56px;font-size:16px" data-fl="model">${L2('Nghe mẫu','おてほん')}</button>
- ${can?`<button class="icb" style="width:76px;height:76px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
- <button class="v2b sub" style="width:auto;min-height:56px;font-size:16px" data-fl="mine" ${SPK.url?'':'disabled'}>${L2('Nghe giọng mình','じぶんの こえ')}</button>`:''}</div>
+ <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25" data-fl="model">${L2('Nghe mẫu','おてほん')}</button>
+ ${can?`<button class="icb" style="width:92px;height:92px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff;box-shadow:0 0 0 7px #F6D3C4" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
+ <button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25;${SPK.url?'':'opacity:.5'}" data-fl="mine" ${SPK.url?'':'disabled'}>${L2('Nghe giọng mình','じぶんの こえ')}</button>`:''}</div>
  ${can?`<div class="small mute" style="text-align:center;margin:6px 0">${SPK.rec?L2('Đang ghi… chạm lần nữa để dừng','ろくおん ちゅう… もういちど おすと とまる'):L2('Chạm để ghi âm','さわって ろくおん')}</div>`:''}
  <button class="v2b" style="margin-top:8px" data-fl="said">${L2('Nói được rồi!','いえた！')}</button>`)}`}
 async function spkRec(){if(SPK.rec){SPK.rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
@@ -5665,7 +5665,8 @@ function flStamp(){dayFinish();const f=fl(),has=stampedToday();const left=7-S.st
  <div class="v2card" style="text-align:center;padding:20px"><div class="bigstamp done pop">${st?imgId(st.img):''}</div><div class="small" style="margin-top:8px">${st?fmtD(st.d):''}</div></div>${cardSlots()}
  ${panel(`<button class="v2b" data-fl="end">${L2('Hẹn gặp lại!','またね！')}</button>`)}`}
 const fmtD=d=>{const [y,m,dd]=d.split('-');return +dd+'/'+(+m)};
-function cardSlots(){const c=S.stamps;let h='';for(let i=0;i<7;i++){const x=c[i];h+=`<div style="text-align:center"><span class="stp big ${!x&&i===c.length&&!c.some(s=>s.d===today())?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag">${x?fmtD(x.d):i===6?L2('Đủ 7: có quà!','7つで ごほうび'):''}</div></div>`}return `<div class="v2card cslots">${h}</div>`}
+function cardSlots(){const c=S.stamps;let h='';for(let i=0;i<7;i++){const x=c[i],td=!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
+ h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！')}</div>`;return `<div class="v2card cslots">${h}</div>`}
 function flStampPress(){if(stampedToday())return;S.stamps.push({d:today(),img:stampImg(),sc:CUR,t:S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
 function v2after(){TAB='m';const f=fl(),c=f&&f.conv&&KWC.find(x=>x.id===f.conv);const c2=kwFor2(f?f.k:curDay());
