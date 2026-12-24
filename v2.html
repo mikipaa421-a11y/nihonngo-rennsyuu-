@@ -187,7 +187,7 @@ body.v2 .seg.many{gap:3px}
 .stp{width:40px;height:40px;border-radius:50%;border:2px dashed #B8C3D6;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
 .stp img{width:100%;height:100%;object-fit:cover}
 .stp.today{border-color:var(--org);border-width:3px}
-.stp:has(img){border:none}
+.stp:has(img){border:none;background:#E3EDF7}
 .bigpic img,.bp{max-width:100%;max-height:240px;border-radius:18px;object-fit:contain}
 .sp{max-width:110px;max-height:90px;border-radius:12px;object-fit:contain}
 .bigstamp{width:220px;height:220px;border-radius:50%;border:5px dashed var(--org);background:#FFF1E8;font-size:22px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;margin:0 auto;font-family:inherit}
@@ -5492,7 +5492,8 @@ const V2MAP={home:'v2home',intro:'v2open',scene:'v2scenes',set:'v2set',rec:'v2se
 const oldRender=render;
 render=function(){document.body.classList.add('v2');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();if(!document.getElementById('v2back'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
 /* room for the bottom panel = its real height, so a screen that fits does not scroll */
-function fitPad(){requestAnimationFrame(()=>{const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
+let SCROLLEND=0;
+function fitPad(){requestAnimationFrame(()=>{const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
@@ -5669,7 +5670,7 @@ function cardSlots(){const c=S.stamps;let h='';for(let i=0;i<7;i++){const x=c[i]
  h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！')}</div>`;return `<div class="v2card cslots">${h}</div>`}
 function flStampPress(){if(stampedToday())return;S.stamps.push({d:today(),img:stampImg(),sc:CUR,t:S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
-function v2after(){TAB='m';const f=fl(),c=f&&f.conv&&KWC.find(x=>x.id===f.conv);const c2=kwFor2(f?f.k:curDay());
+function v2after(){TAB='m';SCROLLEND=1;const f=fl(),c=f&&f.conv&&KWC.find(x=>x.id===f.conv);const c2=kwFor2(f?f.k:curDay());
  app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set">${IC.set}</button></div>${stampRow()}
  ${c?c.l.filter(l=>l.w!=='s').map(l=>l.w==='n'?bub('r',l.c[0]):bub('l',l.ja)).join(''):''}
  ${panel(`<div style="font-size:22px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div><div class="small" style="margin-bottom:10px">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div>
