@@ -5577,11 +5577,14 @@ function v2words(){TAB='w';v2soon(L2('Từ','ことば'))}
 const V2VIEWS={v2home:()=>{const f=S.flow;if(f&&f.d===today()&&f.done){v2after();return}v2home()},v2words,v2mem,v2flow,v2bg,v2talk,v2cards,v2scenes,v2set,v2guide,v2open};
 const V2MAP={home:'v2home',intro:'v2open',scene:'v2scenes',set:'v2set',rec:'v2set',guide:'v2guide',list:'v2words',vtable:'v2words',atable:'v2words',mat:'v2words'};
 const oldRender=render;
+{const _prac=prac;prac=function(){_prac();if(view==='prac')oldFix()}}
+{const _why=whyHtml;whyHtml=function(...a){return nm(_why(...a))}}
 render=function(){document.body.classList.add('v2');app.classList.remove('oldin');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();oldFix();if(view!=='pop'&&!document.getElementById('v2back')&&!app.querySelector('.topq'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
 /* room for the bottom panel = its real height, so a screen that fits does not scroll */
 let SCROLLEND=0;
 function fitPad(){requestAnimationFrame(()=>{applyBg();const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
+document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]');if(hb){e.stopPropagation();app.querySelectorAll('.kth').forEach(x=>x.style.display='block');hb.remove();return}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
  if(d.v2say!==undefined){say(d.v2say,d.id||null);b.classList.add('play');setTimeout(()=>b.classList.remove('play'),1500);return}
@@ -5677,7 +5680,9 @@ function flConj(){const f=fl(),ks=f.ckeys||[];if(f.qi>=ks.length){flNext();retur
  ${panel(`<button class="v2b" data-fl="next">${f.qi+1<ks.length?L2('Dạng tiếp theo','つぎの かたち'):L2('Trả lời '+youN(),youN()+'に へんじを する')}</button>`)}`}
 /* ---- questions (review + today's quiz), chat style ---- */
 function qAsk(q){const w=q.w?wd(q.w):null;
- if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),L=c.l;let h='';for(let i=0;i<q.li;i++){const l=L[i];if(l.w==='s')h+=`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;else if(l.w==='n')h+=bub('r',l.c?l.c[0]:l.ja);else h+=i===q.li-1?`<div class="brow l">${faceH()}<div class="bub l" style="font-size:28px;font-weight:700;padding:16px 20px;max-width:78%">${esc(nm(l.ja))}<span class="vi" style="font-weight:500">${esc(nm(l.vi||''))}</span></div></div>`:bub('l',l.ja,vi2()?l.vi:'',false)}
+ if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),L=c.l;let h='';for(let i=0;i<q.li;i++){const l=L[i];if(l.w==='s')h+=`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;else if(l.w==='n')h+=bub('r',l.c?l.c[0]:l.ja);else h+=i===q.li-1?`<div class="brow l">${faceH()}<div class="bub l" style="font-size:28px;font-weight:700;padding:16px 20px;max-width:78%">${esc(nm(l.ja))}${l.vi?`<span class="vi kth" style="font-weight:500;display:none">${esc(nm(l.vi))}</span>`:''}</div></div>`:`<div class="brow l"><div class="bub l">${esc(nm(l.ja))}${l.vi?`<span class="vi kth" style="display:none">${esc(nm(l.vi))}</span>`:''}</div></div>`}
+  /* user 2026-12-24: in conversation questions the Vietnamese is a hint, shown only on a tap */
+  if(L.slice(0,q.li).some(l=>l.w!=='s'&&l.w!=='n'&&l.vi))h+=`<div style="text-align:center;margin:4px 0 8px"><button class="v2l" data-vihint style="background:#fff;border-radius:22px;padding:0 16px;min-height:40px;text-decoration:none">${L2('Gợi ý: xem nghĩa','ヒント：いみを みる')}</button></div>`;
   return h}
  if(q.t==='kr')return `${q.say?bub('l',q.say,'',true):''}<div class="small">${esc(nm(q.sit||''))}</div>`;
  if(q.t==='c')return `<div class="small mute">${L2('Chọn dạng đúng','ただしい かたちを えらぶ')}</div><div class="v2card"><div style="font-size:24px;line-height:1.5">${blankH(q.s)}</div><div class="small mute">${esc(nm(q.sit||''))}</div></div>`;
@@ -5702,7 +5707,7 @@ function flPrev(){if(view==='pop'&&POP){if(POPV==null){if(POP.i>0){POPV=POP.i-1;
  if(s==='new'||s==='conj'){if(f.qi>0){f.qi--;flSave();v2flow();return}return stepBack(f)}
  if(s==='card'){if(f.cdone&&f.cdone.length){const id=f.cdone.pop();f.cq=(f.cq||[]).filter(x=>x!==id);f.cq.unshift(id);FC=null;flSave();flCard();return}return stepBack(f)}
  return stepBack(f)}
-function stepBack(f){if(FLX){const t=FLX.talk2;FLX=null;view=t?'v2home':'v2words';render();return}if(!f||f.i===0){view='v2home';render();return}
+function stepBack(f){if(FLX&&!(FLX.talk2&&FLX.i>0)){const t=FLX.talk2;FLX=null;view=t?'v2home':'v2words';render();return}if(!f||f.i===0){view='v2home';render();return}
  let j=f.i-1;while(j>0&&f.steps[j]==='pop')j--;const p=f.steps[j];
  if(p==='quiz'||p==='rev'){if(f.hist&&f.hist.length){PEEK=f.hist.length-1;view='v2flow';flQuestion()}return}
  f.i=j;view='v2flow';
@@ -5756,11 +5761,12 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
  <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25" data-fl="model">${L2('Nghe mẫu','おてほん')}</button>
  ${can?`<button class="icb" style="width:92px;height:92px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff;box-shadow:0 0 0 7px #F6D3C4" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
  <button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25;${SPK.url?'':'opacity:.5'}" data-fl="mine" ${SPK.url?'':'disabled'}>${L2('Nghe giọng mình','じぶんの こえ')}</button>`:''}</div>
- ${can?`<div class="small mute" style="text-align:center;margin:6px 0">${SPK.rec?L2('Đang ghi… chạm lần nữa để dừng','ろくおん ちゅう… もういちど おすと とまる'):L2('Chạm để ghi âm','さわって ろくおん')}</div>`:''}
+ ${SPK.err?`<div class="small" style="text-align:center;margin:6px 0;color:var(--ng);font-weight:700">${L2('Không ghi âm được. Hãy cho phép dùng micro (Cài đặt → Safari → Micro) rồi thử lại.','ろくおん できなかったよ。マイクを つかえるように して（せってい → Safari → マイク）、もういちど おしてね。')}</div>`:''}${can?`<div class="small mute" style="text-align:center;margin:6px 0">${SPK.rec?L2('Đang ghi… chạm lần nữa để dừng','ろくおん ちゅう… もういちど おすと とまる'):L2('Chạm để ghi âm','さわって ろくおん')}</div>`:''}
  <button class="v2b" style="margin-top:8px" data-fl="said">${L2('Nói được rồi!','いえた！')}</button>`)}`}
-async function spkRec(){if(SPK.rec){SPK.rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
- mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.rec=null;if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
- mr.start();SPK.rec=mr;flSpeak()}catch(e){SPK.rec=null;flSpeak()}}
+const ASES=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());ASES('ambient');SPK.rec=null;if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
+ mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
 function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));stopSay();speakLines(lines)}
 async function spkSaid(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
  if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
