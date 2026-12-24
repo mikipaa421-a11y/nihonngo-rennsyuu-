@@ -5433,7 +5433,7 @@ const FACE='hi_otokonoko';
 const faceH=()=>`<span class="face">${imgId(FACE).replace('<img ','<img class="face" ')}</span>`;
 const youN=()=>esc((S.you.n||'たなか')+(S.you.h||''));const meN=()=>esc((S.me.n||'グエン')+(S.me.h||''));
 /* names: text only, never HTML. Default names in the data are たなかさん / グエンさん. */
-function nm(s){return String(s==null?'':s).replace(/たなかさん/g,(S.you.n||'たなか')+(S.you.h||'')).replace(/グエンさん/g,(S.me.n||'グエン')+(S.me.h||'')).replace(/Tanaka/g,S.you.n&&S.you.n!=='たなか'?S.you.n:'Tanaka').replace(/Nguyễn/g,S.me.n&&S.me.n!=='グエン'?S.me.n:'Nguyễn')}
+function nm(s){return String(s==null?'':s).replace(/たなかさん/g,(S.you.n||'たなか')+(S.you.h||'')).replace(/グエンさん/g,(S.me.n||'グエン')+(S.me.h||'')).replace(/グエン(?=「)/g,S.me.n||'グエン').replace(/たなかさん(?=「)/g,(S.you.n||'たなか')+(S.you.h||'')).replace(/Tanaka/g,S.you.n&&S.you.n!=='たなか'?S.you.n:'Tanaka').replace(/Nguyễn/g,S.me.n&&S.me.n!=='グエン'?S.me.n:'Nguyễn')}
 const spkB=(txt,id,cls)=>`<button class="icb ${cls||'f'}" data-v2say="${esc(txt)}" ${id?`data-id="${id}"`:''} aria-label="${L2('Nghe','きく')}">${IC.spk}</button>`;
 function bub(side,txt,sub,face){const b=`<div class="bub ${side}">${esc(nm(txt))}${sub?`<span class="vi">${esc(nm(sub))}</span>`:''}</div>`;return `<div class="brow ${side}">${face&&side==='l'?faceH():''}${b}</div>`}
 function panel(html){return `<div class="panel"><div class="in">${html}</div></div>`}
