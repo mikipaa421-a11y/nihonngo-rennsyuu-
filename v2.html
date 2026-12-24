@@ -138,7 +138,12 @@ body.v2 header{display:none}
 body.v2 #app{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 190px);box-sizing:border-box}
 html,body{overscroll-behavior-y:none}html.lock,html.lock body{overflow:hidden;height:100%}
 body.v2::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40}
-.v2b.gold+.tabs3{margin-top:16px}
+.v2b.gold+.tabs3,.v2b+.tabs3{margin-top:16px}
+html body.v2.hasbg{background-color:transparent!important}
+body.v2.hasbg::after{content:'';position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;background-image:var(--bgimg);background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+body.v2.hasbg::before{background:rgba(255,255,255,.72)}
+body.hasbg .onbg{background:rgba(255,255,255,.82);border-radius:18px;padding:4px 10px}
+body.hasbg .topq .icb:not(.f):not(.n):not(.y),body.hasbg .topq .v2l{background:rgba(255,255,255,.85)}
 u.newu{text-decoration:underline dotted var(--org) 3px;text-underline-offset:6px}
 .mhint{position:fixed;left:20px;right:20px;max-width:390px;margin:0 auto;z-index:60;background:var(--navy);color:#fff;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(31,42,90,.25)}
 body.v2 button,body.v2 .bub,body.v2 .chs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:inherit}
@@ -199,6 +204,24 @@ body.v2 .seg.many{gap:3px}
 details summary{cursor:pointer}
 .goldc{width:230px;height:230px;border-radius:50%;background:#F2C230;border:8px solid #D9A400;margin:20px auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#5A3D00;transform:rotate(-8deg)}
 .goldc.pop{animation:stampin .28s ease-out}
+
+.blank{display:inline-block;width:5em;height:1em;border-bottom:3px solid var(--navy);vertical-align:-2px;margin:0 2px}
+
+/* fix A4: the × and the progress stay at the top of the screen */
+body.v2 .topq{position:sticky;top:env(safe-area-inset-top);z-index:30;background:var(--bg);padding:8px 0;margin-top:-8px}
+body.v2.hasbg .topq{background:transparent}
+
+/* old screens shown inside v2 (station practice): same look as the rest */
+body.v2 #app.oldin .box{background:#fff;border:none;border-radius:22px;padding:14px 16px;margin:10px 0}
+body.v2 #app.oldin .choices{display:flex;flex-direction:column;gap:10px}
+body.v2 #app.oldin .choices button{min-height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
+body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;background:var(--navy);color:#fff;font:inherit;font-size:18px;font-weight:700;padding:0 22px;width:100%}
+
+/* fix C27: small iPhones (320px) */
+.stp.big{width:min(70px,100%);height:auto;aspect-ratio:1}
+.tabs3 button{padding:0 12px}
+.pill2 button{white-space:normal;line-height:1.2;padding:4px 8px}
+@media (max-width:360px){body.v2 #app{padding-left:14px;padding-right:14px}.panel .in{padding-left:14px;padding-right:14px}.v2b{font-size:18px}body.v2 h2{font-size:24px}}
 
 </style>
 </head>
@@ -5429,12 +5452,74 @@ if(S.cur&&SC[S.cur])CUR=S.cur;
 S.order=S.order||{};if(!S.order.date){S.order.date=['d_hima','d_eiga','d_miru','d_iku','d_au','d_matsu','d_taberu','d_nomu','d_kau','d_kaeru','d_mise','d_issho','d_date','d_doko','d_itsu','d_mattete']}
 /* conversations follow that order: day 1 = date1 (あした、ひま？), day 2 = dd0 */
 (()=>{const g=id=>KWC.find(c=>c.id===id);const a=g('date1'),b=g('dd0'),a2=g('dd1b'),b2=g('dd0b');if(a&&b){a.day=0;b.day=1}if(a2&&b2){a2.day=0;b2.day=1}})();
+/* date day 6 had only a made-up conversation; this one is written for it (2026-12-24, fix list A6) */
+if(!KWC.find(c=>c.id==='dd5'))KWC.push({id:'dd5',sc:'date',day:5,ja:'まちあわせ',vi:'Hẹn gặp',l:[
+ {w:'y',ja:'あした、まちあわせ どこに する？',vi:'Mai hẹn gặp ở đâu?'},
+ {w:'n',c:['えきの まえは どう？','えきの まえでした。','まちあわせを たべる。','どこですか ください。'],vi:'Trước nhà ga thì sao?',ex:['まえ = phía trước. 〜は どう？ = ~ thì sao?','「〜の まえ」「〜は どう？」'],
+  why:{'えきの まえでした。':['"Đã là trước ga." ở thì quá khứ. Anh ấy hỏi về ngày mai, nên đề nghị bằng "〜は どう？".','あしたの ことに「でした」は へん。'],'まちあわせを たべる。':['"Ăn cuộc hẹn." vô nghĩa: まちあわせ là việc hẹn gặp, không ăn được.','いみが へん。'],'どこですか ください。':['Sai ngữ pháp: "ください" không đi sau câu hỏi "どこですか".','「〜ですか ください」は いわない。']}},
+ {w:'y',ja:'ごめん、10ぷん おくれる！',vi:'Xin lỗi, anh trễ 10 phút!'},
+ {w:'n',c:['だいじょうぶ！ まってるね。','おくれて ください。','はやく おくれて！','10ぷんでした。'],vi:'Không sao! Em đợi nhé.',ex:['まってる = đang đợi.','「まってるね」'],
+  why:{'おくれて ください。':['"Xin hãy đến trễ." là nhờ anh ấy đến trễ, nghĩa sai.','おくれる ことを たのんで いる。'],'はやく おくれて！':['"Mau đến trễ đi!" mâu thuẫn, không có nghĩa.','いみが へん。'],'10ぷんでした。':['"Đã là 10 phút." không đáp lại lời xin lỗi.','こたえに なって いない。']}},
+ {w:'y',ja:'いま ついた！ どこ？',vi:'Anh tới rồi! Em ở đâu?'},
+ {w:'n',c:['かいさつの まえに いるよ！','かいさつの まえに あるよ！','かいさつに いきました か。','まえで ください。'],vi:'Em ở trước cửa soát vé!',ex:['〜に いる = đang ở ~ (người).','ひとは「いる」'],
+  why:{'かいさつの まえに あるよ！':['"ある" dùng cho đồ vật. Người (em) thì dùng "いる".','ひとには「いる」。'],'かいさつに いきました か。':['"Đã đi đến cửa soát vé chưa?" là câu hỏi, không nói em đang ở đâu.','しつもんに なって いる。'],'まえで ください。':['Sai ngữ pháp: "ください" không đi sau "まえで".','「まえで ください」は いわない。']}},
+ {w:'y',ja:'あえて うれしい！',vi:'Gặp được em vui quá!'},
+ {w:'n',c:['わたしも！ きょう たのしみ！','たのしみでした。','うれしくない。','あいません。'],vi:'Em cũng vậy! Hôm nay mong quá!',ex:['わたしも = em cũng. たのしみ = mong chờ.','「わたしも」「たのしみ」'],
+  why:{'たのしみでした。':['"Đã mong chờ." ở thì quá khứ, nghe như buổi hẹn đã xong.','「でした」は おわった こと。'],'うれしくない。':['"Không vui." làm anh ấy buồn, ngược ý.','はんたいの きもち。'],'あいません。':['"Không gặp." vô nghĩa khi hai người đã gặp nhau.','いみが へん。']}}]});
+/* a made-up conversation (auto) is not in KWC: put it there so questions and "speak" can find it */
+function regConv(c){if(c&&!KWC.find(x=>x.id===c.id))KWC.push(c);return c}
+if(S.flow&&S.flow.conv&&!KWC.find(x=>x.id===S.flow.conv)){const c=kwFor(S.flow.k);if(c&&c.id===S.flow.conv)regConv(c)}
+/* fix A8: the plain form is "ふつうに いう"; the big word and the example follow the chosen way of talking */
+(()=>{const m=CF.find(x=>x[0]==='masu');if(m){m[1]='Nói bình thường';m[2]='ふつうに いう'}})();
+/* ---- every sound goes through here (fix A5, B9, B10) ----
+   One Audio element, reused. A new sound first stops the old one and any speech.
+   The same sound asked again within 1 second is ignored (iPhone played new words twice).
+   Speaker names are never read: in 「…」 sentences only the lines inside the brackets are read, one by one. */
+if(S.sfx===undefined)S.sfx=true;
+/* follow the phone's silent switch: no sound in silent mode (user OK 2026-12-24) */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+const AU=new Audio();AU.preload='auto';let SAYLAST={k:'',t:0},SAYT=null,SFXEND=0,SAYGEN=0;
+function stopSay(){clearTimeout(SAYT);SAYGEN++;try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function spokenLines(t){t=String(t==null?'':t).replace(/〜/g,'').replace(/[↗↘]/g,'');const q=[...t.matchAll(/「([^」]*)」/g)].map(m=>m[1]);return (q.length?q:[t]).map(x=>nm(x).trim()).filter(Boolean)}
+function speakLines(ls){const gen=++SAYGEN;let i=0;const nx=()=>{if(gen!==SAYGEN||i>=ls.length)return;const txt=ls[i++];let done=false;const fin=()=>{if(done)return;done=true;SAYT=setTimeout(nx,350)};
+ try{if(window.speechSynthesis&&(jaVoice||!TTS)){const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;if(/[？?]$/.test(txt))u.pitch=1.4;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);return}}catch(e){}
+ if(TTS){TTS.speak(txt,{language:'ja',rate:.85}).then(fin).catch(fin)}};nx()}
+say=function(text,id){const ls=spokenLines(text);const key=(id||'')+'|'+ls.join('/');const now=Date.now();if(key===SAYLAST.k&&now-SAYLAST.t<1000)return;SAYLAST={k:key,t:now};stopSay();const gen=SAYGEN;
+ const go=()=>{if(gen!==SAYGEN)return;if(id&&REC[id]){try{AU.src=REC[id];const p=AU.play();if(p&&p.catch)p.catch(()=>speakLines(ls))}catch(e){speakLines(ls)}}else speakLines(ls)};
+ const wait=SFXEND-now;if(wait>0)SAYT=setTimeout(go,wait);else go();muteHint()};
+/* short sounds made here with Web Audio (no files). Softer than the voice. */
+let ACX=null;
+function sfx(kind){if(!S.sfx)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){return}
+ const plan={ok:[[660,0,.12],[880,.13,.16]],close:[[784,0,.2]],ng:[[247,0,.26]],stamp:[[520,0,.12,330]]}[kind];if(!plan)return;const t0=ACX.currentTime+.01;let end=0;
+ plan.forEach(([f,st,du,f2])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=kind==='ng'?'sine':'triangle';o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);
+  g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(kind==='ng'?.12:.14,t0+st+.015);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g);g.connect(ACX.destination);o.start(t0+st);o.stop(t0+st+du+.02);end=Math.max(end,st+du)});
+ SFXEND=Date.now()+Math.round(end*1000)+80}
+/* a word as a one-line heading: never breaks, smaller when long (fix B16) */
+const headW=(t,max)=>{t=String(t);const n=[...t].length;const px=Math.max(18,Math.min(max||30,Math.floor(260/Math.max(1,n))));return `<div style="white-space:nowrap;font-size:${px}px;font-weight:800;line-height:1.25">${esc(t)}</div>`};
+function oldFix(){app.classList.add('oldin');
+ app.querySelectorAll('button').forEach(b=>{if(/🔊/.test(b.innerHTML)){const t=b.textContent.replace(/🔊/g,'').trim();if(!t){b.className='icb f';b.innerHTML=IC.spk}else{b.innerHTML=b.innerHTML.replace(/<i>🔊<\/i>|🔊/g,'')+`<span class="icb f" style="width:32px;height:32px;margin-left:6px;vertical-align:middle">${IC.spk.replace('<svg','<svg width="18" height="18"')}</span>`}}});
+ if(view==='prac'&&CUR==='train'&&typeof P!=='undefined'&&P){const h2=app.querySelector('h2');[...app.children].forEach(el=>{if(el===h2||el.matches('button[data-go]')||el.classList.contains('seg'))el.remove()});
+  app.insertAdjacentHTML('afterbegin',topQ(P.step,PSTEPS.length-1));
+  app.querySelectorAll('.mission').forEach(m=>{const t=m.innerHTML;m.outerHTML=`<div class="brow l" style="margin-bottom:8px">${faceH()}<div class="bub l" style="font-size:18px">${t}</div></div>`})}}
+/* C20: meanings start with a small letter (a capital gave the answer away); names and LINE-like words stay */
+const VI_KEEP=/^(Google|Kintetsu|Matsusaka|Nhật Bản|Việt Nam|Tết|Tanaka|Nguyễn|Châu|Trung Quốc|Hàn Quốc|Mỹ|Thái Lan|Pháp(?! luật)|Đức(?=$| |,)|Úc(?=$| |,)|Tokyo|Osaka|Kyoto|Nagoya)/;
+const lcVi=s=>{s=String(s||'');const t=s.split(/[ ,(;:!?.…]/)[0];if(!t||VI_KEEP.test(s)||(t.match(/[A-ZĐÂÊÔƠƯĂ]/g)||[]).length>=2)return s;return s.charAt(0).toLocaleLowerCase('vi')+s.slice(1)};
+(W_ALL||W).forEach(w=>{w.vi=lcVi(w.vi)});
+/* C21: made-up words (びま, いぐ) only in "listen and choose"; other questions use real words of the same kind, learned ones first */
+const isRealK=k=>(W_ALL||W).some(x=>kn(x)===k);
+function realOthers(w,n,have){const same=x=>x.id!==w.id&&x.p===w.p&&!RETIRED.has(x.id);const k0=kn(w);const out=[];
+ const pools=[shuffle(Object.keys(S.words||{}).map(wd).filter(x=>x&&same(x))),shuffle(W.filter(x=>same(x)&&x.sc===w.sc)),shuffle(W.filter(same)),shuffle(W.filter(x=>x.id!==w.id))];
+ for(const p of pools)for(const x of p){const k=kn(x);if(k!==k0&&!out.includes(k)&&!(have||[]).includes(k))out.push(k);if(out.length>=n)return out}return out}
+function fixChoices(q){if(!q||q.k==='audio'||!q.w)return q;const w=wd(q.w);if(!w)return q;
+ if(q.k==='vi2ja'||q.k==='pic'){const r=kn(w);return {...q,r,c:shuffle([r,...realOthers(w,3)]),tr:[]}}
+ if(q.k==='fill'){const fake=x=>!isRealK(x)&&x!==q.r&&!/[ 　。、]/.test(x);const keep=q.c.filter(x=>!fake(x));const add=realOthers(w,q.c.length-keep.length,keep);return {...q,c:shuffle([...keep,...add]),tr:(q.tr||[]).filter(x=>keep.includes(x))}}
+ return q}
 let NOAU=false,LASTBTN=null;
 const whyNoHead=q=>whyHtml(q).replace(/<div class="small mute">[^<]*<\/div>/,'');
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b)LASTBTN=b},true);
 /* first press of a sound button: one small hint next to it (user's own words) */
 muteHint=function(){const k=PFX+'-mute-hint';try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
- const d=document.createElement('div');d.className='mhint';d.textContent=L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng.','きこえない ときは、しょうおんモードを オフにして、おとを 大（おお）きく してね。');
+ const d=document.createElement('div');d.className='mhint';d.textContent=L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng.','きこえない ときは、しょうおんモードを オフにして、おとを おおきく してね。');
  const r=LASTBTN&&document.body.contains(LASTBTN)?LASTBTN.getBoundingClientRect():null;let top=r?r.bottom+8:80;if(top>innerHeight-120&&r)top=Math.max(20,r.top-96);d.style.top=top+'px';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),8000)};
 const IC={
  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -5452,12 +5537,14 @@ const FACE='hi_otokonoko';
 const faceH=()=>`<span class="face">${imgId(FACE).replace('<img ','<img class="face" ')}</span>`;
 const youN=()=>esc((S.you.n||'たなか')+(S.you.h||''));const meN=()=>esc((S.me.n||'グエン')+(S.me.h||''));
 /* names: text only, never HTML. Default names in the data are たなかさん / グエンさん. */
-function nm(s){return String(s==null?'':s).replace(/たなかさん/g,(S.you.n||'たなか')+(S.you.h||'')).replace(/グエンさん/g,(S.me.n||'グエン')+(S.me.h||'')).replace(/グエン(?=「)/g,S.me.n||'グエン').replace(/たなかさん(?=「)/g,(S.you.n||'たなか')+(S.you.h||'')).replace(/Tanaka/g,S.you.n&&S.you.n!=='たなか'?S.you.n:'Tanaka').replace(/Nguyễn/g,S.me.n&&S.me.n!=='グエン'?S.me.n:'Nguyễn')}
+/* fix C18: "グエン" without さん changes too, to the chosen name and way of calling */
+function nm(s){const Y=(S.you.n||'たなか')+(S.you.h||''),M=(S.me.n||'グエン')+(S.me.h||'');return String(s==null?'':s).replace(/たなか(さん)?|グエン(さん)?/g,x=>x.startsWith('たなか')?'\u0001Y':'\u0001M').replace(/\u0001Y/g,Y).replace(/\u0001M/g,M).replace(/Tanaka/g,S.you.n&&S.you.n!=='たなか'?S.you.n:'Tanaka').replace(/Nguyễn/g,S.me.n&&S.me.n!=='グエン'?S.me.n:'Nguyễn')}
 const spkB=(txt,id,cls)=>`<button class="icb ${cls||'f'}" data-v2say="${esc(txt)}" ${id?`data-id="${id}"`:''} aria-label="${L2('Nghe','きく')}">${IC.spk}</button>`;
 function bub(side,txt,sub,face){const b=`<div class="bub ${side}">${esc(nm(txt))}${sub?`<span class="vi">${esc(nm(sub))}</span>`:''}</div>`;return `<div class="brow ${side}">${face&&side==='l'?faceH():''}${b}</div>`}
 function panel(html){return `<div class="panel"><div class="in">${html}</div></div>`}
 function tabs3(){return `<div class="tabs3">${[['m',L2('Tin nhắn','メッセージ')],['w',L2('Từ','ことば')],['k',L2('Kỷ niệm','おもいで')]].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</div>`}
-function topQ(done,total){return `<div class="topq"><button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button>${segBar(done,total)}</div>`}
+/* top row on every study screen: ‹ back on the left, progress, × stop on the right (fix B11) */
+function topQ(done,total){return `<div class="topq"><button class="icb" data-v2prev aria-label="${L2('Quay lại','もどる')}">${IC.back}</button>${total!=null?segBar(done,total):'<span style="flex:1"></span>'}<button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button></div>`}
 /* today's message: first line of today's conversation spoken by the partner */
 function todayConv(){const k=curDay();return kwFor(Math.min(k,courseDays().length-1))}
 /* the forms of a word that can show up in a sentence (verbs: いく → いかない, いって, いこう …) */
@@ -5477,34 +5564,37 @@ function todayMsg(){const c=todayConv();const ok=t=>t&&msgHits(nm(t)).length;
 function ulNew(txt){const t=nm(txt);const hs=msgHits(t).sort((a,b)=>a[0]-b[0]);let h='',p=0;for(const [a,b] of hs){if(a<p)continue;h+=esc(t.slice(p,a))+`<u class="newu">${esc(t.slice(a,b))}</u>`;p=b}return h+esc(t.slice(p))}
 function stampRow(){const card=S.stamps;const done=card.some(x=>x.d===today());let h='';for(let i=0;i<7;i++){const x=card[i];h+=x?`<span class="stp">${imgId(x.img)}</span>`:(!done&&i===card.length?'<span class="stp today"></span>':'<span class="stp"></span>')}return `<div class="stamps">${h}</div>`}
 function v2home(){TAB='m';const m=todayMsg(),k=curDay(),n=courseDays().length;const fin=S.flow&&S.flow.d===today()&&S.flow.done;
- app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
- ${stampRow()}
+ app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row onbg" style="padding-left:4px">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
+ <div data-v2go="cards" style="cursor:pointer">${stampRow()}</div>
  ${S.lastReply?`<div class="brow r">${`<div class="bub r">${esc(nm(S.lastReply))}</div>`}</div>`:''}
- <div class="v2tag" style="text-align:center;margin:6px 0">${L2('Hôm nay','きょう')}</div>
+ <div style="text-align:center;margin:6px 0"><span class="v2tag onbg">${L2('Hôm nay','きょう')}</span></div>
  <div class="brow l"><div class="bub l" style="font-size:24px;max-width:88%">${ulNew(m.ja)}<div style="margin-top:10px"><button class="v2l" style="text-decoration:none;background:var(--soft);border-radius:22px;padding:0 14px;display:inline-flex;gap:6px;align-items:center" data-v2say="${esc(nm(m.ja))}">${IC.spk.replace('<svg','<svg width="18" height="18"')} ${L2('Nghe tin nhắn','きく')}</button></div></div></div>
  ${panel(`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><span class="small">${L2('Học 5 từ để trả lời','ことばを 5つ おぼえて へんじを しよう')}</span><button class="v2l" data-v2go="scenes">${L2('Đổi chủ đề','ばめんを かえる')}</button></div>
- <button class="v2b" data-v2start>${S.flow&&S.flow.d===today()&&(S.flow.i>0||S.flow.qi>0)&&!fin?L2('Tiếp tục','つづける'):L2('Bắt đầu · 12 phút','はじめる・12ふん')}</button>
- <button class="v2b gold" style="margin-top:10px" data-v2go="gold">${L2('Mình đã dùng ngoài đời!','ほんとうに つかった！')}</button>${tabs3()}`)}`}
+ <button class="v2b" data-v2start>${S.flow&&S.flow.d===today()&&(S.flow.i>0||S.flow.qi>0)&&!fin?L2('Tiếp tục','つづける'):L2('Bắt đầu · 12 phút','はじめる・12ふん')}</button>${tabs3()}`)}`}
 function v2soon(title){app.innerHTML=`<h2>${title}</h2><div class="v2card">${L2('Phần này đang được làm.','ここは いま つくって いる ところ。')}</div>${panel(tabs3())}`}
 function v2words(){TAB='w';v2soon(L2('Từ','ことば'))}
-const V2VIEWS={v2home:()=>{const f=S.flow;if(f&&f.d===today()&&f.done){v2after();return}v2home()},v2words,v2mem,v2flow,v2bg,v2gold,v2scenes,v2set,v2guide,v2open};
+const V2VIEWS={v2home:()=>{const f=S.flow;if(f&&f.d===today()&&f.done){v2after();return}v2home()},v2words,v2mem,v2flow,v2bg,v2talk,v2cards,v2scenes,v2set,v2guide,v2open};
 const V2MAP={home:'v2home',intro:'v2open',scene:'v2scenes',set:'v2set',rec:'v2set',guide:'v2guide',list:'v2words',vtable:'v2words',atable:'v2words',mat:'v2words'};
 const oldRender=render;
-render=function(){document.body.classList.add('v2');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();if(!document.getElementById('v2back'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
+render=function(){document.body.classList.add('v2');app.classList.remove('oldin');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();oldFix();if(view!=='pop'&&!document.getElementById('v2back')&&!app.querySelector('.topq'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
 /* room for the bottom panel = its real height, so a screen that fits does not scroll */
 let SCROLLEND=0;
-function fitPad(){requestAnimationFrame(()=>{const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
+function fitPad(){requestAnimationFrame(()=>{applyBg();const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
  if(d.v2say!==undefined){say(d.v2say,d.id||null);b.classList.add('play');setTimeout(()=>b.classList.remove('play'),1500);return}
- if(d.v2go){if(d.v2go==='drill10'){view='drill';sub=null;render();return}if(d.v2go==='talk2'){const c=kwFor2(S.flow?S.flow.k:curDay());if(c){kwStart(c.id);view='kw';render()}return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',gold:'v2gold',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
+ if(d.v2go){if(d.v2go==='drill10'){startPrac();return}if(d.v2go==='talk2'){startTalk2();return}if(d.v2go==='todaytalk'){view='v2talk';render();window.scrollTo(0,0);return}if(d.v2go==='cards'){CSEL=null;view='v2cards';render();window.scrollTo(0,0);return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
  if(rwHandle(d)||wHandle(d)||setHandle(d)||opHandle(d))return;
+ if(d.matg!==undefined){e.stopPropagation();MATsel=d.matg;wGroups();return}
+ if(d.v2prev!==undefined){if(view==='prac'){if(P&&P.step>0){P.step--;render()}else{SCOPEN='train';view='v2scenes';render()}window.scrollTo(0,0);return}flPrev();window.scrollTo(0,0);return}
+ if(d.v2peeknext!==undefined){const f=fl();if(f&&f.hist&&PEEK!=null&&PEEK<f.hist.length-1){PEEK++;flQuestion()}else{PEEK=null;if(view==='pop')pop();else v2flow()}window.scrollTo(0,0);return}
+ if(d.ppn!==undefined){if(POPV!=null){POPV++;if(POPV>=POP.i)POPV=null}pop();return}
  if(d.noau!==undefined){NOAU=true;if(view==='pop'&&POP){const q=POP.qs[POP.i];POP.qs[POP.i]=popQ(wd(q.w));pop();return}const f=fl(),q=f&&f.q&&f.q[f.qi];if(q&&q.w){f.q[f.qi]=wQ(wd(q.w));FQ=null;if(!FLX)flSave();flQuestion()}return}
- if(d.v2start!==undefined){startFlow();return}
+ if(d.v2start!==undefined){PEEK=null;POPV=null;startFlow();return}
  if(d.fa!==undefined){flAnswer(d.fa);return}
  if(d.fl){flHandle(d,b);return}
- if(d.v2quit!==undefined){if(FLX){FLX=null;view='v2home';render();return}if(view==='pop'){POP=null;const f=S.flow;if(f){f.i++;flSave()}}view='v2home';render();return}
+ if(d.v2quit!==undefined){PEEK=null;POPV=null;if(FLX){FLX=null;view='v2home';render();return}if(view==='pop'){POP=null;const f=S.flow;if(f){f.i++;flSave()}}view='v2home';render();return}
 },true);
 
 /* ===== v2 daily flow (screens 8-18) ===== */
@@ -5516,7 +5606,8 @@ function revItems(){const d=courseDays(),k=curDay(),todays=new Set(d[k]||[]);con
  dueConj().forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
  kwDue().forEach(key=>its.push({t:'kr',key,due:KWS.t[key].due}));
  its.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);return its.slice(0,FL_REV_MAX)}
-function wQ(w,kinds){kinds=kinds||['fill','ja2vi','vi2ja','audio','pic'];if(NOAU)kinds=kinds.filter(k=>k!=='audio');if(!kinds.length)kinds=['ja2vi'];let k=kinds[Math.floor(Math.random()*kinds.length)];const q0=Q.find(q=>q.w===w.id);
+function wQ(w,kinds){return fixChoices(wQ0(w,kinds))}
+function wQ0(w,kinds){kinds=kinds||['fill','ja2vi','vi2ja','audio','pic'];if(NOAU)kinds=kinds.filter(k=>k!=='audio');if(!kinds.length)kinds=['ja2vi'];let k=kinds[Math.floor(Math.random()*kinds.length)];const q0=Q.find(q=>q.w===w.id);
  if(k==='fill'&&!q0)k='ja2vi';if(k==='pic'&&!w.img)k=q0?'fill':'vi2ja';
  if(k==='fill')return {t:'w',k,w:w.id,r:q0.c[0],c:shuffle([...q0.c]),tr:q0.tr||[],alt:q0.alt,s:q0.s,svi:q0.vi};
  if(k==='ja2vi')return {t:'w',k,w:w.id,r:w.vi,c:shuffle([w.vi,...pickOthers(w,3,x=>x.vi)]),tr:[]};
@@ -5529,7 +5620,7 @@ function startFlow(){const k=curDay(),d=courseDays(),n=d.length;
  const rev=revItems();if(rev.length){steps.push('rev');f.rq=rev.map(itemQ)}
  if(k<n){f.words=dayWords(k);steps.push('new','card');f.ckeys=(dayConjs(k)||[]).slice(0,S.conjN);if(k>=1&&f.ckeys.length)steps.push('conj');steps.push('quiz')}
  else{f.words=[];steps.push('quiz')}
- const c=kwFor(Math.min(k,n-1));if(c&&k<n){f.conv=c.id;steps.push('speak')}
+ const c=regConv(kwFor(Math.min(k,n-1)));if(c&&k<n){f.conv=c.id;steps.push('speak')}
  steps.push('stamp');S.flow=f;flSave();flGo()}
 function flStepStart(){const f=fl(),s=f.steps[f.i];f.qi=0;
  if(s==='quiz'){const qs=[];if(f.words.length){f.words.map(wd).filter(Boolean).forEach(w=>qs.push(wQ(w,['fill','pic','audio','ja2vi'])))}else{shuffle(Object.keys(S.learned).filter(id=>wd(id)&&W.some(x=>x.id===id&&x.sc===CUR))).slice(0,10).forEach(id=>qs.push(wQ(wd(id))))}
@@ -5537,9 +5628,9 @@ function flStepStart(){const f=fl(),s=f.steps[f.i];f.qi=0;
   const c=f.conv&&KWC.find(x=>x.id===f.conv);if(c)c.l.forEach((l,i)=>{if(l.w==='n'&&l.c)qs.push({t:'kt',conv:c.id,li:i,r:l.c[0],c:shuffle([...l.c]),tr:[],alt:l.alt,why:l.why,ex:l.ex})});
   f.q=qs;f.st={}}
  if(s==='rev')f.q=f.rq||[];
- if(s==='card'){f.cq=[...f.words]}
+ if(s==='card'){f.cq=[...f.words];f.cdone=[]}
  flSave()}
-function flNext(){const f=fl();if(f.practice){pracEnd();return}f.i++;f.qi=0;FQ=null;if(f.i<f.steps.length)flStepStart();flSave();flGo()}
+function flNext(){const f=fl();if(f.practice){pracEnd();return}if(f.cardsOnly){FLX=null;view='v2words';render();window.scrollTo(0,0);return}f.i++;f.qi=0;FQ=null;if(f.i<f.steps.length)flStepStart();flSave();flGo()}
 function flGo(){const f=fl();if(!f){view='v2home';render();return}if(f.i===0&&f.qi===0&&!f.started){f.started=1;flStepStart()}
  if(f.i>=f.steps.length){view='v2home';render();return}view='v2flow';render();window.scrollTo(0,0)}
 function v2flow(){const f=fl();if(!f||f.i>=f.steps.length){v2home();return}const s=f.steps[f.i];
@@ -5557,7 +5648,9 @@ function flNew(){const f=fl(),ids=f.words;if(f.qi>=ids.length){flNext();return}c
  <div style="font-size:20px">${esc(w.vi)}</div>${homoNote(w)}${multiNote(w)}<div style="margin-top:10px">${spkB(w.k,w.id,'y')}</div></div>
  ${use?`<div class="small mute">${has?L2(youN()+' vừa nói:',youN()+'が いった ことば'):who==='n'?L2('Bạn sẽ dùng khi trả lời:','へんじで つかうよ'):L2('Ví dụ:','れい：')}</div><div class="brow ${who==='n'?'r':'l'}"><div class="bub ${who==='n'?'r':'l'}">${ulW(use.ja)}<span class="vi">${esc(nm(use.vi||''))}</span></div></div>`:''}
  ${panel(`<button class="v2b" data-fl="next">${f.qi+1<ids.length?L2('Từ tiếp theo','つぎの ことば'):L2('Tiếp','つぎへ')}</button>`)}`;
- setTimeout(()=>{try{say(w.k,w.id)}catch(e){}},250)}
+ /* sound right away, inside the press that opened this word; only once per word (fix A5) */
+ const nk=f.d+':'+f.i+':'+f.qi+':'+w.id;if(NEWSAID!==nk){NEWSAID=nk;try{say(w.k,w.id)}catch(e){}}}
+let NEWSAID='';
 /* ---- cards ---- */
 let FC=null;
 function flCard(){const f=fl();if(!f.cq||!f.cq.length){flNext();return}const id=f.cq[0],w=wd(id);const tot=f.words.length,done=Math.max(0,tot-f.cq.length);
@@ -5571,11 +5664,11 @@ function flCard(){const f=fl();if(!f.cq||!f.cq.length){flNext();return}const id=
 /* ---- conjugation: one form per screen ---- */
 function conjInfo(key,pol){const [d,fk]=key.split('|');
  if(isAdjKey(key)){const a=adjInfo(d.slice(2)),c=aconj(a.ja,a.p),f=AF.find(x=>x[0]===fk);return {base:a.ja,mean:a.vi||'',form:pol?(c['p'+fk]||c[fk]):c[fk],name:f?[f[1],f[2]]:['',''],how:['','']}}
- const v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);return {base:d,mean:v[1],form:f[pol||fk==='masu'?4:3](c),name:[f[1],f[2]],how:[f[5],f[6]]}}
+ const v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);return {base:d,mean:v[1],form:f[pol?4:3](c),name:[f[1],f[2]],how:[f[5],f[6]]}}
 function hiChg(base,form){let i=0;const b=base.replace(/[（(].*$/,'');while(i<b.length&&i<form.length&&b[i]===form[i])i++;if(i===0)return `<span class="chg">${esc(form)}</span>`;return esc(form.slice(0,i))+`<span class="chg">${esc(form.slice(i))}</span>`}
 function flConj(){const f=fl(),ks=f.ckeys||[];if(f.qi>=ks.length){flNext();return}const key=ks[f.qi],pol=!S.tame,ci=conjInfo(key,pol),q=conjQ(key,pol);
  const ex=q.s.replace('＿＿＿',q.r);
- app.innerHTML=`${topQ(f.qi,ks.length)}<div class="v2row" style="gap:10px;align-items:baseline"><b style="font-size:30px">${esc(ci.base)}</b><span>${esc(ci.mean)}</span></div>
+ app.innerHTML=`${topQ(f.qi,ks.length)}<div>${headW(ci.base)}<div>${esc(ci.mean)}</div></div>
  <div class="pill2" style="margin:10px 0"><button data-fl="tame" class="${S.tame?'on':''}">${L2('Người yêu, bạn','こいびと・ともだち')}</button><button data-fl="pol" class="${S.tame?'':'on'}">${L2('Lịch sự','ていねい')}</button></div>
  <div class="v2card" style="text-align:center"><div>${esc(L2(ci.name[0],ci.name[1]))}</div><div style="font-size:42px;font-weight:800;margin:4px 0">${hiChg(ci.base,ci.form)}</div>
  <div style="font-size:20px">${(()=>{const b=ci.base,fm=String(ci.form).split(/[ 　]/)[0];let i=0;while(i<b.length&&i<fm.length&&b[i]===fm[i])i++;return esc(b.slice(0,i))+(i<b.length?`<s style="text-decoration-color:var(--org);text-decoration-thickness:3px">${esc(b.slice(i))}</s>`:'')})()}${L2(' thành ',' → ')}${hiChg(ci.base,ci.form)}</div>${ci.how[0]?`<details class="small" style="text-align:left;margin-top:8px"><summary>${L2('Cách chia','かわりかた')}</summary>${esc(L2(ci.how[0],ci.how[1]))}</details>`:''}</div>
@@ -5586,22 +5679,43 @@ function qAsk(q){const w=q.w?wd(q.w):null;
  if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),L=c.l;let h='';for(let i=0;i<q.li;i++){const l=L[i];if(l.w==='s')h+=`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;else if(l.w==='n')h+=bub('r',l.c?l.c[0]:l.ja);else h+=i===q.li-1?`<div class="brow l">${faceH()}<div class="bub l" style="font-size:28px;font-weight:700;padding:16px 20px;max-width:78%">${esc(nm(l.ja))}<span class="vi" style="font-weight:500">${esc(nm(l.vi||''))}</span></div></div>`:bub('l',l.ja,vi2()?l.vi:'',false)}
   return h}
  if(q.t==='kr')return `${q.say?bub('l',q.say,'',true):''}<div class="small">${esc(nm(q.sit||''))}</div>`;
- if(q.t==='c')return `<div class="small mute">${L2('Chọn dạng đúng','ただしい かたちを えらぶ')}</div><div class="v2card"><div style="font-size:24px;line-height:1.5">${esc(nm(q.s)).replace('＿＿＿','<u>　　　　</u>')}</div><div class="small mute">${esc(nm(q.sit||''))}</div></div>`;
- if(q.k==='fill')return `<div class="v2card"><div style="font-size:24px;line-height:1.5">${esc(nm(q.s)).replace('＿＿＿','<u>　　　　</u>')}</div><div class="small mute" style="margin-top:6px">${esc(nm(q.svi||''))}</div></div>`;
+ if(q.t==='c')return `<div class="small mute">${L2('Chọn dạng đúng','ただしい かたちを えらぶ')}</div><div class="v2card"><div style="font-size:24px;line-height:1.5">${blankH(q.s)}</div><div class="small mute">${esc(nm(q.sit||''))}</div></div>`;
+ if(q.k==='fill')return `<div class="v2card"><div style="font-size:24px;line-height:1.5">${blankH(q.s)}</div><div class="small mute" style="margin-top:6px">${esc(nm(q.svi||''))}</div></div>`;
  if(q.k==='ja2vi')return `<div class="small mute">${L2('Từ này nghĩa là gì?','いみは どれ？')}</div><div class="v2card v2row" style="justify-content:center"><span style="font-size:38px;font-weight:800">${jaH(w)}</span>${spkB(w.k,w.id)}</div>`;
  if(q.k==='vi2ja')return `<div class="small mute">${L2('Tiếng Nhật là gì?','にほんごで なんと いう？')}</div><div class="v2card" style="font-size:26px;font-weight:700;text-align:center">${esc(w.vi)}</div>`;
  if(q.k==='audio')return `<div class="small mute">${L2('Nghe và chọn','きいて えらぶ')}</div><div style="text-align:center;margin:20px 0"><button class="icb y" style="width:96px;height:96px" data-v2say="${esc(w.k)}" data-id="${w.id}">${IC.spk}</button></div><div style="text-align:center"><button class="v2l" data-noau>${L2('Bây giờ không nghe được','いまは きけない')}</button></div>`;
  return `<div class="small mute">${L2('Đây là gì?','これは なに？')}</div><div class="v2card" style="text-align:center">${picH(w,'bp')}</div>`}
+/* fill-in blank: one box-safe block with the punctuation after it (fix A7) */
+function blankH(t){return esc(nm(t)).replace(/＿＿＿([？。！?!、]*)/,'<span style="white-space:nowrap"><span class="blank"></span>$1</span>')}
 function qPrompt(q){if(q.t!=='kt'&&q.t!=='kr')return '';let lw='';if(q.t==='kt'){const L=KWC.find(x=>x.id===q.conv).l;lw=L[q.li-1]&&L[q.li-1].w}
  return `<div style="font-weight:700;font-size:17px;margin:0 0 10px">${lw==='y'?L2('Bạn trả lời người yêu thế nào?','こいびとに なんて へんじする？'):L2('Bạn trả lời thế nào?','なんて へんじする？')}</div>`}
 function qTotal(f){return f.q.length}
-function flQuestion(){const f=fl(),s=f.steps[f.i];
+/* looking back at an earlier question (fix B11): shows it with its answer, changes nothing */
+let PEEK=null;
+/* ‹ back: one screen back. Words, cards and forms go back one; questions are only looked at again;
+   nothing that was saved is changed, and a pressed stamp stays. On the first screen: home. */
+function flPrev(){if(view==='pop'&&POP){if(POPV==null){if(POP.i>0){POPV=POP.i-1;pop()}else stepBack(S.flow)}else if(POPV>0){POPV--;pop()}return}
+ const f=fl();if(!f){view='v2home';render();return}const s=f.steps[f.i];
+ if(PEEK!=null){if(PEEK>0){PEEK--;flQuestion()}return}
+ if(s==='quiz'||s==='rev'){if(f.hist&&f.hist.length){PEEK=f.hist.length-1;flQuestion();return}return stepBack(f)}
+ if(s==='new'||s==='conj'){if(f.qi>0){f.qi--;flSave();v2flow();return}return stepBack(f)}
+ if(s==='card'){if(f.cdone&&f.cdone.length){const id=f.cdone.pop();f.cq=(f.cq||[]).filter(x=>x!==id);f.cq.unshift(id);FC=null;flSave();flCard();return}return stepBack(f)}
+ return stepBack(f)}
+function stepBack(f){if(FLX){const t=FLX.talk2;FLX=null;view=t?'v2home':'v2words';render();return}if(!f||f.i===0){view='v2home';render();return}
+ let j=f.i-1;while(j>0&&f.steps[j]==='pop')j--;const p=f.steps[j];
+ if(p==='quiz'||p==='rev'){if(f.hist&&f.hist.length){PEEK=f.hist.length-1;view='v2flow';flQuestion()}return}
+ f.i=j;view='v2flow';
+ if(p==='new'){f.qi=Math.max(0,(f.words||[]).length-1)}
+ else if(p==='conj'){f.qi=Math.max(0,(f.ckeys||[]).length-1)}
+ else if(p==='card'){f.cq=f.cq||[];if(f.cdone&&f.cdone.length){const id=f.cdone.pop();f.cq=f.cq.filter(x=>x!==id);f.cq.unshift(id)}FC=null}
+ flSave();v2flow()}
+function flQuestion(){const f=fl(),s=f.steps[f.i];const PK=PEEK!=null&&f.hist&&f.hist[PEEK];
  /* a word that is already right twice in a row needs no more copies today */
- if(s==='quiz'&&!f.practice&&f.st&&(!FQ||!FQ.ans)){while(f.qi<f.q.length){const x=f.q[f.qi],id=x.t==='w'?x.w:x.t==='c'?'c:'+x.key:null;if(id&&(f.st[id]||0)>=NEED)f.q.splice(f.qi,1);else break}}
- if(f.qi>=f.q.length){flNext();return}const q=f.q[f.qi];
+ if(!PK&&s==='quiz'&&!f.practice&&f.st&&(!FQ||!FQ.ans)){while(f.qi<f.q.length){const x=f.q[f.qi],id=x.t==='w'?x.w:x.t==='c'?'c:'+x.key:null;if(id&&(f.st[id]||0)>=NEED)f.q.splice(f.qi,1);else break}}
+ if(!PK&&f.qi>=f.q.length){flNext();return}const q=PK?PK.q:f.q[f.qi];if(q.t==='kt'||q.t==='kr')SCROLLEND=1;
  const title=s==='rev'?`<div class="small" style="font-weight:700;margin-bottom:6px">${L2('Ôn lại · còn '+(f.q.length-f.qi)+' câu','ふくしゅう・あと '+(f.q.length-f.qi)+'もん')}</div>`:'';
- if(!FQ||FQ.qi!==f.qi||FQ.i!==f.i)FQ={qi:f.qi,i:f.i,t0:Date.now(),ans:null};
- const a=FQ.ans;
+ if(!PK&&(!FQ||FQ.qi!==f.qi||FQ.i!==f.i))FQ={qi:f.qi,i:f.i,t0:Date.now(),ans:null};
+ const a=PK?PK.a:FQ.ans;
  if(!a){app.innerHTML=`${topQ(f.qi,f.q.length)}${title}${qAsk(q)}${panel(`${qPrompt(q)}<div class="chs ${q.t==='kt'||q.t==='kr'?'y':''}">${q.c.map(c=>`<button data-fa="${esc(c)}">${esc(nm(c))}</button>`).join('')}</div>`)}`;return}
  /* answer panel */
  const ok=a.ok,alt=a.alt,w=q.w?wd(q.w):null;const right=q.r;const rvi=q.t==='kt'?(KWC.find(x=>x.id===q.conv).l[q.li].vi||''):q.t==='kr'?'':q.t==='c'?(q.svi||''):q.k==='fill'?(q.svi||''):w?w.vi:'';
@@ -5611,11 +5725,11 @@ function flQuestion(){const f=fl(),s=f.steps[f.i];
   :`<div style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>${q.why&&q.why[a.v]?`<div class="small">${esc(nm(L2(q.why[a.v][0],q.why[a.v][1])))}</div>`:`<div class="small">${whyHtml(q,a.v).replace(/<div class="small mute">[^<]*<\/div>/,'').replace(/<ul[^>]*>|<\/ul>|<li[^>]*>|<\/li>/g,'')}</div>`}`;
  const pics=!ok&&w&&w.img?(()=>{const cw=q.k==='ja2vi'?W.find(x=>x.vi===a.v):byKana(a.v);return cw&&cw.id!==w.id&&cw.img?`<div class="v2row" style="margin:6px 0"><div style="flex:1;text-align:center" class="small">${picH(cw,'sp')}<br>${L2('Bạn chọn','えらんだ')}: ${jaH(cw)}</div><div style="flex:1;text-align:center" class="small">${picH(w,'sp')}<br>${L2('Đúng','ただしい')}: ${jaH(w)}</div></div>`:''})():'';
  const wordQ=q.t==='w'&&q.k!=='fill'&&w;const rTxt=q.k==='fill'||q.t==='c'?q.s.replace('＿＿＿',right):right;
- const rightBox=`<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${wordQ?jaH(w):esc(nm(rTxt))}</div><div class="small">${esc(nm(wordQ?w.vi:rvi))}</div></div>${wordQ?spkB(w.k,w.id,'n'):spkB(rTxt,null,'n')}</div>`;
+ const rightBox=`<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${wordQ?jaH(w):esc(nm(rTxt))}</div><div class="small">${esc(nm(wordQ?w.vi:rvi))}</div></div>${wordQ?spkB(w.k,w.id,'f'):spkB(rTxt,null,'f')}</div>`;
  const why=whyNoHead(q);
- const btns=ok&&!a.slow?`<div class="v2row"><button class="v2b sub half" data-fl="shaky" style="flex:0 0 38%">${L2('Chưa chắc','あやしい')}</button><button class="v2b half" data-fl="qnext">${L2('Nhớ rồi, tiếp','わかった、つぎへ')}</button></div>`:`<button class="v2b" data-fl="qnext">${L2('Tiếp','つぎへ')}</button>`;
- app.innerHTML=`${topQ(f.qi+1,f.q.length)}${title}${qAsk(q)}${chosen}${panel(`<div class="scroll">${head}${pics}${rightBox}${!ok?`<div class="small mute">${L2('Lát nữa bạn sẽ gặp lại câu này.','あとで もういちど でるよ')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px">${btns}</div>`)}`}
-function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
+ const btns=PK?`<button class="v2b" data-v2peeknext>${L2('Tiếp','つぎへ')}</button>`:ok&&!a.slow?`<div class="v2row"><button class="v2b sub half" data-fl="shaky" style="flex:0 0 38%">${L2('Chưa chắc','あやしい')}</button><button class="v2b half" data-fl="qnext">${L2('Nhớ rồi, tiếp','わかった、つぎへ')}</button></div>`:`<button class="v2b" data-fl="qnext">${L2('Tiếp','つぎへ')}</button>`;
+ app.innerHTML=`${topQ(f.qi+(PK?0:1),f.q.length)}${PK?`<div class="small" style="font-weight:700;margin-bottom:6px;color:var(--mute)">${L2('Câu trước (chỉ xem lại)','まえの もんだい（みるだけ）')}</div>`:title}${qAsk(q)}${chosen}${panel(`<div class="scroll">${head}${pics}${rightBox}${!ok&&!PK?`<div class="small mute">${L2('Lát nữa bạn sẽ gặp lại câu này.','あとで もういちど でるよ')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px">${btns}</div>`)}`}
+function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;sfx(alt?'close':ok?'ok':'ng');const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
  if(q.t==='w'){const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.words,q.w,prev)}
  if(q.t==='c'){const prev=S.conj&&S.conj[q.key]?{...S.conj[q.key]}:null;cgrade(q.key,ok);qlogAdd('c:'+q.key,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.conj,q.key,prev)}
  if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),l=c.l[q.li],prev=c.l[q.li-1];KWS.t=KWS.t||{};const key=c.sc+'|'+l.c[0],r=KWS.t[key]||{lv:0};const lv=ok?Math.min((r.seen?r.lv+1:0),KWIV.length-1):0;KWS.t[key]={lv,seen:1,due:addDays(ok?KWIV[lv]:1),q:{say:prev&&prev.w!=='n'&&prev.w!=='s'?prev.ja:'',sit:prev?(prev.vi||''):'',c:l.c,ex:l.ex}};kwSave()}
@@ -5627,16 +5741,16 @@ function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.
  else if(!ok&&q.t!=='kt'){const pos=Math.min(f.q.length,f.qi+3);f.q.splice(pos,0,{...q,c:shuffle([...q.c])})}
  FQ.ans={v,ok,alt,slow,sec};flSave();flQuestion()}
 function flShaky(){const f=fl(),q=f.q[f.qi];if(f.practice&&f.res.length)f.res[f.res.length-1].sh=true;if(q.t==='w')shakyFrom(S.words,q.w,FQ.prev);if(q.t==='c')shakyFrom(S.conj,q.key,FQ.prev);const r=S.qlog&&S.qlog[q.t==='c'?'c:'+q.key:q.w];if(r){r.lf='s';r.sh=(r.sh||0)+1;save()}flQNext()}
-function flQNext(){const f=fl();f.qi++;FQ=null;flSave();if(f.qi>=f.q.length){flNext();return}flQuestion();window.scrollTo(0,0)}
+function flQNext(){const f=fl();if(FQ&&FQ.ans&&f.q[f.qi]){f.hist=f.hist||[];f.hist.push({q:f.q[f.qi],a:FQ.ans});if(f.hist.length>40)f.hist.shift()}f.qi++;FQ=null;flSave();if(f.qi>=f.q.length){flNext();return}flQuestion();window.scrollTo(0,0)}
 /* ---- speak the whole conversation (screen 16). Keeps one recording a day on this phone (newest "いえた！"). ---- */
 let SPK={hide:false,rec:null,url:null,blob:null};
 function vdb(){return new Promise(r=>{try{const q=indexedDB.open(PFX+'-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function voicePut(d,blob,line){const db=await vdb();if(!db)return;return new Promise(r=>{const tx=db.transaction('v','readwrite');tx.objectStore('v').put({blob,line,sc:CUR},d);tx.oncomplete=()=>r(true);tx.onerror=()=>r(false)})}
 async function voiceAll(){const db=await vdb();if(!db)return {};return new Promise(r=>{const out={};const req=db.transaction('v').objectStore('v').openCursor();req.onsuccess=()=>{const c=req.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};req.onerror=()=>r(out)})}
 async function voiceDel(d){const db=await vdb();if(!db)return;db.transaction('v','readwrite').objectStore('v').delete(d)}
-function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();return}const can=!!(navigator.mediaDevices&&window.MediaRecorder);
+function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();return}if(SPK.shown!==f.conv){SCROLLEND=1;SPK.shown=f.conv}const can=!!(navigator.mediaDevices&&window.MediaRecorder);
  const h=c.l.map((l,i)=>l.w==='s'?`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`:l.w==='n'?`<div class="brow r"><div class="bub r">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`:bub('l',l.ja,'',false)).join('');
- app.innerHTML=`<div class="topq"><button class="icb" data-v2quit>${IC.x}</button><span style="flex:1"></span><button class="v2l" style="background:#fff;border-radius:22px;padding:0 14px;text-decoration:none" data-fl="hide">${SPK.hide?L2('Hiện câu của mình','じぶんの セリフを みせる'):L2('Che câu của mình','じぶんの セリフを かくす')}</button></div>${h}
+ app.innerHTML=`<div class="topq"><button class="icb" data-v2prev aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><span style="flex:1;text-align:center"><button class="v2l" style="background:#fff;border-radius:22px;padding:0 14px;text-decoration:none" data-fl="hide">${SPK.hide?L2('Hiện câu của mình','じぶんの セリフを みせる'):L2('Che câu của mình','じぶんの セリフを かくす')}</button></span><button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button></div>${h}
  ${panel(`<div style="text-align:center;font-weight:700;margin-bottom:10px">${L2('Nói phần màu vàng nhé','きいろの ところを いってみよう')}</div>
  <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25" data-fl="model">${L2('Nghe mẫu','おてほん')}</button>
  ${can?`<button class="icb" style="width:92px;height:92px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff;box-shadow:0 0 0 7px #F6D3C4" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
@@ -5646,42 +5760,63 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
 async function spkRec(){if(SPK.rec){SPK.rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.rec=null;if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
  mr.start();SPK.rec=mr;flSpeak()}catch(e){SPK.rec=null;flSpeak()}}
-function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));try{speechSynthesis.cancel()}catch(e){}let i=0;const nx=()=>{if(i>=lines.length)return;const u=new SpeechSynthesisUtterance(lines[i++]);u.lang='ja-JP';u.rate=.9;u.onend=nx;try{speechSynthesis.speak(u)}catch(e){}};nx()}
+function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));stopSay();speakLines(lines)}
 async function spkSaid(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
- if(SPK.blob)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
- if(popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;f.steps.splice(f.i+1,0,'pop')}}flNext()}
+ if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
+ if(!f.talk2&&popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;f.steps.splice(f.i+1,0,'pop')}}flNext()}
 /* ---- surprise test inside the flow: reuse the test, then go on to the stamp ---- */
 function flPop(){if(!POP){flNext();return}view='pop';render()}
 /* ---- stamp (screen 17) ---- */
 function dayFinish(){const f=fl();if(f.fin)return;f.fin=1;const d=courseDays(),n=d.length,k=f.k;if(k<n)d[k].forEach(id=>S.learned[id]=1);else S.fin[CUR]=1;S.lastD[CUR]=today();S.sdays[today()]=1;
  const c=f.conv&&KWC.find(x=>x.id===f.conv);if(c){const l=c.l.filter(x=>x.w==='n'&&x.c).pop();if(l)S.lastReply=l.c[0]}save()}
+/* stamp picture and line go together (fix B13): the first line of today's conversation that holds a word
+   with a picture; never a gloomy picture (bored, waiting, tired, sick…). No such line: the scene's picture. */
+const STAMP_BAD=new Set(['d_hima','d_matsu','k_tsukareta','d_mattete','d_okureru']);
+const STAMP_OK=w=>w&&w.img&&!STAMP_BAD.has(w.id)&&!/(buồn|cô đơn|sợ|đau|mệt|ốm|cảm cúm|buồn ngủ|giận|khóc|lo lắng|chán|tức|ghét|xin lỗi|trễ|muộn|rảnh|đợi|đói|khát|tiếc|nhớ nhà|cãi nhau|chia tay)/i.test(w.vi||'');
+function stampPick(convId,dayIds,sc){const c=KWC.find(x=>x.id===convId);const lines=c?c.l.filter(l=>l.w!=='s').map(l=>l.w==='n'&&l.c?l.c[0]:l.ja).filter(Boolean):[];
+ const today=(dayIds||[]).map(wd).filter(STAMP_OK),scene=(W_ALL||W).filter(w=>w.sc===sc&&STAMP_OK(w));
+ const toks=t=>t.split(/[\s、。！？!?「」]+/).filter(Boolean);const scr=(w,t)=>Math.max(0,...wForms(w).filter(x=>t.includes(x)).map(x=>x.length+(toks(t).some(k=>k.startsWith(x))?10:0)));
+ const best=(pool,t)=>{let b=null,bl=0;pool.forEach(w=>{const v=scr(w,t);if(v>bl){b=w;bl=v}});return b};
+ for(const t of lines){for(const pool of [today,scene]){const w=best(pool,t);if(w)return {img:w.img,t}}}
+ return {img:(SC[sc]&&SC[sc].img)||(today[0]&&today[0].img)||'d_eiga',t:lines.length?lines[lines.length-1]:''}}
 function stampImg(){const f=fl();const ids=(f.words||[]).map(wd).filter(w=>w&&w.img);return (ids[0]&&ids[0].img)||SC[CUR].img||'d_eiga'}
 const stampedToday=()=>S.stamps.some(x=>x.d===today())||(S.cards.length&&S.cards[S.cards.length-1].some(x=>x.d===today()));
 function flStamp(){dayFinish();const f=fl(),has=stampedToday();const left=7-S.stamps.length;
- if(!has){app.innerHTML=`<h2>${L2('Bạn đã trả lời được!','へんじが できたね！')}</h2><div class="small" style="margin:-8px 0 10px">${L2('Đóng dấu cho hôm nay nhé.','きょうの スタンプを おそう。')}</div>
+ if(!has){app.innerHTML=`${topQ()}<h2>${L2('Bạn đã trả lời được!','へんじが できたね！')}</h2><div class="small" style="margin:-8px 0 10px">${L2('Đóng dấu cho hôm nay nhé.','きょうの スタンプを おそう。')}</div>
  <div class="v2card" style="display:flex;justify-content:center;padding:24px"><button data-fl="stamp" class="bigstamp">${L2('Chạm để đóng dấu','さわって スタンプ')}</button></div>${cardSlots()}
  <div class="small mute" style="text-align:center;margin-top:10px">${L2('Nghỉ vài hôm cũng không sao, dấu vẫn còn.','やすんでも スタンプは きえないよ。')}</div>`;return}
  const st=S.stamps.find(x=>x.d===today())||(S.cards.length?S.cards[S.cards.length-1].find(x=>x.d===today()):null);
- app.innerHTML=`<h2>${S.stamps.length?L2('Tuyệt! Dấu thứ '+S.stamps.length,'やったね！ '+S.stamps.length+'こめ'):L2('Đủ 7 dấu rồi!','7つ そろった！')}</h2><div class="small" style="margin:-8px 0 10px">${S.stamps.length&&left>0?L2('Còn '+left+' dấu nữa là có quà.','あと '+left+'つで ごほうび'):''}</div>
- <div class="v2card" style="text-align:center;padding:20px"><div class="bigstamp done pop">${st?imgId(st.img):''}</div><div class="small" style="margin-top:8px">${st?fmtD(st.d):''}</div></div>${cardSlots()}
- ${panel(`<button class="v2b" data-fl="end">${L2('Hẹn gặp lại!','またね！')}</button>`)}`}
+ app.innerHTML=`${topQ()}<h2>${S.stamps.length?L2('Tuyệt! Dấu thứ '+S.stamps.length,'やったね！ '+S.stamps.length+'こめ'):L2('Đủ 7 dấu rồi!','7つ そろった！')}</h2><div class="small" style="margin:-8px 0 10px">${S.stamps.length&&left>0?L2('Còn '+left+' dấu nữa là có quà.','あと '+left+'つで ごほうび'):''}</div>
+ <div class="v2card" style="text-align:center;padding:20px"><div class="bigstamp done pop">${st?imgId(st.img):''}</div><div class="small" style="margin-top:8px">${st?fmtD(st.d):''}</div></div>${cardSlots(S.stamps.length?null:S.cards[S.cards.length-1])}
+ ${panel(`<button class="v2b" data-fl="end">${L2('Về trang chủ','ホームに もどる')}</button>`)}`}
 const fmtD=d=>{const [y,m,dd]=d.split('-');return +dd+'/'+(+m)};
-function cardSlots(){const c=S.stamps;let h='';for(let i=0;i<7;i++){const x=c[i],td=!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
+function cardSlots(card){const c=card||S.stamps,live=!card;let h='';for(let i=0;i<7;i++){const x=c[i],td=live&&!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
  h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！')}</div>`;return `<div class="v2card cslots">${h}</div>`}
-function flStampPress(){if(stampedToday())return;S.stamps.push({d:today(),img:stampImg(),sc:CUR,t:S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
+function flStampPress(){if(stampedToday())return;sfx('stamp');const f0=fl(),sp=stampPick(f0&&f0.conv,f0&&f0.words,CUR);S.stamps.push({d:today(),img:sp.img,sc:CUR,t:sp.t||S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
-function v2after(){TAB='m';SCROLLEND=1;const f=fl(),c=f&&f.conv&&KWC.find(x=>x.id===f.conv);const c2=kwFor2(f?f.k:curDay());
- app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set">${IC.set}</button></div>${stampRow()}
- ${c?c.l.filter(l=>l.w!=='s').map(l=>l.w==='n'?bub('r',l.c[0]):bub('l',l.ja)).join(''):''}
- ${panel(`<div style="font-size:22px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div><div class="small" style="margin-bottom:10px">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div>
- <button class="v2b gold" data-v2go="gold">${L2('Mình đã dùng ngoài đời!','ほんとうに つかった！')}</button>
- <div class="v2row" style="justify-content:center;gap:16px"><button class="v2l" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん れんしゅうする')}</button>${c2?`<button class="v2l" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}</div>${tabs3()}`)}`}
+/* home after the day is done (fix B12): no conversation; what to do next is clear */
+function v2after(){TAB='m';const f=fl();const c2=kwFor2(f?f.k:curDay());
+ app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row onbg" style="padding-left:4px">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
+ <div class="v2card" style="text-align:center;padding:22px 16px"><div style="font-size:30px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div>
+ <div style="margin:14px 0" data-v2go="cards">${cardSlots()}</div>
+ <div style="font-size:19px;font-weight:700">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div></div>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${c2?`<button class="v2b sub" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}<button class="v2b sub" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん')}</button><button class="v2b sub" data-v2go="todaytalk">${L2('Xem lại hội thoại hôm nay','きょうの かいわを みる')}</button></div>
+ ${panel(tabs3())}`}
+/* today's conversation, to read again */
+function v2talk(){const f=S.flow,c=f&&f.conv&&KWC.find(x=>x.id===f.conv);
+ app.innerHTML=`<div class="topq"><button class="icb" data-tab="m" aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><b style="flex:1">${L2('Hội thoại hôm nay','きょうの かいわ')}</b></div>
+ ${c?c.l.filter(l=>l.w!=='s').map(l=>l.w==='n'?`<div class="brow r" style="align-items:center">${spkB(l.c[0])}<div class="bub r">${esc(nm(l.c[0]))}${vi2()&&l.vi?`<span class="vi">${esc(nm(l.vi))}</span>`:''}</div></div>`:`<div class="brow l" style="align-items:center">${faceH()}<div class="bub l">${esc(nm(l.ja))}${vi2()&&l.vi?`<span class="vi">${esc(nm(l.vi))}</span>`:''}</div>${spkB(l.ja)}</div>`).join(''):`<div class="v2card">${L2('Chưa có.','まだ ないよ。')}</div>`}
+ ${panel(tabs3())}`}
+/* one more conversation (fix C19): the same question and speak screens as the daily flow */
+function startTalk2(){const k=S.flow?S.flow.k:curDay();const c=kwFor2(k);if(!c)return;regConv(c);
+ const q=[];c.l.forEach((l,i)=>{if(l.w==='n'&&l.c)q.push({t:'kt',conv:c.id,li:i,r:l.c[0],c:shuffle([...l.c]),tr:[],alt:l.alt,why:l.why,ex:l.ex})});
+ FLX={talk2:true,steps:['quiz','speak'],i:0,qi:0,q,st:{},words:[],conv:c.id,started:1};FQ=null;view='v2flow';render();window.scrollTo(0,0)}
 function flHandle(d,b){const f=fl();
  if(d.fl==='pracend'){pracEnd();return}
  if(d.fl==='next'){f.qi++;flSave();v2flow();window.scrollTo(0,0);return}
  if(d.fl==='flip'){FC.flip=!FC.flip;if(FC.flip){const w=wd(FC.id);say(w.k,w.id)}flCard();return}
- if(d.fl==='later'){const id=f.cq.shift();f.ag=f.ag||{};if(!f.ag[id]){f.ag[id]=1;f.cq.push(id)}FC=null;flSave();flCard();return}
- if(d.fl==='got'){f.cq.shift();FC=null;flSave();flCard();return}
+ if(d.fl==='later'){const id=f.cq.shift();(f.cdone=f.cdone||[]).push(id);f.ag=f.ag||{};if(!f.ag[id]){f.ag[id]=1;f.cq.push(id)}FC=null;flSave();flCard();return}
+ if(d.fl==='got'){(f.cdone=f.cdone||[]).push(f.cq.shift());FC=null;flSave();flCard();return}
  if(d.fl==='tame'||d.fl==='pol'){S.tame=d.fl==='tame';save();flConj();return}
  if(d.fl==='shaky'){flShaky();return}
  if(d.fl==='qnext'){flQNext();return}
@@ -5694,71 +5829,73 @@ function flHandle(d,b){const f=fl();
  if(d.fl==='popdone'){POP=null;flNext();return}
  if(d.fl==='end'){if(S.cardDone){S.cardDone=0;save();view='v2bg';render();return}f.done=1;flSave();view='v2home';render();return}}
 /* surprise test in the v2 look (screens 12-13 style questions, results = screen 27) */
-const oldPopQ=popQ;popQ=function(w){for(let i=0;i<8;i++){const q=oldPopQ(w);if(!NOAU||q.k!=='audio')return q}return {...wQ(w,['ja2vi','vi2ja']),t:undefined}};
-pop=function(){if(!POP){go('home');return}const n=POP.qs.length;if(POP.i>=n)return popEnd();const q=POP.qs[POP.i],a=POP.ans[POP.i],w=wd(q.w);
+const oldPopAnswer=popAnswer;popAnswer=function(v){const q=POP&&POP.qs[POP.i];if(q&&!POP.ans[POP.i]){const alt=q.alt&&q.alt[v];sfx(alt?'close':v===q.r?'ok':'ng')}oldPopAnswer(v)};
+const oldPopQ=popQ;popQ=function(w){for(let i=0;i<8;i++){const q=fixChoices(oldPopQ(w));if(!NOAU||q.k!=='audio')return q}return {...wQ(w,['ja2vi','vi2ja']),t:undefined}};
+let POPV=null;
+pop=function(){if(!POP){go('home');return}const n=POP.qs.length;if(POPV==null&&POP.i>=n)return popEnd();const I=POPV!=null?POPV:POP.i;const q=POP.qs[I],a=POP.ans[I],w=wd(q.w);
  const title=`<div class="small" style="font-weight:700;margin-bottom:6px">${L2('Kiểm tra bất ngờ!','ぬきうち テスト！')}${POP.i===0&&!a?` <span class="mute" style="font-weight:500">${L2(n+' câu từ những từ đã học','べんきょうした ことばから '+n+'もん')}</span>`:''}</div>`;
  if(!a){app.innerHTML=`${topQ(POP.i,n)}${title}${qAsk(q)}${panel(`<div class="chs">${q.c.map(c=>`<button data-pq="${esc(c)}">${esc(nm(c))}</button>`).join('')}</div>`)}`;POP.t0=Date.now();return}
  const right=q.k==='fill'?q.s.replace('＿＿＿',q.r):q.r,rvi=q.k==='fill'?(q.svi||''):w?w.vi:'';
  const head=a.ok?`<div style="color:var(--ok);font-size:24px;font-weight:800;display:flex;gap:6px;align-items:center">${IC.chk.replace('<svg','<svg width="26" height="26"')} ${L2('Đúng rồi!','せいかい！')}</div>`:`<div style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>`;
  const why=whyNoHead(q);
- app.innerHTML=`${topQ(POP.i+1,n)}${title}${qAsk(q)}${panel(`<div class="scroll">${head}<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${q.k!=='fill'&&w?jaH(w):esc(nm(right))}</div><div class="small">${esc(nm(q.k!=='fill'&&w?w.vi:rvi))}</div></div>${q.k!=='fill'&&w?spkB(w.k,w.id,'n'):spkB(right,null,'n')}</div>${!a.ok?`<div class="small">${whyHtml(q,a.v).replace(/<div class="small mute">[^<]*<\/div>/,'').replace(/<ul[^>]*>|<\/ul>|<li[^>]*>|<\/li>/g,'')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px"><button class="v2b" data-pqn>${POP.i+1<n?L2('Tiếp','つぎへ'):L2('Xem kết quả','けっかを みる')}</button></div>`)}`};
+ app.innerHTML=`${topQ(POPV!=null?POP.i:POP.i+1,n)}${POPV!=null?`<div class="small" style="font-weight:700;margin-bottom:6px;color:var(--mute)">${L2('Câu trước (chỉ xem lại)','まえの もんだい（みるだけ）')}</div>`:title}${qAsk(q)}${panel(`<div class="scroll">${head}<div class="v2row" style="background:#FFF6CF;border-radius:16px;padding:10px 12px;margin:8px 0"><div style="flex:1"><div style="font-size:22px;font-weight:800">${q.k!=='fill'&&w?jaH(w):esc(nm(right))}</div><div class="small">${esc(nm(q.k!=='fill'&&w?w.vi:rvi))}</div></div>${q.k!=='fill'&&w?spkB(w.k,w.id,'f'):spkB(right,null,'f')}</div>${!a.ok?`<div class="small">${whyHtml(q,a.v).replace(/<div class="small mute">[^<]*<\/div>/,'').replace(/<ul[^>]*>|<\/ul>|<li[^>]*>|<\/li>/g,'')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px">${POPV!=null?`<button class="v2b" data-ppn>${L2('Tiếp','つぎへ')}</button>`:`<button class="v2b" data-pqn>${POP.i+1<n?L2('Tiếp','つぎへ'):L2('Xem kết quả','けっかを みる')}</button>`}</div>`)}`};
 popEnd=function(){S.pop=S.pop||{done:{},log:[]};const n=POP.qs.length,sc=POP.ans.filter(a=>a&&a.ok).length;
  if(!POP.saved){POP.saved=1;S.pop.log=(S.pop.log||[]).concat([{d:today(),sc,n}]).slice(-20);save()}
  const idx=POP.qs.map((q,i)=>i),order=[...idx.filter(i=>!(POP.ans[i]||{}).ok),...idx.filter(i=>(POP.ans[i]||{}).ok)];
  const inFlow=S.flow&&S.flow.d===today()&&S.flow.steps[S.flow.i]==='pop';
- app.innerHTML=`<h2>${L2('Kiểm tra bất ngờ xong rồi!','ぬきうちテスト おわり！')}</h2><div style="background:var(--yel);border-radius:22px;padding:14px 20px;margin-bottom:12px">${vi2()?`<b style="font-size:48px">${sc}</b> <span style="font-size:20px;font-weight:700">/ ${n} câu đúng</span>`:`<span style="font-size:20px;font-weight:700">${n}もん ちゅう </span><b style="font-size:48px">${sc}</b><span style="font-size:20px;font-weight:700">もん せいかい</span>`}</div>
+ app.innerHTML=`${topQ()}<h2>${L2('Kiểm tra bất ngờ xong rồi!','ぬきうちテスト おわり！')}</h2><div style="background:var(--yel);border-radius:22px;padding:14px 20px;margin-bottom:12px">${vi2()?`<b style="font-size:48px">${sc}</b> <span style="font-size:20px;font-weight:700">/ ${n} câu đúng</span>`:`<span style="font-size:20px;font-weight:700">${n}もん ちゅう </span><b style="font-size:48px">${sc}</b><span style="font-size:20px;font-weight:700">もん せいかい</span>`}</div>
  <div class="small mute">${L2('Chạm vào từ để xem giải thích. Câu trả lời mất từ '+POP_SLOW+' giây được tự tính là chưa chắc.','ことばを さわると せつめいが でるよ。'+POP_SLOW+'びょう いじょう かかった もんだいは あやしい に なるよ。')}</div>
  ${order.map(i=>{const q=POP.qs[i],a=POP.ans[i]||{},w=wd(q.w),slow=a.sec!=null&&a.sec>=POP_SLOW;
   const lab=a.ok?`<button data-psh="${i}" class="small" style="border-radius:16px;padding:4px 10px;font:inherit;font-size:14px;font-weight:700;${a.sh?'background:var(--navy);color:#fff;border:2px solid var(--navy)':'background:#fff;color:var(--navy);border:2px solid var(--navy)'}">${a.sh?L2('Chưa chắc ✓','あやしい ✓'):L2('Chưa chắc','あやしい')}</button>`:`<span class="small" style="border-radius:16px;padding:4px 10px;background:var(--navy);color:#fff">${L2('Sẽ ôn lại','ふくしゅうする')}</span>`;
   return `<details class="v2card" style="padding:10px 14px"><summary style="list-style:none;display:flex;gap:10px;align-items:center"><b style="color:${a.ok?'var(--ok)':'var(--ng)'};font-size:22px">${a.ok?'✓':'✕'}</b><span style="flex:1"><b>${w?jaH(w):esc(q.r)}</b><br><span class="small">${w?esc(w.vi):''} · <span style="${slow?'color:var(--ng);font-weight:700':''}">${a.sec==null?'—':a.sec+L2(' giây','びょう')}</span></span></span>${lab}</summary><div class="small" style="margin-top:6px">${L2('Bạn chọn','えらんだ')}：${esc(nm(a.v||'—'))}${a.ok?'':` ／ ${L2('Đúng','ただしい')}：<b>${esc(nm(q.r))}</b>`}</div>${whyHtml(q)}</details>`}).join('')}
  ${panel(inFlow?`<button class="v2b" data-fl="popdone">${L2('Đóng dấu hôm nay','きょうの スタンプを おす')}</button>`:`<button class="v2b" data-tab="m">${L2('Trang chủ','ホーム')}</button>`)}`};
 
-/* ===== v2 rewards: backgrounds (19), gold stamp (20), memories (21) ===== */
+/* ===== v2 rewards: backgrounds (19), stamp cards, memories (21). The gold stamp was taken out (fix B15). ===== */
 const BGS={
  sky:{n:['Xanh nhạt','みずいろ'],css:'#DCE7F3'},
  night:{n:['Phố đêm','よるの まち'],svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice"><rect width="390" height="844" fill="#1F2A5A"/><g fill="#FFF7C2"><circle cx="40" cy="80" r="2"/><circle cx="120" cy="150" r="1.6"/><circle cx="300" cy="60" r="2"/><circle cx="350" cy="190" r="1.4"/><circle cx="210" cy="110" r="1.6"/></g><circle cx="320" cy="120" r="26" fill="#FFE9A6"/><g fill="#141C40"><rect x="0" y="560" width="80" height="284"/><rect x="70" y="500" width="70" height="344"/><rect x="140" y="600" width="90" height="244"/><rect x="225" y="470" width="75" height="374"/><rect x="295" y="580" width="95" height="264"/></g><g fill="#FFD84D"><rect x="20" y="590" width="10" height="12"/><rect x="45" y="630" width="10" height="12"/><rect x="90" y="530" width="10" height="12"/><rect x="110" y="580" width="10" height="12"/><rect x="165" y="640" width="10" height="12"/><rect x="195" y="680" width="10" height="12"/><rect x="245" y="510" width="10" height="12"/><rect x="270" y="560" width="10" height="12"/><rect x="250" y="620" width="10" height="12"/><rect x="320" y="610" width="10" height="12"/><rect x="350" y="660" width="10" height="12"/></g></svg>`},
  sakura:{n:['Hoa anh đào','さくら'],svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice"><rect width="390" height="844" fill="#EAF4FB"/><rect y="640" width="390" height="204" fill="#CFE8C4"/><path d="M250 660 C255 560 245 480 262 400" stroke="#8A5A3C" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M258 470 L310 430 M254 520 L205 480" stroke="#8A5A3C" stroke-width="9" stroke-linecap="round"/><g fill="#F7C6D6"><circle cx="262" cy="380" r="58"/><circle cx="210" cy="420" r="44"/><circle cx="315" cy="415" r="46"/><circle cx="240" cy="340" r="40"/><circle cx="295" cy="350" r="38"/></g><g fill="#F3A9C1"><circle cx="230" cy="395" r="8"/><circle cx="290" cy="380" r="7"/><circle cx="262" cy="430" r="7"/><circle cx="320" cy="430" r="6"/></g><g fill="#F7C6D6"><circle cx="80" cy="520" r="5"/><circle cx="140" cy="600" r="4"/><circle cx="60" cy="700" r="5"/></g></svg>`},
  sea:{n:['Biển','うみ'],svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice"><rect width="390" height="844" fill="#CDEBFA"/><circle cx="80" cy="130" r="34" fill="#FFE9A6"/><path d="M0 520 L90 470 L160 510 L240 450 L390 520 L390 560 L0 560z" fill="#7FB58A"/><rect y="540" width="390" height="200" fill="#3E8FC6"/><path d="M0 590 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#BFE3F7" stroke-width="5" fill="none"/><path d="M0 650 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#BFE3F7" stroke-width="5" fill="none"/><rect y="730" width="390" height="114" fill="#F1E2B8"/><path d="M270 540 l20 -50 l20 50z" fill="#fff"/><rect x="262" y="540" width="56" height="10" fill="#B0430C"/></svg>`}};
-const bgUrl=k=>BGS[k]&&BGS[k].svg?`url("data:image/svg+xml,${encodeURIComponent(BGS[k].svg)}")`:'none';
-function applyBg(){const k=S.bg&&S.bg.cur||'sky';const on=['v2home','v2flow','v2bg'].includes(view);document.body.style.backgroundImage=on&&k!=='sky'?bgUrl(k):'none';document.body.style.backgroundSize='cover';document.body.style.backgroundAttachment='fixed';document.body.style.backgroundPosition='center bottom'}
+/* single quotes: this goes inside style="…" attributes */
+const bgUrl=k=>BGS[k]&&BGS[k].svg?`url('data:image/svg+xml,${encodeURIComponent(BGS[k].svg).replace(/'/g,'%27')}')`:'none';
+/* the picture is only behind home and the conversation (speak) screen, never behind questions.
+   It sits on a fixed layer (body::after), so it fills the screen on iPhone too. */
+function applyBg(){const k=S.bg&&S.bg.cur||'sky';const f=S.flow;const on=k!=='sky'&&(view==='v2home'||(view==='v2flow'&&!FLX&&f&&f.steps&&f.steps[f.i]==='speak'));
+ document.body.classList.toggle('hasbg',!!on);document.body.style.backgroundImage='none';if(on)document.body.style.setProperty('--bgimg',bgUrl(k));else document.body.style.removeProperty('--bgimg')}
 let BGSEL=null;
 function v2bg(){const last=S.cards[S.cards.length-1]||[];const opts=['night','sakura','sea'];if(!BGSEL)BGSEL=S.bg.cur&&S.bg.cur!=='sky'?S.bg.cur:'night';
  const fromSet=S.bgFromSet;const canPick=k=>!fromSet||S.bg.have.includes(k)||k==='sky';
- app.innerHTML=`<h2>${fromSet?L2('Đổi hình nền','はいけいを かえる'):L2('Đủ 7 dấu rồi!','7つ そろった！')}</h2>
+ app.innerHTML=`${fromSet?`<div class="topq"><button class="icb" data-bgback aria-label="${L2('Quay lại','もどる')}">${IC.back}</button></div>`:''}<h2>${fromSet?L2('Đổi hình nền','はいけいを かえる'):L2('Đủ 7 dấu rồi!','7つ そろった！')}</h2>
  ${fromSet?'':`<div class="stamps" style="justify-content:flex-start">${last.map(x=>`<span class="stp">${imgId(x.img)}</span>`).join('')}</div>`}
  <div class="small" style="font-weight:700;margin:6px 0">${L2('Chọn hình nền cho tin nhắn','メッセージの はいけいを えらぼう')}</div>
  <div style="border-radius:22px;height:270px;overflow:hidden;position:relative;background:${BGSEL==='sky'?'#DCE7F3':bgUrl(BGSEL)+' center bottom/cover'};padding:14px;box-sizing:border-box">${bub('l','きょうも がんばったね！')}${bub('r','うん、ありがとう！')}</div>
  <div class="v2row" style="margin-top:12px">${(fromSet?['sky',...opts]:opts).map(k=>`<button data-bgp="${k}" style="flex:1;border-radius:16px;border:3px solid ${BGSEL===k?'var(--navy)':'#fff'};background:#fff;padding:6px;cursor:pointer;opacity:${canPick(k)?1:.35}" ${canPick(k)?'':'disabled'}><div style="height:64px;border-radius:10px;background:${k==='sky'?'#DCE7F3':bgUrl(k)+' center bottom/cover'}"></div><div class="small">${L2(BGS[k].n[0],BGS[k].n[1])}</div></button>`).join('')}</div>
  ${fromSet?`<div class="small mute" style="margin-top:6px">${L2('Hình nền mới có khi đủ 7 dấu.','あたらしい はいけいは スタンプ 7つで もらえるよ。')}</div>`:''}
  ${panel(`<button class="v2b" data-bgok>${L2('Dùng hình này','これに する')}</button>`)}`}
-/* gold stamp: a sentence used in real life */
-function recentLines(){const lim=addDays(-14),out=[],seen=new Set();
- Object.entries(KWS).filter(([id,r])=>id!=='t'&&r&&r.last&&r.last>=lim).sort((a,b)=>a[1].last<b[1].last?1:-1).forEach(([id])=>{const c=KWC.find(x=>x.id===id);if(c)c.l.filter(l=>l.w==='n'&&l.c).forEach(l=>{if(!seen.has(l.c[0])){seen.add(l.c[0]);out.push({ja:l.c[0],vi:l.vi||''})}})});
- if(out.length<4)DLG.filter(x=>x.sc===CUR).forEach(x=>{if(!seen.has(x.r)){seen.add(x.r);out.push({ja:x.r,vi:''})}});return out.slice(0,20)}
-let GSEL=null,GDONE=null;
-function v2gold(){document.body.classList.add('goldbg');if(GDONE){app.innerHTML=`<div class="topq"><button class="icb" data-v2back>${IC.x}</button></div><div style="text-align:center"><div class="goldc pop">つかえた！<div class="small">${fmtD(GDONE.d)}</div></div><h2 style="margin-top:18px">${L2('Bạn nói được thật rồi!','ほんとうに いえたね！')}</h2><div style="font-size:20px">${esc(nm(GDONE.t))}</div></div>${panel(`<button class="v2b" data-v2back>${L2('Về tin nhắn','メッセージに もどる')}</button>`)}`;return}
- const ls=recentLines();app.innerHTML=`<div class="topq"><button class="icb" data-v2back>${IC.x}</button></div><h2>${L2('Hôm nay bạn đã nói câu nào?','きょう、どの ぶんを いった？')}</h2>
- <div class="chs">${ls.map((l,i)=>`<button data-gsel="${i}" style="text-align:left;${GSEL===i?'border-color:var(--navy);border-width:3px':''}"><div>${esc(nm(l.ja))}</div><div class="small mute" style="font-weight:500">${esc(nm(l.vi))}</div></button>`).join('')}</div>
- ${panel(`<button class="v2b" data-gok ${GSEL==null?'disabled style="opacity:.5"':''}>${L2('Đóng dấu vàng','きんの スタンプを おす')}</button>`)}`;v2gold.ls=ls}
+/* stamp cards (fix B14): the card now, and finished cards; a tap shows that day's picture and line */
+let CSEL=null;
+function cardGrid(card,ci,big){let h='';for(let i=0;i<7;i++){const x=card[i];const td=ci==='cur'&&!x&&i===card.length&&!card.some(s=>s.d===today());h+=`<div style="text-align:center">${x?`<button data-csel="${ci}|${i}" class="stp ${big?'big':''}" style="padding:0;cursor:pointer;${CSEL===ci+'|'+i?'outline:3px solid var(--navy);outline-offset:2px':''}">${imgId(x.img)}</button>`:`<span class="stp ${big?'big':''} ${td?'today':''}"></span>`}<div class="v2tag" style="font-size:14px;color:var(--ink);min-height:20px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
+ return `<div class="cslots" style="grid-template-columns:repeat(4,1fr)">${h}<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:15px;line-height:1.3">${ci==='cur'?L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！'):'✓'}</div></div>`}
+function cardsHtml(){const sel=CSEL&&(()=>{const [c,i]=CSEL.split('|');const card=c==='cur'?S.stamps:S.cards[+c];return card&&card[+i]})();
+ return `${sel?`<div class="v2card" style="text-align:center"><div style="border-radius:14px;overflow:hidden;background:#EEF3F9">${imgId(sel.img).replace('<img ','<img style="max-height:200px;max-width:100%" ')}</div><div style="font-weight:800;font-size:19px;margin-top:8px">${esc(nm(sel.t||''))}</div><div class="v2tag">${fmtD(sel.d)}</div></div>`:''}
+ <div class="v2card"><b>${L2('Thẻ dấu bây giờ','いまの スタンプカード')}</b>${cardGrid(S.stamps,'cur',true)}</div>
+ ${S.cards.map((c,ci)=>({c,ci})).reverse().map(({c,ci})=>`<div class="v2card"><b>${L2('Thẻ đã xong','できた カード')} ${ci+1}</b> <span class="v2tag">${fmtD(c[0].d)}〜${fmtD(c[c.length-1].d)}</span>${cardGrid(c,ci,false)}</div>`).join('')}`}
+function v2cards(){app.innerHTML=`<div class="topq"><button class="icb" data-tab="m" aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><h2 style="margin:0">${L2('Thẻ dấu','スタンプカード')}</h2></div>${cardsHtml()}${panel(tabs3())}`}
 /* memories */
 let VOICES=null;
-function v2mem(){TAB='k';const all=[...S.cards.flat(),...S.stamps].sort((a,b)=>a.d<b.d?1:-1);const n=W.length;let l=0,k=0;W.forEach(w=>{const x=wSt(w.id);if(x!=='n')l++;if(x==='k')k++});const days=Object.keys(S.sdays||{}).length;
- const top=all[0];
- app.innerHTML=`<h2>${top?L2('Ảnh mới từ '+youN(),youN()+'から しゃしんが とどいた'):L2('Kỷ niệm','おもいで')}</h2>
- ${top?`<div class="v2card" style="transform:rotate(-1.5deg)"><div style="border-radius:12px;overflow:hidden;background:#EEF3F9;text-align:center">${imgId(top.img).replace('<img ','<img style="max-height:200px;max-width:100%" ')}</div><div style="font-weight:800;margin-top:6px">${esc(nm(top.t||''))}</div><div class="v2tag">${fmtD(top.d)}</div></div>`:`<div class="v2card">${L2('Học xong một ngày thì sẽ có ảnh ở đây.','べんきょうが おわると、ここに しゃしんが ふえるよ。')}</div>`}
- ${all.length>1?`<div class="v2row" style="overflow-x:auto;gap:8px;padding-bottom:4px">${all.slice(1,30).map(x=>`<div style="flex:none;text-align:center"><span class="stp big" style="border:none">${imgId(x.img)}</span><div class="v2tag">${fmtD(x.d)}</div></div>`).join('')}</div>`:''}
+function v2mem(){TAB='k';const n=W.length;let l=0,k=0;W.forEach(w=>{const x=wSt(w.id);if(x!=='n')l++;if(x==='k')k++});const days=Object.keys(S.sdays||{}).length;
+ app.innerHTML=`<h2>${L2('Kỷ niệm','おもいで')}</h2>
+ ${S.stamps.length||S.cards.length?'':`<div class="v2card">${L2('Học xong một ngày thì sẽ có dấu ở đây.','べんきょうが おわると、ここに スタンプが ふえるよ。')}</div>`}${cardsHtml()}
  <div class="v2card" id="voices"><b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">…</div></div>
  <div class="v2card" style="text-align:center"><div style="font-size:44px;font-weight:800;line-height:1.1">${k}</div><div>${L2('từ đã nhớ','わかった ことば')}</div><div class="small mute" style="margin-top:6px">${L2(`Đã học ${l} / ${n} từ`,`${n}ごの うち ${l}ご べんきょうした`)}</div><div class="small" style="margin-top:6px">${L2(`Số ngày đã học: ${days}`,`べんきょうした日 ${days}にち`)}</div></div>
- <div class="v2card"><b>${L2('Thẻ dấu đã xong','できた スタンプカード')}</b> ${S.cards.length} ・ <b>${L2('Dấu vàng','きんの スタンプ')}</b> ${S.gold.length}${S.gold.length?`<div class="small" style="margin-top:6px">${S.gold.slice(-10).reverse().map(g=>`${fmtD(g.d)} ${esc(nm(g.t))}`).join('<br>')}</div>`:''}</div>
  ${panel(tabs3())}`;
  voiceAll().then(v=>{VOICES=v;const ks=Object.keys(v).sort().reverse();const el=document.getElementById('voices');if(!el)return;
   el.innerHTML=`<b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">${L2('Ghi âm chỉ lưu trên điện thoại này.','ろくおんは この スマホの なかだけに のこるよ。')}</div>`+(ks.length?ks.map(d=>`<div class="v2row" style="margin-top:8px"><button class="icb n" data-vplay="${d}">${IC.play}</button><span style="flex:1">${fmtD(d)} <span class="small">${esc(nm(v[d].line||''))}</span></span><button class="v2l" data-vdel="${d}">${L2('Xóa','けす')}</button></div>`).join(''):`<div class="small" style="margin-top:6px">${L2('Chưa có. Ghi âm ở phần "Nói thành tiếng".','まだ ないよ。「こえに だす」で ろくおん してね。')}</div>`)})}
 function rwHandle(d){
+ if(d.csel){CSEL=CSEL===d.csel?null:d.csel;const y=window.scrollY;render();window.scrollTo(0,view==='v2mem'||view==='v2cards'?0:y);return true}
  if(d.bgp){BGSEL=d.bgp;v2bg();return true}
+ if(d.bgback!==undefined){S.bgFromSet=0;BGSEL=null;save();view='v2set';render();return true}
  if(d.bgok!==undefined){if(!S.bg.have.includes(BGSEL)&&BGSEL!=='sky')S.bg.have.push(BGSEL);S.bg.cur=BGSEL;BGSEL=null;const fs=S.bgFromSet;S.bgFromSet=0;save();if(!fs&&S.flow){S.flow.done=1;save()}view=fs?'set':'v2home';render();return true}
- if(d.gsel!==undefined){GSEL=+d.gsel;v2gold();return true}
- if(d.gok!==undefined){if(GSEL==null)return true;const l=v2gold.ls[GSEL];GDONE={d:today(),t:l.ja};S.gold.push(GDONE);save();GSEL=null;v2gold();return true}
- if(d.v2back!==undefined){GDONE=null;GSEL=null;view='v2home';render();return true}
  if(d.vplay){const v=VOICES&&VOICES[d.vplay];if(v)try{new Audio(URL.createObjectURL(v.blob)).play()}catch(e){}return true}
  if(d.vdel){voiceDel(d.vdel).then(()=>v2mem());return true}
  return false}
@@ -5773,7 +5910,7 @@ function v2words(){TAB='w';if(WD){wDetail();return}if(WT==='c'){wConj();return}i
  app.innerHTML=`${wHead()}<input id="wq" type="search" value="${esc(WF.q)}" placeholder="${L2('Tìm: みせ, quán, quan','さがす：みせ、quán')}" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:48px;border-radius:24px;border:2px solid var(--line);padding:0 16px;font-size:16px;background:#fff">
  <div class="v2row" style="margin:8px 0">${sel('wsc',[['all',L2('Tất cả chủ đề','ぜんぶの ばめん')],...SCENES.map(s=>[s.id,vi2()?s.vi:s.ja])],WF.sc)}${sel('wf',[['learned',L2('Đã học','ならった ことば')],['all',L2('Tất cả','ぜんぶ')]],WF.f)}${sel('wp',[['all',L2('Mọi loại từ','ぜんぶの ひんし')],...Object.entries(POS).map(([k,v])=>[k,vi2()?v[1]:v[0]])],WF.p)}</div>
  <div id="wrows"></div>${panel(`<div class="v2row"><button class="v2b half" data-wcard>${L2('Lật thẻ','カードを めくる')}</button><button class="v2b sub half" data-w10>${L2('Luyện 10 câu','10もん れんしゅう')}</button></div>${tabs3()}`)}`;
- const draw=()=>{const rs=wRows();document.getElementById('wrows').innerHTML=rs.slice(0,300).map(w=>`<div class="v2card v2row" style="padding:10px 12px;margin:8px 0;cursor:pointer" data-wd="${w.id}"><span style="width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden;background:#EEF3F9;display:flex;align-items:center;justify-content:center">${w.img?picH(w,'').replace('<img ','<img style="width:56px;height:56px;object-fit:cover" '):''}</span><span style="flex:1;min-width:0"><b style="font-size:20px">${jaH(w)}</b><br><span class="small">${esc(w.vi)}</span><br>${lvDots(w.id)}</span>${spkB(w.k,w.id)}</div>`).join('')+(rs.length>300?`<div class="small mute">${L2('Hãy tìm để xem thêm.','もっと みるには さがしてね。')}</div>`:'')||`<div class="v2card small">${WF.f==='learned'?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):'—'}</div>`};
+ const draw=()=>{const rs=wRows();document.getElementById('wrows').innerHTML=rs.slice(0,300).map(w=>`<div class="v2card v2row" style="padding:10px 12px;margin:8px 0;cursor:pointer" data-wd="${w.id}">${w.img?`<span style="width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden;background:#EEF3F9;display:flex;align-items:center;justify-content:center">${picH(w,'').replace('<img ','<img style="width:56px;height:56px;object-fit:cover" ')}</span>`:''}<span style="flex:1;min-width:0"><b style="font-size:20px">${jaH(w)}</b><br><span class="small">${esc(w.vi)}</span><br>${lvDots(w.id)}</span>${spkB(w.k,w.id)}</div>`).join('')+(rs.length>300?`<div class="small mute">${L2('Hãy tìm để xem thêm.','もっと みるには さがしてね。')}</div>`:'')||`<div class="v2card small">${WF.f==='learned'?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):'—'}</div>`};
  draw();const q=document.getElementById('wq');let comp=false;q.addEventListener('compositionstart',()=>comp=true);q.addEventListener('compositionend',()=>{comp=false;WF.q=q.value;draw()});q.addEventListener('input',e=>{if(comp||e.isComposing)return;WF.q=q.value;draw()});
  ['wsc','wf','wp'].forEach(id=>document.getElementById(id).onchange=e=>{WF[{wsc:'sc',wf:'f',wp:'p'}[id]]=e.target.value;draw()})}
 function wDetail(){const w=wd(WD),st=S.words[w.id],fr=formRows(w);const m=MULTI[w.id];
@@ -5792,12 +5929,21 @@ function wConj(){const {vs,as}=cjWords();const q=fold(CJ.q);if(!CJ.key)CJ.key=vs
  else{const v=vbInfo(CJ.key),c=conj(CJ.key,v[2]);mean=v[1];rows=CF.map(f=>[L2(f[1],f[2]),f[pol?4:3](c)]);grp=grpTag(CJ.key)}
  app.innerHTML=`${wHead()}<input id="cjq" type="search" value="${esc(CJ.q)}" placeholder="${L2('Tìm: たべる, ăn, an','さがす：たべる、ăn')}" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:48px;border-radius:24px;border:2px solid var(--line);padding:0 16px;font-size:16px;background:#fff">
  ${CJ.q?`<div class="v2card" style="max-height:220px;overflow:auto">${list.slice(0,60).map(([t,j,m])=>`<button class="v2l" style="display:block;text-decoration:none;text-align:left" data-cjk="${esc(j)}"><b>${esc(j)}</b> <span class="small">${esc(m)}</span></button>`).join('')||'—'}</div>`:''}
- <div class="v2row" style="align-items:baseline;gap:8px;margin:10px 0"><b style="font-size:30px">${esc(CJ.key)}</b><span>${esc(mean)}</span><span class="small">${grp}</span></div>
+ <div style="margin:10px 0">${headW(CJ.key)}<div><span>${esc(mean)}</span> <span class="small">${grp}</span></div></div>
  <div class="pill2" style="margin-bottom:8px"><button data-cjt="1" class="${S.tame?'on':''}">${L2('Người yêu, bạn','こいびと・ともだち')}</button><button data-cjt="0" class="${S.tame?'':'on'}">${L2('Lịch sự','ていねい')}</button></div>
- <div class="v2card" style="padding:4px 14px">${rows.map(([l,f])=>`<div class="v2row" style="justify-content:space-between;border-bottom:1px solid #E3E9F2;min-height:48px;cursor:pointer" data-v2say="${esc(f)}"><span class="small">${esc(l)}</span><b style="font-size:20px">${esc(f)}</b></div>`).join('')}</div>
+ <div class="v2card" style="padding:4px 14px">${rows.map(([l,f])=>`<div class="v2row" style="justify-content:space-between;border-bottom:1px solid #E3E9F2;min-height:48px;cursor:pointer" data-v2say="${esc(f)}"><span class="small" style="flex:1;min-width:0">${esc(l)}</span><b style="font-size:20px;white-space:nowrap">${esc(f)}</b></div>`).join('')}</div>
  ${isA?'':`<details class="v2card small"><summary><b>${L2('Cách chia và nhóm','かわりかたと グループ')}</b></summary>${grpWhy(CJ.key)}</details>`}${panel(tabs3())}`;
  const i=document.getElementById('cjq');let comp=false;const upd=()=>{CJ.q=i.value;wConj();const n=document.getElementById('cjq');n.focus();n.setSelectionRange(n.value.length,n.value.length)};i.addEventListener('compositionstart',()=>comp=true);i.addEventListener('compositionend',()=>{comp=false;upd()});i.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()})}
-function wGroups(){mat();const inner=app.innerHTML.replace(/^<h2>.*?<\/h2>/,'');app.innerHTML=wHead()+`<div class="oldin">${inner}</div>`+panel(tabs3())}
+function wGroups(){const g=MATG.find(x=>x.id===MATsel)||MATG[0];
+ const item=it=>{const w=it.id?wd(it.id):null;const ja=w?jaH(w):esc(it.ja||''),mean=w?w.vi:it.vi||'';
+  return `<div class="v2card" style="margin:0;padding:12px;display:flex;flex-direction:column;gap:4px">${it.sw?`<div style="height:34px;border-radius:10px;background:${it.sw};border:1px solid #C8D2E2"></div>`:w&&w.img?`<div style="text-align:center">${picH(w,'').replace('<img ','<img style="max-height:80px;max-width:100%;object-fit:contain" ')}</div>`:''}
+  <div class="v2row" style="justify-content:space-between;gap:6px"><b style="font-size:21px;min-width:0">${ja}</b>${spkB(w?w.k:it.ja,w?w.id:null)}</div>
+  <div class="small">${esc(mean)}</div>
+  ${it.ex?`<div class="v2row" style="justify-content:space-between;gap:6px;border-top:1px solid #E3E9F2;padding-top:6px"><span style="min-width:0">${esc(nm(it.ex))}</span>${spkB(it.ex)}</div><div class="small mute">${esc(nm(it.exv||''))}</div>`:''}</div>`};
+ const grid=items=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${items.map(item).join('')}</div>`;
+ app.innerHTML=`${wHead()}<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px">${MATG.map(x=>`<button data-matg="${x.id}" style="min-height:44px;border-radius:22px;border:none;padding:0 14px;font:inherit;font-weight:700;cursor:pointer;background:${x.id===g.id?'var(--navy)':'#fff'};color:${x.id===g.id?'#fff':'var(--ink)'}">${esc(vi2()?x.vi:x.ja)}</button>`).join('')}</div>
+ <div class="v2card small">${vi2()?g.noteV:g.noteJ}</div>
+ ${g.sub?g.sub.map(([j,v,items])=>`<div style="font-weight:800;margin:14px 0 6px">${esc(vi2()?v+' · '+j:j)}</div>${grid(items)}`).join(''):grid(g.items)}${panel(tabs3())}`}
 /* 10-question practice with results (screen 27) */
 let FLX=null;
 function startPrac(ids){const pool=(ids&&ids.length?ids:Object.keys(S.words)).filter(id=>wd(id));if(pool.length<4){alertBox(L2('Cần học ít nhất 4 từ trước.','まず 4つ いじょう ことばを べんきょうしてね。'));return}
@@ -5812,7 +5958,7 @@ function pracEnd(){const r=FLX.res,n=r.length,sc=r.filter(x=>x.ok).length;const 
 let SCOPEN=null;
 function v2scenes(){const cur=CUR;const doing=SCENES.filter(s=>S.lastD&&S.lastD[s.id]||s.id===cur),rest=SCENES.filter(s=>!doing.includes(s));
  const dayOf=id=>withScene(id,()=>{const k=curDay(),n=courseDays().length;return k>=n?L2('Xong','おわり'):L2('Ngày '+(k+1),(k+1)+'にちめ')});
- if(SCOPEN){const s=SC[SCOPEN];app.innerHTML=`<div class="topq"><button class="icb" data-scclose>${IC.back}</button><b>${esc(s.ja)}</b></div>${withScene(SCOPEN,()=>sceneCounts(SCOPEN)+`<details class="v2card small"><summary><b>${L2('Lịch học','がくしゅうの よてい')}</b></summary>${courseList()}</details><details class="v2card small"><summary><b>${L2('Ghi nhớ','ポイント')}</b></summary>${s.ov[vi2()?0:1]}</details>${s.phr?`<details class="v2card small"><summary><b>${L2('Câu hay dùng','よく つかう 文')}</b></summary>${s.phr.map(p=>`<div>${esc(p[0])} — ${esc(p[1])}</div>`).join('')}</details>`:''}${SCOPEN==='train'?`<button class="v2b sub" style="margin-top:8px" data-v2go="station">${L2('Luyện ở ga','えきの れんしゅう')}</button>`:''}`)}${panel(`<button class="v2b" data-scpick="${SCOPEN}">${L2('Học chủ đề này','この ばめんに する')}</button>`)}`;return}
+ if(SCOPEN){const s=SC[SCOPEN];app.innerHTML=`<div class="topq"><button class="icb" data-scclose>${IC.back}</button><b>${esc(s.ja)}</b></div>${withScene(SCOPEN,()=>sceneCounts(SCOPEN)+`<details class="v2card small"><summary><b>${L2('Lịch học','がくしゅうの よてい')}</b></summary>${courseList()}</details>${(()=>{const ov=s.ov?s.ov[vi2()?0:1]:SCOPEN==='train'&&typeof basicsHtml==='function'?basicsHtml():'';return ov?`<details class="v2card small"><summary><b>${L2('Ghi nhớ','ポイント')}</b></summary>${ov}</details>`:''})()}${s.phr?`<details class="v2card small"><summary><b>${L2('Câu hay dùng','よく つかう 文')}</b></summary>${s.phr.map(p=>`<div>${esc(p[0])} — ${esc(p[1])}</div>`).join('')}</details>`:''}${SCOPEN==='train'?`<button class="v2b sub" style="margin-top:8px" data-v2go="station">${L2('Luyện ở ga','えきの れんしゅう')}</button>`:''}`)}${panel(`<button class="v2b" data-scpick="${SCOPEN}">${L2('Học chủ đề này','この ばめんに する')}</button>`)}`;return}
  const card=(s,big)=>`<button data-scopen="${s.id}" style="${big?'width:100%;':''}display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:${s.id===cur?'3px solid var(--navy)':'none'};border-radius:18px;padding:10px 12px;margin:6px 0;cursor:pointer;font:inherit;color:inherit">${s.img?`<span style="width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden">${imgId(s.img).replace('<img ','<img style="width:46px;height:46px;object-fit:cover" ')}</span>`:''}<span style="flex:1"><b>${esc(s.ja)}</b><br><span class="small">${esc(s.vi)}</span></span>${big?`<span class="small">${dayOf(s.id)}</span>`:''}</button>`;
  app.innerHTML=`<div class="topq"><button class="icb" data-tab="m">${IC.back}</button><h2 style="margin:0">${L2('Muốn nói về gì?','なにに ついて はなす？')}</h2></div>
  <div class="small" style="font-weight:700">${L2('Đang học','べんきょうちゅう')}</div>${doing.map(s=>card(s,true)).join('')}
@@ -5820,7 +5966,7 @@ function v2scenes(){const cur=CUR;const doing=SCENES.filter(s=>S.lastD&&S.lastD[
 /* settings (29) */
 let PASTE2=0,NAMEED=null;
 function v2set(){const nb=(k,o)=>`<div style="flex:1"><div class="small" style="font-weight:700">${k==='me'?L2('Tên của bạn','じぶんの なまえ'):L2('Người nhắn tin','メッセージの あいて')}</div><button data-nameed="${k}" style="width:100%;min-height:50px;border-radius:16px;border:2px solid var(--line);background:#fff;font:inherit;font-size:18px;text-align:left;padding:0 12px;cursor:pointer">${esc(o.n+o.h)}</button></div>`;
- const pills=(opts,cur,attr)=>`<div class="v2row" style="gap:8px">${opts.map(([v,l])=>`<button ${attr}="${v}" style="flex:1;min-height:48px;border-radius:16px;border:none;font:inherit;font-weight:700;cursor:pointer;background:${String(cur)===String(v)?'var(--navy)':'#fff'};color:${String(cur)===String(v)?'#fff':'var(--ink)'}">${l}</button>`).join('')}</div>`;
+ const pills=(opts,cur,attr)=>`<div style="display:grid;grid-template-columns:repeat(${attr==='data-hon'?2:opts.length},1fr);gap:8px">${opts.map(([v,l])=>`<button ${attr}="${v}" style="flex:1;min-height:48px;border-radius:16px;border:none;font:inherit;font-weight:700;cursor:pointer;background:${String(cur)===String(v)?'var(--navy)':'#fff'};color:${String(cur)===String(v)?'#fff':'var(--ink)'}">${l}</button>`).join('')}</div>`;
  if(NAMEED){const o=S[NAMEED];app.innerHTML=`<div class="topq"><button class="icb" data-nameback>${IC.back}</button></div><h2>${NAMEED==='me'?L2('Bạn muốn được gọi là gì?','なんて よばれたい？'):L2('Ai sẽ nhắn tin cho bạn?','だれから メッセージが とどく？')}</h2>
  <input id="nmi" maxlength="10" value="${esc(o.n)}" style="width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:22px;padding:0 14px">
  <div class="small" style="font-weight:700;margin:12px 0 6px">${L2('Gọi thế nào?','よびかた')}</div>${pills([['さん','さん'],['ちゃん','ちゃん'],['くん','くん'],['',L2('Chỉ tên','なまえだけ')]],o.h,'data-hon')}
@@ -5831,6 +5977,7 @@ function v2set(){const nb=(k,o)=>`<div style="flex:1"><div class="small" style="
  <div class="v2row" style="align-items:flex-end">${nb('me',S.me)}${nb('you',S.you)}</div>
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Giải thích bằng','せつめいの ことば')}</div>${pills([['vi','Tiếng Việt'],['ja','にほんご']],S.lang,'data-setlang')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Cách nói','はなしかた')}</div>${pills([['1',L2('Thân mật (タメぐち)','タメぐち')],['0',L2('Lịch sự (ていねい)','ていねい')]],S.tame?1:0,'data-settame')}
+ <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Âm báo đúng / sai','こうかおん')}</div>${pills([['1',L2('Bật','オン')],['0',L2('Tắt','オフ')]],S.sfx?1:0,'data-setsfx')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Từ mới mỗi ngày','1にちの あたらしい ことば')}</div>${pills([[3,'3'],[5,'5'],[7,'7'],[10,'10']],S.newPerDay,'data-setnew')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Dạng chia từ mới mỗi ngày','1にちの あたらしい かつよう')}</div>${pills([[0,'0'],[1,'1'],[2,'2'],[3,'3']],S.conjN,'data-setconj')}
  <div class="v2card" style="margin-top:14px"><b>${L2('Giữ tiến độ của bạn','きろくを のこす')}</b><div class="small">${L2('Tiến độ chỉ lưu trong điện thoại này. Đổi máy thì sao chép rồi dán.','きろくは この スマホの なかに あるよ。スマホを かえる ときは コピーして はりつけてね。')}</div>
@@ -5842,6 +5989,7 @@ function setHandle(d){
  if(d.nameback!==undefined){if(!S[NAMEED].n.trim())S[NAMEED].n=NAMEED==='me'?'グエン':'たなか';save();NAMEED=null;v2set();return true}
  if(d.hon!==undefined){S[NAMEED].h=d.hon;save();const v=document.getElementById('nmi').value;v2set();document.getElementById('nmi').value=v;return true}
  if(d.setlang){S.lang=d.setlang;save();v2set();return true}
+ if(d.setsfx!==undefined){S.sfx=d.setsfx==='1';save();v2set();if(S.sfx)sfx('ok');return true}
  if(d.settame!==undefined){S.tame=d.settame==='1';save();v2set();return true}
  if(d.setnew){S.newPerDay=+d.setnew;save();v2set();return true}
  if(d.setconj!==undefined){S.conjN=+d.setconj;save();v2set();return true}
@@ -5858,10 +6006,10 @@ function v2guide(){if(!CREDITS){const keep=app.innerHTML;guide();const ps=[...ap
  [L2('"Nhớ rồi" và "Chưa chắc"','「わかった」と「あやしい」'),L2('Đúng mà chưa chắc thì bấm "Chưa chắc", từ đó sẽ ra lại sớm hơn. Trả lời lâu (6 giây trở lên) cũng tự tính là chưa chắc.','せいかいでも じしんが ない ときは「あやしい」。はやめに また でるよ。6びょう いじょう かかった ときも あやしい に なるよ。')],
  [L2('Khi nào từ quay lại?','ことばは いつ もういちど でる？'),L2('Sau 1, 3, 7, 14, 30 ngày. Sai thì ngày mai ra lại. Ôn tối đa 10 câu mỗi ngày.','1・3・7・14・30にち あと。まちがえたら あした。ふくしゅうは 1にち 10もんまで。')],
  [L2('Chép tiến độ sang máy khác','ほかの スマホに うつす'),L2('Cài đặt → Sao chép, gửi mã cho mình, rồi Dán ở máy mới.','せってい → コピー。あたらしい スマホで はりつけ。')],
- [L2('Khi không có tiếng','おとが でない とき'),L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng. Nếu bây giờ không nghe được, ở câu "Nghe và chọn" hãy bấm "Bây giờ không nghe được": câu hỏi sẽ đổi sang dạng khác, không tính là sai.','きこえない ときは、しょうおんモードを オフにして、おとを 大（おお）きく してね。いま きけない ときは、「きいて えらぶ」もんだいで「いまは きけない」を おしてね。べつの もんだいに かわるよ。まちがいには ならないよ。')],
+ [L2('Khi không có tiếng','おとが でない とき'),L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng. Nếu bây giờ không nghe được, ở câu "Nghe và chọn" hãy bấm "Bây giờ không nghe được": câu hỏi sẽ đổi sang dạng khác, không tính là sai.','きこえない ときは、しょうおんモードを オフにして、おとを おおきく してね。いま きけない ときは、「きいて えらぶ」もんだいで「いまは きけない」を おしてね。べつの もんだいに かわるよ。まちがいには ならないよ。')],
  [L2('Thêm vào màn hình chính','ホームがめんに ついか'),L2('Safari → nút Chia sẻ → "Thêm vào MH chính". Mở từ biểu tượng đó. Tiến độ ở Safari và ở biểu tượng là riêng.','Safari → きょうゆう → ホームがめんに ついか。Safariと アイコンでは きろくが べつ。')],
  [L2('Nguồn hình ảnh','えの しゅってん'),CREDITS||'いらすとや']];
- app.innerHTML=`<div class="topq"><button class="icb" data-v2go="set">${IC.back}</button><h2 style="margin:0">${L2('Cách dùng','つかいかた')}</h2></div>${Qs.map(([q,a],i)=>`<div style="border-bottom:1px solid #C8D2E2"><button data-gq="${i}" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;font:inherit;font-weight:700;font-size:18px;min-height:56px;cursor:pointer;color:inherit;text-align:left">${q}<span style="transform:rotate(${GOPEN===i?180:0}deg)">${IC.down}</span></button>${GOPEN===i?`<div class="small" style="padding:0 0 12px">${i===6?a:esc(a)}</div>`:''}</div>`).join('')}
+ app.innerHTML=`<div class="topq"><button class="icb" data-v2go="set">${IC.back}</button><h2 style="margin:0">${L2('Cách dùng','つかいかた')}</h2></div>${Qs.map(([q,a],i)=>`<div style="border-bottom:1px solid #C8D2E2"><button data-gq="${i}" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;font:inherit;font-weight:700;font-size:18px;min-height:56px;cursor:pointer;color:inherit;text-align:left">${q}<span style="transform:rotate(${GOPEN===i?180:0}deg)">${IC.down}</span></button>${GOPEN===i?`<div class="small" style="padding:0 0 12px">${i===Qs.length-1?a:esc(a)}</div>`:''}</div>`).join('')}
  <button class="v2l" style="margin-top:16px" data-replayintro>${L2('Xem lại phần mở đầu','オープニングを もういちど みる')}</button>`}
 function wHandle(d){
  if(d.wt){WT=d.wt;WD=null;v2words();window.scrollTo(0,0);return true}
@@ -5870,7 +6018,7 @@ function wHandle(d){
  if(d.wforms){const w=wd(d.wforms);CJ.key=w.ja.replace(/（.*?）/g,'');CJ.q='';WD=null;WT='c';v2words();return true}
  if(d.cjk){CJ.key=d.cjk;CJ.q='';wConj();return true}
  if(d.cjt!==undefined){S.tame=d.cjt==='1';save();wConj();return true}
- if(d.wcard!==undefined){view='flash';sub=null;render();return true}
+ if(d.wcard!==undefined){const ids=shuffle(wRows().map(w=>w.id)).slice(0,20);if(!ids.length){alertBox(L2('Không có từ nào. Hãy đổi bộ lọc.','ことばが ないよ。えらびかたを かえてね。'));return true}FLX={cardsOnly:true,steps:['card'],i:0,qi:0,words:ids,cq:[...ids],cdone:[],started:1,q:[],st:{}};FC=null;view='v2flow';render();window.scrollTo(0,0);return true}
  if(d.w10!==undefined){startPrac(wRows().map(w=>w.id).filter(id=>S.words[id]));return true}
  if(d.w10again!==undefined){startPrac(FLX&&FLX.res.map(x=>x.q.w).filter(Boolean));return true}
  if(d.scopen){SCOPEN=d.scopen;v2scenes();window.scrollTo(0,0);return true}
@@ -5883,11 +6031,13 @@ function wHandle(d){
 let OPN=0;
 const isStandalone=()=>{try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 function opSteps(){return [0,...(isStandalone()?[]:[1]),2,3,4,5]}
-function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];const dots=`<div style="display:flex;gap:6px;justify-content:center;margin:6px 0 18px">${st.map((_,j)=>`<i style="height:10px;border-radius:5px;width:${j===i?28:10}px;background:${j===i?'var(--navy)':'#fff'}"></i>`).join('')}</div>`;
+function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];let seen=false;try{seen=!!localStorage.getItem(PFX+'-intro-seen')}catch(e){}
+ /* top row: ‹ back (fix B11), the dots, and the same spot on every screen */
+ const dots=`<div class="topq" style="margin-bottom:14px"><button class="icb" data-opback aria-label="${L2('Quay lại','もどる')}" style="${i===0&&!seen?'visibility:hidden':''}">${IC.back}</button><div style="flex:1;display:flex;gap:6px;justify-content:center">${st.map((_,j)=>`<i style="height:10px;border-radius:5px;width:${j===i?28:10}px;background:${j===i?'var(--navy)':'#fff'}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
  const nextB=(l,extra)=>panel(`<button class="v2b" data-opn>${l}</button>${extra||''}`);
  const hon=(k)=>{const o=S[k];return `<div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Gọi thế nào?','よびかた')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['さん',L2('lịch sự','ていねい')],['ちゃん',L2('thân, dễ thương','したしい・かわいい')],['くん',L2('thân, con trai','したしい・おとこのこ')],['',L2('rất thân','とても したしい')]].map(([h,d])=>`<button data-ophon="${k}|${h}" style="min-height:64px;border-radius:16px;border:none;font:inherit;cursor:pointer;background:${o.h===h?'var(--navy)':'#fff'};color:${o.h===h?'#fff':'var(--ink)'}"><b style="font-size:20px">${h||L2('Chỉ tên','なまえだけ')}</b><br><span class="small">${d}</span></button>`).join('')}</div>`};
  let h='';
- if(s===0)h=`${dots}<div class="v2row" style="margin-bottom:24px">${faceH().replace('class="face"','class="face" style="width:84px;height:84px"')}<div class="bub l" style="font-size:24px;font-weight:800">はじめまして！</div></div>
+ if(s===0)h=`${dots}<div class="v2row" style="margin-bottom:24px"><span class="face" style="width:84px;height:84px;overflow:hidden;display:inline-flex">${imgId(FACE).replace('<img ','<img style="width:100%;height:100%;object-fit:cover" ')}</span><div class="bub l" style="font-size:24px;font-weight:800">はじめまして！</div></div>
  <h2>${L2('Mỗi ngày bạn sẽ nhận một tin nhắn bằng tiếng Nhật','まいにち、にほんごの メッセージが とどくよ')}</h2><p>${L2('Học vài từ, rồi tự trả lời. Khoảng 12 phút một ngày.','ことばを おぼえて、じぶんで へんじを しよう。1にち 12ふん くらい')}</p>
  ${nextB(L2('Bắt đầu','はじめる'),`<div style="text-align:center"><button class="v2l" data-oplang>${vi2()?'日本語で みる':'Xem bằng tiếng Việt'}</button></div>`)}`;
  if(s===1)h=`${dots}<h2>${L2('Đặt lên màn hình chính trước nhé','さきに ホームがめんに ついかしよう')}</h2><p class="small">${L2('Như vậy tiến độ của bạn được giữ tốt hơn.','そうすると きろくが きえにくいよ。')}</p>
@@ -5904,13 +6054,13 @@ function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];const d
  <div class="v2card"><b>2. ${L2('Học 5 từ mới','あたらしい ことばを 5つ おぼえる')}</b><div class="v2row" style="gap:6px;margin-top:6px">${sw.map(w=>`<span style="width:52px;height:52px;border-radius:12px;overflow:hidden;background:#EEF3F9">${picH(w,'').replace('<img ','<img style="width:52px;height:52px;object-fit:cover" ')}</span>`).join('')}</div></div>
  <div class="v2card"><b>3. ${L2('Trả lời bằng tiếng Nhật','にほんごで へんじを する')}</b>${bub('r','うん、いいよ！')}</div>${nextB(L2('Tiếp','つぎへ'))}`}
  if(s===5)h=`${dots}<h2>${L2('Học xong thì đóng dấu','べんきょうが おわったら スタンプ')}</h2>
- <div class="v2card"><div class="v2row" style="gap:5px">${SCENES.slice(0,7).map(sc=>`<span class="stp" style="border:none">${sc.img?imgId(sc.img):''}</span>`).join('')}</div><div class="small" style="margin-top:6px">${L2('Đủ 7 dấu: chọn hình nền mới. Nghỉ vài hôm, dấu vẫn còn.','7つで あたらしい はいけい。やすんでも スタンプは きえないよ')}</div>
+ <div class="v2card"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${(()=>{const ims=SCENES.filter(sc=>sc.img).map(sc=>sc.img);W.forEach(w=>{if(ims.length<7&&w.img&&!ims.includes(w.img)&&STAMP_OK(w))ims.push(w.img)});return ims.slice(0,7)})().map(im=>`<span class="stp" style="border:none;width:100%;height:auto;aspect-ratio:1">${imgId(im)}</span>`).join('')}</div><div class="small" style="margin-top:6px">${L2('Đủ 7 dấu: chọn hình nền mới. Nghỉ vài hôm, dấu vẫn còn.','7つで あたらしい はいけい。やすんでも スタンプは きえないよ')}</div>
  <div class="v2row" style="margin-top:8px">${['night','sakura','sea'].map(k=>`<span style="flex:1;height:70px;border-radius:12px;background:${bgUrl(k)} center bottom/cover"></span>`).join('')}</div></div>
- <div class="v2card v2row" style="background:var(--gold)"><span class="goldc" style="width:84px;height:84px;font-size:15px;border-width:4px;margin:0;flex:none">つかえた！</span><span class="small">${L2('Dấu vàng: khi bạn nói được một câu thật ngoài đời.','きんの スタンプは、ほんとうに つかえた ときに')}</span></div>
  ${nextB(L2('Xem tin nhắn đầu tiên','さいしょの メッセージを みる'))}`;
  app.innerHTML=h;const inp=document.getElementById('opn');if(inp){const k=s===2?'me':'you';inp.oninput=()=>{S[k].n=inp.value.slice(0,10);save();const o=S[k];document.getElementById('opprev').innerHTML=k==='me'?bub('l',(o.n||'グエン')+o.h+'、よろしくね！','',true):bub('r',(o.n||'たなか')+o.h+'、こんにちは！')}}}
 function opHandle(d){
  if(d.opn!==undefined){const st=opSteps();['me','you'].forEach(k=>{if(!S[k].n.trim())S[k].n=k==='me'?'グエン':'たなか'});save();if(OPN>=st.length-1){try{localStorage.setItem(PFX+'-intro-seen','1')}catch(e){}OPN=0;view='v2home';render();return true}OPN++;v2open();window.scrollTo(0,0);return true}
+ if(d.opback!==undefined){if(OPN>0){OPN--;v2open()}else{view='v2guide';render()}window.scrollTo(0,0);return true}
  if(d.oplang!==undefined){S.lang=S.lang==='vi'?'ja':'vi';save();v2open();return true}
  if(d.ophon){const [k,h]=d.ophon.split('|');S[k].h=h;save();const v=document.getElementById('opn').value;v2open();return true}
  if(d.replayintro!==undefined){OPN=0;view='v2open';render();return true}
