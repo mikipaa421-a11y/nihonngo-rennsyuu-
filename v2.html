@@ -224,6 +224,11 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .pill2 button{white-space:normal;line-height:1.2;padding:4px 8px}
 @media (max-width:360px){body.v2 #app{padding-left:14px;padding-right:14px}.panel .in{padding-left:14px;padding-right:14px}.v2b{font-size:18px}body.v2 h2{font-size:24px}}
 
+/* speak screen: the line being read now */
+.spkb{transition:box-shadow .2s,transform .2s}
+.spkb.now{box-shadow:0 0 0 3px var(--navy);transform:scale(1.03)}
+.bub.l.spkb.now{box-shadow:0 0 0 3px var(--org)}
+
 </style>
 </head>
 <body>
@@ -5488,7 +5493,7 @@ function stopSay(){clearTimeout(SAYT);SAYGEN++;try{AU.pause()}catch(e){}try{spee
 function playToggle(key,start,cb){if(PLAYING===key){stopSay();return}stopSay();PLAYING=key;PLAYCB=cb||null;start();cb&&cb()}
 function playFile(key,url,cb){playToggle(key,()=>{try{MINE.src=url;const p=MINE.play();if(p&&p.catch)p.catch(()=>playEnd())}catch(e){playEnd()}},cb)}
 function spokenLines(t){t=String(t==null?'':t).replace(/〜/g,'').replace(/[↗↘]/g,'');const q=[...t.matchAll(/「([^」]*)」/g)].map(m=>m[1]);return (q.length?q:[t]).map(x=>nm(x).trim()).filter(Boolean)}
-function speakLines(ls){const gen=++SAYGEN;let i=0;const nx=()=>{if(gen!==SAYGEN)return;if(i>=ls.length){if(PLAYING==='model')playEnd();return}const txt=ls[i++];let done=false;const fin=()=>{if(done)return;done=true;SAYT=setTimeout(nx,350)};
+function speakLines(ls,o){o=o||{};const gen=++SAYGEN;let i=0;const nx=()=>{if(gen!==SAYGEN)return;if(i>=ls.length){o.on&&o.on(-1);if(PLAYING==='model')playEnd();return}o.on&&o.on(i);const txt=ls[i++];let done=false;const fin=()=>{if(done)return;done=true;SAYT=setTimeout(nx,i<ls.length?(o.gap||350):(o.gap?300:350))};
  try{if(window.speechSynthesis&&(jaVoice||!TTS)){const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;if(/[？?]$/.test(txt))u.pitch=1.4;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);return}}catch(e){}
  if(TTS){TTS.speak(txt,{language:'ja',rate:.85}).then(fin).catch(fin)}};nx()}
 say=function(text,id){const ls=spokenLines(text);const key=(id||'')+'|'+ls.join('/');const now=Date.now();if(key===SAYLAST.k&&now-SAYLAST.t<1000)return;SAYLAST={k:key,t:now};stopSay();const gen=SAYGEN;
@@ -5599,6 +5604,7 @@ let SCROLLEND=0;
 function fitPad(){requestAnimationFrame(()=>{applyBg();const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
 document.addEventListener('click',e=>{if((SPK.rec||SPK.st)&&e.target.closest('[data-v2prev],[data-v2quit],[data-tab],[data-v2go],[data-v2back]'))recCancel()},true);
+document.addEventListener('click',e=>{const sl=e.target.closest('[data-spkl]');if(sl&&view==='v2flow'&&REV==null){e.stopPropagation();spkLine(sl.dataset.spkl);return}},true);
 document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]');if(hb){e.stopPropagation();app.querySelectorAll('.kth').forEach(x=>x.style.display='block');hb.remove();return}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
@@ -5770,7 +5776,7 @@ async function voicePut(d,blob,line){const db=await vdb();if(!db)return;return n
 async function voiceAll(){const db=await vdb();if(!db)return {};return new Promise(r=>{const out={};const req=db.transaction('v').objectStore('v').openCursor();req.onsuccess=()=>{const c=req.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};req.onerror=()=>r(out)})}
 async function voiceDel(d){const db=await vdb();if(!db)return;db.transaction('v','readwrite').objectStore('v').delete(d)}
 function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();return}if(SPK.shown!==f.conv){SCROLLEND=1;SPK.shown=f.conv}const can=!!(navigator.mediaDevices&&window.MediaRecorder);
- const h=c.l.map((l,i)=>l.w==='s'?`<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`:l.w==='n'?`<div class="brow r"><div class="bub r">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`:bub('l',l.ja,'',false)).join('');
+ let oi=-1;const h=c.l.map((l,i)=>{if(l.w==='s')return `<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;if(l.w==='n'){oi++;return `<div class="brow r"><div class="bub r spkb${SPKNOW===oi?' now':''}" data-spkl="${i}" data-oi="${oi}" style="cursor:pointer">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`}return `<div class="brow l"><div class="bub l spkb" data-spkl="${i}" style="cursor:pointer">${esc(nm(l.ja))}</div></div>`}).join('');
  app.innerHTML=`<div class="topq"><button class="icb" data-v2prev aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><span style="flex:1;text-align:center"><button class="v2l" style="background:#fff;border-radius:22px;padding:0 14px;text-decoration:none" data-fl="hide">${SPK.hide?L2('Hiện câu của mình','じぶんの セリフを みせる'):L2('Che câu của mình','じぶんの セリフを かくす')}</button></span><button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button></div>${h}
  ${panel(`<div style="text-align:center;font-weight:700;margin-bottom:10px">${L2('Nói phần màu vàng nhé','きいろの ところを いってみよう')}</div>
  <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25" data-fl="model">${PLAYING==='model'?L2('Dừng','とめる'):L2('Nghe mẫu','おてほん')}</button>
@@ -5786,7 +5792,13 @@ async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=n
  mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
 /* stop a running recording and keep what was said so far (user 2026-12-25) */
 function recFinish(){return new Promise(r=>{if(!SPK.rec){if(SPK.st){try{SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.st=null;ASES('ambient')}r();return}const t=setTimeout(()=>{SPK.onDone=null;r()},3000);SPK.onDone=()=>{clearTimeout(t);r()};try{SPK.rec.stop()}catch(e){clearTimeout(t);SPK.onDone=null;r()}})}
-async function spkModel(){if(SPK.rec||SPK.st){await recFinish();flSpeak()}const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));playToggle('model',()=>speakLines(lines),()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()})}
+let SPKNOW=-1;
+function spkMark(i){SPKNOW=i;app.querySelectorAll('.spkb.now').forEach(b=>b.classList.remove('now'));if(i>=0){const b=app.querySelector(`.spkb[data-oi="${i}"]`);if(b){b.classList.add('now');try{b.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}}}
+async function spkModel(){if(SPK.rec||SPK.st){await recFinish();flSpeak()}const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w==='n').map(l=>nm(l.c[0]));const re=()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()};
+ playToggle('model',()=>speakLines(lines,{gap:2000,on:i=>spkMark(i)}),()=>{if(PLAYING!=='model')SPKNOW=-1;re()})}
+/* tap one bubble: only that line */
+async function spkLine(i){const f=fl(),c=KWC.find(x=>x.id===f.conv),l=c&&c.l[+i];if(!l)return;if(SPK.rec||SPK.st){await recFinish();flSpeak()}const t=nm(l.w==='n'?l.c[0]:l.ja);const was=PLAYING;stopSay();SPKNOW=-1;if(was)flSpeak();
+ const oi=l.w==='n'?c.l.slice(0,+i).filter(x=>x.w==='n').length:-1;if(oi>=0)spkMark(oi);speakLines([t],{on:k=>{if(k<0)spkMark(-1)}})}
 async function spkSaid(){if(SPK.rec||SPK.st)await recFinish();const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
  if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
  if(!f.talk2&&popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;f.steps.splice(f.i+1,0,'pop')}}flNext()}
@@ -6115,7 +6127,7 @@ function opHandle(d){
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261224224529';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261224225319';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
