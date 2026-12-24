@@ -5425,6 +5425,7 @@ S.stamps=S.stamps||[];S.cards=S.cards||[];S.gold=S.gold||[];S.bg=S.bg||{have:[],
 const V2=true;let TAB='m';
 /* first use starts at the date scene, day 1 = 「あした、ひま？」 (2026-12-24, user). Only when nothing is saved yet. */
 if(!S.cur||(!S.curPicked&&!S.lastD&&!Object.keys(S.words||{}).length)){S.cur='date';CUR='date'}
+if(S.cur&&SC[S.cur])CUR=S.cur;
 S.order=S.order||{};if(!S.order.date){S.order.date=['d_hima','d_eiga','d_miru','d_iku','d_au','d_matsu','d_taberu','d_nomu','d_kau','d_kaeru','d_mise','d_issho','d_date','d_doko','d_itsu','d_mattete']}
 /* conversations follow that order: day 1 = date1 (あした、ひま？), day 2 = dd0 */
 (()=>{const g=id=>KWC.find(c=>c.id===id);const a=g('date1'),b=g('dd0'),a2=g('dd1b'),b2=g('dd0b');if(a&&b){a.day=0;b.day=1}if(a2&&b2){a2.day=0;b2.day=1}})();
