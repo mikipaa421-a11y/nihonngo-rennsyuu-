@@ -1996,7 +1996,7 @@ const T={
 const PFX=/v2\.html$|\/v2\/?$/.test(location.pathname)||location.search.includes('test')?'nihongo-test':'nihongo-app';const KEY=PFX+'-v1';
 let S={lang:'vi',newPerDay:5,words:{},newDate:'',newIds:[],fcFront:'random'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};try{window.onSaved&&window.onSaved()}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const STEPS=[1,3,7,14,30]; /* days until the next review after each right answer (forgetting curve). box keeps its old meaning: 0..STEPS.length */
@@ -5114,7 +5114,7 @@ KWC.forEach(c=>{const m=WHYK[c.id];if(m)for(const i in m)if(c.l[i])c.l[i].why=m[
 const WIX={};const wixAdd=(r,w)=>{if(w)WIX[r]=Object.assign(WIX[r]||{},w)};DLG.forEach(x=>wixAdd(x.r,x.why));KWC.forEach(c=>c.l.forEach(l=>{if(l.w==='n')wixAdd(l.c[0],l.why)}));
 
 const KWKEY=PFX+'-kaiwa-v1';let KWS={};try{KWS=JSON.parse(localStorage.getItem(KWKEY)||'{}')||{}}catch(e){KWS={}}
-const kwSave=()=>{try{localStorage.setItem(KWKEY,JSON.stringify(KWS))}catch(e){}};
+const kwSave=()=>{try{localStorage.setItem(KWKEY,JSON.stringify(KWS))}catch(e){};try{window.onSaved&&window.onSaved()}catch(e){}};
 const KWREC={}; /* line text -> audio file, filled when たなかさん records */
 let KW=null;
 const kwSay=t=>{if(KWREC[t]){try{new Audio(KWREC[t]).play();return}catch(e){}}say(t)};
@@ -5449,8 +5449,9 @@ W_ALL=[...W];for(let i=W.length-1;i>=0;i--)if(RETIRED.has(W[i].id))W.splice(i,1)
 /* ===== v2 app layer (redesign 2026-12-24). Engine/data above are reused; this replaces the screens. =====
    Saved data: same object S (key differs: test page 'nihongo-test-v1', real page 'nihongo-app-v1'; renamed from nhan-… before launch, 2026-12-24). New fields only:
    S.ver, S.me{n,h}, S.you{n,h}, S.tame, S.conjN, S.stamps[], S.cards[], S.gold[], S.bg{have,cur}, S.flow{d,i,steps}, S.sdays{} */
-S.ver=S.ver||1;S.me=S.me||{n:'グエン',h:'さん'};S.you=S.you||{n:'たなか',h:'さん'};if(S.tame===undefined)S.tame=true;if(!S.conjN&&S.conjN!==0)S.conjN=3;
-S.stamps=S.stamps||[];S.cards=S.cards||[];S.gold=S.gold||[];S.bg=S.bg||{have:[],cur:'sky'};S.sdays=S.sdays||{};
+function v2defaults(){S.ver=S.ver||1;S.me=S.me||{n:'グエン',h:'さん'};S.you=S.you||{n:'たなか',h:'さん'};if(S.tame===undefined)S.tame=true;if(!S.conjN&&S.conjN!==0)S.conjN=3;
+S.stamps=S.stamps||[];S.cards=S.cards||[];S.gold=S.gold||[];S.bg=S.bg||{have:[],cur:'sky'};S.sdays=S.sdays||{};S.order=S.order||{};if(!S.order.date){S.order.date=['d_hima','d_eiga','d_miru','d_iku','d_au','d_matsu','d_taberu','d_nomu','d_kau','d_kaeru','d_mise','d_issho','d_date','d_doko','d_itsu','d_mattete']}if(!S.cur){S.cur='date'}}
+v2defaults();
 const V2=true;let TAB='m';
 /* first use starts at the date scene, day 1 = 「あした、ひま？」 (2026-12-24, user). Only when nothing is saved yet. */
 if(!S.cur||(!S.curPicked&&!S.lastD&&!Object.keys(S.words||{}).length)){S.cur='date';CUR='date'}
@@ -5789,7 +5790,7 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
 const ASES=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 function recCancel(){if(!SPK.rec&&!SPK.st)return;SPK.cancel=1;try{SPK.rec&&SPK.rec.state!=='inactive'&&SPK.rec.stop()}catch(e){}try{SPK.st&&SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.rec=null;SPK.st=null;ASES('ambient')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){recCancel();stopSay()}});window.addEventListener('pagehide',()=>{recCancel();stopSay()});
-async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
+async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];let mr;try{mr=new MediaRecorder(st,{audioBitsPerSecond:32000})}catch(e){mr=new MediaRecorder(st)}mr.ondataavailable=e=>ch.push(e.data);
  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;const dn=SPK.onDone;SPK.onDone=null;if(SPK.cancel){SPK.cancel=0;dn&&dn();return}if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;if(dn)dn();else flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);if(dn)dn();else flSpeak()};
  mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
 /* stop a running recording and keep what was said so far (user 2026-12-25) */
@@ -5817,7 +5818,7 @@ function revShow(){const sn=snArr()[REV];if(!sn){REV=null;v2flow();return}const 
  try{if(FLX)FLX=JSON.parse(sn.f);else S.flow=JSON.parse(sn.f);FQ=sn.fq?JSON.parse(sn.fq):null;FC=sn.fc?JSON.parse(sn.fc):null;if(FC)FC.flip=true;PEEK=null;view='v2flow';v2flow()}catch(e){}
  finally{S.flow=rF;FLX=rX;FQ=rq;FC=rc;PEEK=rp;RO=false}
  /* card: keep it, back side shown, no flipping, the word's sound can be played */
- app.querySelectorAll('.fcard2').forEach(c=>{c.removeAttribute('data-fl');c.style.cursor='default';[...c.children].filter(x=>x.classList.contains('v2l')).forEach(x=>x.remove());const id=sn.fc&&JSON.parse(sn.fc).id,w=id&&wd(id);if(w)c.insertAdjacentHTML('beforeend',`<div style="margin-top:10px">${spkB(w.k,w.id,'f')}</div>`)});
+ app.querySelectorAll('.fcard2').forEach(c=>{c.removeAttribute('data-fl');c.style.cursor='default';[...c.children].filter(x=>x.classList.contains('v2l')).forEach(x=>x.remove());const id=sn.fc&&JSON.parse(sn.fc).id,w=id&&wd(id);if(w)c.insertAdjacentHTML('beforeend',`<div style="margin-top:10px">${spkB(w.k,w.id,'y')}</div>`)});
  /* conjugation: keep only a label showing which way of speaking is on */
  app.querySelectorAll('[data-fl=tame],[data-fl=pol]').forEach(b=>{if(b.classList.contains('on')){const s=document.createElement('span');s.className='on';s.textContent=b.textContent;s.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:20px;font-weight:700;background:var(--navy);color:#fff';b.replaceWith(s)}else b.remove()});
  app.querySelectorAll('[data-fa],[data-fl],[data-pq]').forEach(b=>{if(b.dataset.fa!==undefined||b.dataset.pq!==undefined)b.disabled=true;else b.remove()});
@@ -5953,14 +5954,14 @@ function v2mem(){TAB='k';const n=W.length;let l=0,k=0;W.forEach(w=>{const x=wSt(
  <div class="v2card" id="voices"><b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">…</div></div>
  <div class="v2card" style="text-align:center"><div style="font-size:44px;font-weight:800;line-height:1.1">${k}</div><div>${L2('từ đã nhớ','わかった ことば')}</div><div class="small mute" style="margin-top:6px">${L2(`Đã học ${l} / ${n} từ`,`${n}ごの うち ${l}ご べんきょうした`)}</div><div class="small" style="margin-top:6px">${L2(`Số ngày đã học: ${days}`,`べんきょうした日 ${days}にち`)}</div></div>
  ${panel(tabs3())}`;
- voiceAll().then(v=>{VOICES=v;const ks=Object.keys(v).sort().reverse();const el=document.getElementById('voices');if(!el)return;
-  el.innerHTML=`<b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">${L2('Ghi âm chỉ lưu trên điện thoại này.','ろくおんは この スマホの なかだけに のこるよ。')}</div>`+(ks.length?ks.map(d=>`<div class="v2row" style="margin-top:8px"><button class="icb n" data-vplay="${d}">${IC.play}</button><span style="flex:1">${fmtD(d)} <span class="small">${esc(nm(v[d].line||''))}</span></span><button class="v2l" data-vdel="${d}">${L2('Xóa','けす')}</button></div>`).join(''):`<div class="small" style="margin-top:6px">${L2('Chưa có. Ghi âm ở phần "Nói thành tiếng".','まだ ないよ。「こえに だす」で ろくおん してね。')}</div>`)})}
+ voiceAll().then(async v=>{const rm=typeof voiceRemoteList==='function'&&FBU?await voiceRemoteList():{};Object.keys(rm).forEach(d=>{if(!v[d])v[d]={remote:1,line:rm[d].line||''}});VOICES=v;const ks=Object.keys(v).sort().reverse();const el=document.getElementById('voices');if(!el)return;
+  el.innerHTML=`<b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">${typeof FBU!=='undefined'&&FBU&&vUpOn()?L2('Ghi âm được lưu trong điện thoại và trên mạng.','ろくおんは この スマホと オンラインに のこるよ。'):L2('Ghi âm chỉ lưu trên điện thoại này.','ろくおんは この スマホの なかだけに のこるよ。')}</div>`+(ks.length?ks.map(d=>`<div class="v2row" style="margin-top:8px"><button class="icb n" data-vplay="${d}">${IC.play}</button><span style="flex:1">${fmtD(d)} <span class="small">${esc(nm(v[d].line||''))}</span></span><button class="v2l" data-vdel="${d}">${L2('Xóa','けす')}</button></div>`).join(''):`<div class="small" style="margin-top:6px">${L2('Chưa có. Ghi âm ở phần "Nói thành tiếng".','まだ ないよ。「こえに だす」で ろくおん してね。')}</div>`)})}
 function rwHandle(d){
  if(d.csel){CSEL=CSEL===d.csel?null:d.csel;const y=window.scrollY;render();window.scrollTo(0,view==='v2mem'||view==='v2cards'?0:y);return true}
  if(d.bgp){BGSEL=d.bgp;v2bg();return true}
  if(d.bgback!==undefined){S.bgFromSet=0;BGSEL=null;save();view='v2set';render();return true}
  if(d.bgok!==undefined){if(!S.bg.have.includes(BGSEL)&&BGSEL!=='sky')S.bg.have.push(BGSEL);S.bg.cur=BGSEL;BGSEL=null;const fs=S.bgFromSet;S.bgFromSet=0;save();if(!fs&&S.flow){S.flow.done=1;save()}view=fs?'set':'v2home';render();return true}
- if(d.vplay){const v=VOICES&&VOICES[d.vplay];if(v){if(!v.url)v.url=URL.createObjectURL(v.blob);playFile('v:'+d.vplay,v.url)}return true}
+ if(d.vplay){const v=VOICES&&VOICES[d.vplay];if(v&&v.remote){voiceFetch(d.vplay).then(b=>{if(b){v.blob=b;v.remote=0;v.url=URL.createObjectURL(b);playFile('v:'+d.vplay,v.url)}}).catch(()=>{});return true}if(v){if(!v.url)v.url=URL.createObjectURL(v.blob);playFile('v:'+d.vplay,v.url)}return true}
  if(d.vdel){voiceDel(d.vdel).then(()=>v2mem());return true}
  return false}
 
@@ -6044,6 +6045,7 @@ function v2set(){const nb=(k,o)=>`<div style="flex:1"><div class="small" style="
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Âm báo đúng / sai','こうかおん')}</div>${pills([['1',L2('Bật','オン')],['0',L2('Tắt','オフ')]],S.sfx?1:0,'data-setsfx')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Từ mới mỗi ngày','1にちの あたらしい ことば')}</div>${pills([[3,'3'],[5,'5'],[7,'7'],[10,'10']],S.newPerDay,'data-setnew')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Dạng chia từ mới mỗi ngày','1にちの あたらしい かつよう')}</div>${pills([[0,'0'],[1,'1'],[2,'2'],[3,'3']],S.conjN,'data-setconj')}
+ ${typeof syCard==='function'?syCard():''}
  <div class="v2card" style="margin-top:14px"><b>${L2('Giữ tiến độ của bạn','きろくを のこす')}</b><div class="small">${L2('Tiến độ chỉ lưu trong điện thoại này. Đổi máy thì sao chép rồi dán.','きろくは この スマホの なかに あるよ。スマホを かえる ときは コピーして はりつけてね。')}</div>
  <textarea id="bk" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:12px;border:2px solid var(--line);font-size:13px"></textarea>
  <div class="v2row" style="margin-top:8px"><button class="v2b half" style="min-height:52px" data-bkc>${L2('Sao chép','コピー')}</button><button class="v2b sub half" style="min-height:52px" data-bkp>${PASTE2?L2('Chạm lần nữa để dán','もういちど おして はりつけ'):L2('Dán','はりつけ')}</button></div></div>
@@ -6094,7 +6096,7 @@ function wHandle(d){
 /* ===== v2 opening (screens 1-6), shown once ===== */
 let OPN=0;
 const isStandalone=()=>{try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
-function opSteps(){return [0,...(isStandalone()?[]:[1]),2,3,4,5]}
+function opSteps(){return [0,...(isStandalone()?[]:[1]),2,3,4,5,...(typeof FBON==='function'&&FBON()&&!FBU?[6]:[])]}
 function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];let seen=false;try{seen=!!localStorage.getItem(PFX+'-intro-seen')}catch(e){}
  /* top row: ‹ back (fix B11), the dots, and the same spot on every screen */
  const dots=`<div class="topq" style="margin-bottom:14px"><button class="icb" data-opback aria-label="${L2('Quay lại','もどる')}" style="${i===0&&!seen?'visibility:hidden':''}">${IC.back}</button><div style="flex:1;display:flex;gap:6px;justify-content:center">${st.map((_,j)=>`<i style="height:10px;border-radius:5px;width:${j===i?28:10}px;background:${j===i?'var(--navy)':'#fff'}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
@@ -6103,7 +6105,7 @@ function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];let see
  let h='';
  if(s===0)h=`${dots}<div class="v2row" style="margin-bottom:24px"><span class="face" style="width:84px;height:84px;overflow:hidden;display:inline-flex">${imgId(FACE).replace('<img ','<img style="width:100%;height:100%;object-fit:cover" ')}</span><div class="bub l" style="font-size:24px;font-weight:800">はじめまして！</div></div>
  <h2>${L2('Mỗi ngày bạn sẽ nhận một tin nhắn bằng tiếng Nhật','まいにち、にほんごの メッセージが とどくよ')}</h2><p>${L2('Học vài từ, rồi tự trả lời. Khoảng 12 phút một ngày.','ことばを おぼえて、じぶんで へんじを しよう。1にち 12ふん くらい')}</p>
- ${nextB(L2('Bắt đầu','はじめる'),`<div style="text-align:center"><button class="v2l" data-oplang>${vi2()?'日本語で みる':'Xem bằng tiếng Việt'}</button></div>`)}`;
+ ${nextB(L2('Bắt đầu','はじめる'),`<div style="text-align:center"><button class="v2l" data-oplang>${vi2()?'日本語で みる':'Xem bằng tiếng Việt'}</button></div>${typeof FBON==='function'&&FBON()&&!FBU?`<div style="text-align:center"><button class="v2l" style="font-size:14px;min-height:36px" data-lgopen="login" data-lgfrom="openfirst">${L2('Đăng nhập','ログイン')}</button></div>`:''}`)}`;
  if(s===1)h=`${dots}<h2>${L2('Đặt lên màn hình chính trước nhé','さきに ホームがめんに ついかしよう')}</h2><p class="small">${L2('Như vậy tiến độ của bạn được giữ tốt hơn.','そうすると きろくが きえにくいよ。')}</p>
  ${[[L2('Chạm nút Chia sẻ của Safari','Safariの きょうゆう ボタンを おす'),'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>'],[L2('Chọn "Thêm vào MH chính"','「ホームがめんに ついか」を えらぶ'),'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>'],[L2('Mở lại từ biểu tượng này','この アイコンから ひらく'),faceH()]].map(([t,ic],j)=>`<div class="v2card v2row"><span style="width:34px;height:34px;border-radius:50%;background:var(--yel);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">${j+1}</span><span style="flex:1">${t}</span>${ic}</div>`).join('')}
  ${nextB(L2('Mình đã thêm rồi','ついかした'),`<div style="text-align:center"><button class="v2l" data-opn>${L2('Để sau','あとで')}</button></div>`)}`;
@@ -6120,7 +6122,9 @@ function v2open(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];let see
  if(s===5)h=`${dots}<h2>${L2('Học xong thì đóng dấu','べんきょうが おわったら スタンプ')}</h2>
  <div class="v2card"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${(()=>{const ims=SCENES.filter(sc=>sc.img).map(sc=>sc.img);W.forEach(w=>{if(ims.length<7&&w.img&&!ims.includes(w.img)&&STAMP_OK(w))ims.push(w.img)});return ims.slice(0,7)})().map(im=>`<span class="stp" style="border:none;width:100%;height:auto;aspect-ratio:1">${imgId(im)}</span>`).join('')}</div><div class="small" style="margin-top:6px">${L2('Đủ 7 dấu: chọn hình nền mới. Nghỉ vài hôm, dấu vẫn còn.','7つで あたらしい はいけい。やすんでも スタンプは きえないよ')}</div>
  <div class="v2row" style="margin-top:8px">${['night','sakura','sea'].map(k=>`<span style="flex:1;height:70px;border-radius:12px;background:${bgUrl(k)} center bottom/cover"></span>`).join('')}</div></div>
- ${nextB(L2('Xem tin nhắn đầu tiên','さいしょの メッセージを みる'))}`;
+ ${nextB(st.includes(6)?L2('Tiếp','つぎへ'):L2('Xem tin nhắn đầu tiên','さいしょの メッセージを みる'))}`;
+ if(s===6)h=`${dots}<h2>${L2('Giữ tiến độ của bạn','きろくを まもる')}</h2><p>${L2('Đăng ký bằng email thì đổi điện thoại hay xoá ứng dụng, tiến độ vẫn còn.','メールで とうろく すると、スマホを かえても、アプリを けしても、きろくが のこるよ。')}</p><p class="small mute">${L2('Giọng nói chỉ lưu trên mạng khi bạn chọn trong cài đặt.','こえは、せっていで えらんだ ときだけ オンラインに ほぞんするよ。')}</p>
+ ${panel(`<button class="v2b" data-lgopen="signup" data-lgfrom="openend">${L2('Đăng ký','とうろく する')}</button><div style="text-align:center"><button class="v2l" data-opn>${L2('Để sau (cũng làm được trong cài đặt)','あとで（せっていからも できるよ）')}</button></div>`)}`;
  app.innerHTML=h;const inp=document.getElementById('opn');if(inp){const k=s===2?'me':'you';inp.oninput=()=>{S[k].n=inp.value.slice(0,10);save();const o=S[k];document.getElementById('opprev').innerHTML=k==='me'?bub('l',(o.n||'グエン')+o.h+'、よろしくね！','',true):bub('r',(o.n||'たなか')+o.h+'、こんにちは！')}}}
 function opHandle(d){
  if(d.opn!==undefined){const st=opSteps();['me','you'].forEach(k=>{if(!S[k].n.trim())S[k].n=k==='me'?'グエン':'たなか'});save();if(OPN>=st.length-1){try{localStorage.setItem(PFX+'-intro-seen','1')}catch(e){}OPN=0;view='v2home';render();return true}OPN++;v2open();window.scrollTo(0,0);return true}
@@ -6130,10 +6134,203 @@ function opHandle(d){
  if(d.replayintro!==undefined){OPN=0;view='v2open';render();return true}
  return false}
 
+/* ===== online save: login + copy of the record (and, only if chosen, the voice) on Firebase (free plan) =====
+   Owner's choices 2026-12-25 (thread, over design note 1 on Issue #1):
+   - the phone's own record is saved first, as before; online is a copy. Works with no signal.
+   - empty config below = no login is shown and the app works exactly as before.
+   - sign-up by the user herself at the end of the opening ("きろくを まもる", "あとで" allowed, also from settings);
+     a small "ログイン" on the first opening screen.
+   - voice goes online only if she chooses "こえも ほぞんする" (off at first). When she turns it off she can choose
+     whether the voice already online is deleted.
+   - an empty record never overwrites the online one; two records are merged, never one thrown away
+     (words: the further one; stamps: by date, both kept); both are kept as a copy before merging.
+   - another account on the same phone: the earlier person's record is put aside, never mixed.
+   Saved on the phone (new names only): PFX-sync, PFX-owner, PFX-voiceup, PFX-vq, PFX-vown, PFX-premerge,
+   and KEY+'-u-'+uid / KWKEY+'-u-'+uid for a record put aside. Online: users/{uid}/... only. */
+const FB_CFG={apiKey:'',authDomain:'',projectId:'',appId:''};/* owner fills these (public values, not secrets) */
+const FB_VER='10.12.2';
+const FBON=()=>!!((window.FB_TEST_CFG||FB_CFG).apiKey);
+let FB=null,FBU=null,SYBUSY=0,SYDEFER=0,SYT=null,SYST={st:'off',t:0};
+const SYK=PFX+'-sync',OWNK=PFX+'-owner',VUPK=PFX+'-voiceup',VQK=PFX+'-vq',VOWNK=PFX+'-vown';
+const lsj={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const syGet=()=>lsj.get(SYK,{}),sySet=o=>lsj.set(SYK,Object.assign(syGet(),o));
+const owner=()=>{try{return localStorage.getItem(OWNK)||''}catch(e){return ''}};
+const setOwner=u=>{try{localStorage.setItem(OWNK,u)}catch(e){}};
+const vUpOn=()=>lsj.get(VUPK,false)===true;
+const DEVID=(()=>{let d=lsj.get(PFX+'-dev','');if(!d){d=Math.random().toString(36).slice(2,10);lsj.set(PFX+'-dev',d)}return d})();
+
+/* ---- load Firebase after the first screen is up; if it can't load, the app just goes on ---- */
+async function fbLoad(mods){if(FB)return FB;if(!FBON())return null;
+ try{if(!mods){const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';const [a,au,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);mods={...a,...au,...fs}}
+  const app=mods.initializeApp(window.FB_TEST_CFG||FB_CFG);const auth=mods.getAuth(app);const db=mods.getFirestore(app);
+  if(window.FB_EMU){mods.connectAuthEmulator(auth,window.FB_EMU.auth,{disableWarnings:true});mods.connectFirestoreEmulator(db,window.FB_EMU.host,window.FB_EMU.port)}
+  FB={m:mods,auth,db};
+  mods.onAuthStateChanged(auth,u=>{FBU=u?{uid:u.uid,email:u.email||''}:null;if(u)syMaybeStart();else{SYST={st:'off',t:0}}syShow()});
+  return FB}catch(e){FB=null;return null}}
+if(FBON())setTimeout(()=>fbLoad(window.FB_TEST_MODS),1200);
+
+/* ---- the whole record as text, split into parts when big (Firestore: 1 MB a document) ---- */
+const CH=200000;/* characters per part: at most ~600 KB even when every character is 3 bytes */
+async function wDoc(path,obj,big){const m=FB.m;const s=obj[big]||'';const n=Math.ceil(s.length/CH);
+ if(n<=1){await m.setDoc(m.doc(FB.db,...path),{...obj,parts:0});return}
+ for(let i=0;i<n;i++)await m.setDoc(m.doc(FB.db,...path,'parts',String(i)),{b:s.slice(i*CH,(i+1)*CH)});
+ await m.setDoc(m.doc(FB.db,...path),{...obj,[big]:'',parts:n})}
+async function rDoc(path,big){const m=FB.m;const sn=await m.getDoc(m.doc(FB.db,...path));if(!sn.exists())return null;const d=sn.data();
+ if(d.parts){let s='';for(let i=0;i<d.parts;i++){const p=await m.getDoc(m.doc(FB.db,...path,'parts',String(i)));if(!p.exists())throw new Error('part');s+=p.data().b}d[big]=s}return d}
+async function dDoc(path){const m=FB.m;try{const ps=await m.getDocs(m.collection(FB.db,...path,'parts'));for(const p of ps.docs)await m.deleteDoc(p.ref)}catch(e){}await m.deleteDoc(m.doc(FB.db,...path))}
+const uP=(...p)=>['users',FBU.uid,...p];
+
+/* ---- merge two records: nothing is thrown away ---- */
+function isEmptyS(s){return !s||(!Object.keys(s.words||{}).length&&!(s.stamps||[]).length&&!(s.cards||[]).length&&!Object.keys(s.sdays||{}).length&&!Object.keys(s.learned||{}).length)}
+const boxBetter=(a,b)=>!a?b:!b?a:((b.box||0)>(a.box||0)||((b.box||0)===(a.box||0)&&String(b.due||'')>String(a.due||''))?b:a);
+function mapPick(a,b,pick){const o={...(a||{})};for(const k in (b||{}))o[k]=k in o?pick(o[k],b[k]):b[k];return o}
+function mergeS(L,R){const o={...R,...L};/* settings, names and the current scene follow this phone */
+ o.words=mapPick(L.words,R.words,boxBetter);o.conj=mapPick(L.conj,R.conj,boxBetter);
+ o.learned=mapPick(L.learned,R.learned,(x,y)=>x||y);o.fin=mapPick(L.fin,R.fin,(x,y)=>x||y);
+ o.lastD=mapPick(L.lastD,R.lastD,(x,y)=>String(y)>String(x)?y:x);o.sdays=mapPick(L.sdays,R.sdays,(x,y)=>x||y);
+ o.days=mapPick(L.days,R.days,(x,y)=>((y&&y.n)||0)>((x&&x.n)||0)?y:x);o.qlog=mapPick(L.qlog,R.qlog,(x,y)=>((y&&y.n)||0)>((x&&x.n)||0)?y:x);
+ /* stamps: put both phones' stamps together by date, keep all, then fill cards of 7 in date order */
+ const all={};[...(R.cards||[]).flat(),...(R.stamps||[]),...(L.cards||[]).flat(),...(L.stamps||[])].forEach(s=>{if(s&&s.d&&(!all[s.d]||(!all[s.d].img&&s.img)))all[s.d]=s});
+ const ds=Object.values(all).sort((a,b)=>a.d<b.d?-1:1);o.cards=[];for(let i=0;i+7<=ds.length;i+=7)o.cards.push(ds.slice(i,i+7));o.stamps=ds.slice(o.cards.length*7);
+ o.bg={...(L.bg||R.bg||{}),have:[...new Set([...((L.bg||{}).have||[]),...((R.bg||{}).have||[])])]};
+ o.gold=[...new Map([...(R.gold||[]),...(L.gold||[])].map(x=>[JSON.stringify(x),x])).values()];
+ if(L.pop||R.pop){o.pop={...(R.pop||{}),...(L.pop||{})};o.pop.done={...((R.pop||{}).done||{}),...((L.pop||{}).done||{})};o.pop.log=[...new Map([...((R.pop||{}).log||[]),...((L.pop||{}).log||[])].map(x=>[JSON.stringify(x),x])).values()]}
+ const fl1=L.flow,fl2=R.flow;o.flow=!fl1?fl2:!fl2?fl1:(fl2.d>fl1.d||(fl2.d===fl1.d&&(fl2.done&&!fl1.done||(fl2.i||0)>(fl1.i||0))))?fl2:fl1;
+ return o}
+function mergeK(L,R){const o={...(R||{}),...(L||{})};if((L&&L.t)||(R&&R.t))o.t=mapPick((L||{}).t,(R||{}).t,(x,y)=>((y&&y.lv)||0)>((x&&x.lv)||0)||(((y&&y.lv)||0)===((x&&x.lv)||0)&&String((y&&y.due)||'')>String((x&&x.due)||''))?y:x);return o}
+function replaceAll(s,k){Object.keys(S).forEach(x=>delete S[x]);Object.assign(S,{lang:'vi',newPerDay:5,words:{},newDate:'',newIds:[],fcFront:'random',learned:{},conj:{},fin:{},lastD:{},days:{},qlog:{},pop:{done:{},log:[]}},s||{});v2defaults();Object.keys(KWS).forEach(x=>delete KWS[x]);Object.assign(KWS,k||{});
+ SYQUIET=1;save();kwSave();SYQUIET=0;if(S.cur&&SC[S.cur])CUR=S.cur;try{snReset()}catch(e){}if(['v2home','v2set','v2open','v2login','v2mem'].includes(view))render()}
+let SYQUIET=0;
+
+/* ---- start: pull, and merge when needed. Not while she is studying (waits for home) ---- */
+const SAFEV=()=>['v2home','v2set','v2open','v2login','v2mem','v2words','v2scenes','v2guide','v2cards'].includes(view)&&!(typeof SPK!=='undefined'&&(SPK.rec||SPK.st));
+function syMaybeStart(){if(SAFEV())syStart();else SYDEFER=1}
+let SYP=null;function syStart(){if(SYBUSY&&SYP)return SYP;SYP=syStart0();return SYP}
+async function syStart0(){if(!FB||!FBU)return;SYBUSY=1;SYDEFER=0;SYST.st='busy';syShow();
+ try{const uid=FBU.uid,own=owner();
+  if(own&&own!==uid){/* another person's record on this phone: keep it aside, never mix */
+   lsj.set(KEY+'-u-'+own,S);lsj.set(KWKEY+'-u-'+own,KWS);replaceAll(lsj.get(KEY+'-u-'+uid,{}),lsj.get(KWKEY+'-u-'+uid,{}));sySet({uid:'',t:0})}
+  const r=await rDoc(uP('data','main'),'s');const sy=syGet();
+  if(!r){if(!isEmptyS(S)){setOwner(uid);await syPush(true)}else setOwner(uid)}
+  else{const rs=JSON.parse(r.s||'{}'),rk=JSON.parse(r.k||'{}');
+   if(isEmptyS(S)){replaceAll(rs,rk);setOwner(uid);sySet({uid,t:r.lt||0,pend:0});SYST={st:'ok',t:Date.now()}}
+   else if(owner()===uid&&sy.uid===uid&&(r.lt||0)<=(sy.t||0)){if(sy.pend)await syPush();else SYST={st:'ok',t:sy.last||Date.now()}}
+   else{/* both have a record: keep copies of both, then merge */
+    const pre={at:Date.now(),local:{s:JSON.parse(JSON.stringify(S)),k:JSON.parse(JSON.stringify(KWS))},online:{s:rs,k:rk}};
+    if(!lsj.set(PFX+'-premerge',pre))lsj.set(PFX+'-premerge',{at:pre.at,local:pre.local});
+    try{const ts=new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14);await wDoc(uP('backups','m'+ts+'L'),{s:JSON.stringify(pre.local.s),k:JSON.stringify(pre.local.k),lt:Date.now()},'s');await wDoc(uP('backups','m'+ts+'R'),{s:r.s,k:r.k||'{}',lt:r.lt||0},'s')}catch(e){}
+    replaceAll(mergeS(pre.local.s,rs),mergeK(pre.local.k,rk));setOwner(uid);await syPush(true)}}
+  await syVoices()}catch(e){window.SYERR=e;SYST.st=navigator.onLine===false?'wait':'err'}finally{SYBUSY=0;syShow()}}
+
+/* ---- push: 30 s after a change, when the app goes to the background, when the day is done. Never an empty record. ---- */
+function syLater(){if(SYQUIET||!FBU||owner()!==FBU.uid)return;sySet({pend:1});clearTimeout(SYT);SYT=setTimeout(()=>syPush(),30000)}
+async function syPush(force){clearTimeout(SYT);if(!FB||!FBU)return;const uid=FBU.uid;if(!force&&owner()!==uid)return;
+ if(isEmptyS(S)){sySet({pend:0});return}
+ if(navigator.onLine===false){SYST.st='wait';sySet({pend:1});syShow();return}
+ try{/* someone else saved since we last looked: merge first, so nothing is lost */
+  if(!force){const sy=syGet();const m=FB.m;const sn=await m.getDoc(m.doc(FB.db,...uP('data','main')));if(sn.exists()&&(sn.data().lt||0)>(sy.t||0)&&sn.data().dev!==DEVID){sySet({uid:''});SYBUSY=0;await syStart();return}}
+  const lt=Date.now();await wDoc(uP('data','main'),{s:JSON.stringify(S),k:JSON.stringify(KWS),lt,dev:DEVID},'s');
+  sySet({uid,t:lt,pend:0,last:lt});SYST={st:'ok',t:lt};await syDaily()}catch(e){window.SYERR=e;SYST.st='wait';sySet({pend:1})}syShow()}
+/* one dated copy a day, newest 14 kept */
+async function syDaily(){const sy=syGet(),d=today();if(sy.bk===d)return;try{await wDoc(uP('backups',d),{s:JSON.stringify(S),k:JSON.stringify(KWS),lt:Date.now()},'s');sySet({bk:d});
+ const m=FB.m;const qs=await m.getDocs(m.collection(FB.db,...uP('backups')));const ids=qs.docs.map(x=>x.id).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort().reverse();for(const id of ids.slice(14))await dDoc(uP('backups',id))}catch(e){}}
+window.onSaved=()=>syLater();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(syGet().pend)syPush()}else if(FBU&&syGet().pend)syPush()});
+window.addEventListener('online',()=>{if(FBU&&(syGet().pend||lsj.get(VQK,[]).length)){syPush();syVoices()}});
+
+/* ---- voice: only when she chose it. Phone first, then online (waits for signal). ---- */
+const vqGet=()=>lsj.get(VQK,[]),vqSet=q=>lsj.set(VQK,q);
+function vqAdd(d,op){const q=vqGet().filter(x=>x.d!==d);q.push({d,op});vqSet(q)}
+{const _vp=voicePut;voicePut=async function(d,blob,line,quiet){const r=await _vp(d,blob,line);if(!quiet){const o=lsj.get(VOWNK,{});o[d]=FBU?FBU.uid:'';lsj.set(VOWNK,o);if(FBU&&vUpOn()){vqAdd(d,'put');syVoices()}}return r}}
+{const _vd=voiceDel;voiceDel=async function(d){const r=await _vd(d);if(FBU){vqAdd(d,'del');syVoices()}return r}}
+const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const VCH=700000;
+async function syVoices(){if(!FB||!FBU||navigator.onLine===false)return;const uid=FBU.uid,m=FB.m;let q=vqGet();
+ for(const it of [...q]){try{
+  if(it.op==='put'){if(!vUpOn())continue;const own=lsj.get(VOWNK,{})[it.d];if(own&&own!==uid){q=q.filter(x=>x!==it);continue}
+   const all=await voiceAll();const v=all[it.d];if(!v||!v.blob){q=q.filter(x=>x!==it);continue}
+   const s=await b64(v.blob);const n=Math.max(1,Math.ceil(s.length/VCH));
+   for(let i=0;i<n;i++)await m.setDoc(m.doc(FB.db,...uP('voices',it.d,'parts',String(i))),{b:s.slice(i*VCH,(i+1)*VCH)});
+   await m.setDoc(m.doc(FB.db,...uP('voices',it.d)),{n,mime:v.blob.type||'audio/mp4',line:String(v.line||'').slice(0,200),sc:v.sc||'',lt:Date.now()})}
+  else if(it.op==='del')await dDoc(uP('voices',it.d));
+  q=q.filter(x=>x!==it);vqSet(q)}catch(e){window.SYERR=e;break}}}
+/* when she turns voice saving on: her voices on this phone go up too */
+async function vUpAll(){const all=await voiceAll(),own=lsj.get(VOWNK,{});Object.keys(all).forEach(d=>{if(!own[d]||own[d]===FBU.uid)vqAdd(d,'put')});syVoices()}
+async function vDelAllOnline(){if(!FB||!FBU)return;const m=FB.m;try{const qs=await m.getDocs(m.collection(FB.db,...uP('voices')));for(const x of qs.docs)await dDoc(uP('voices',x.id))}catch(e){}}
+/* 思い出: voices that are online but not on this phone */
+async function voiceRemoteList(){if(!FB||!FBU||navigator.onLine===false)return {};try{const m=FB.m;const qs=await m.getDocs(m.collection(FB.db,...uP('voices')));const o={};qs.docs.forEach(x=>{o[x.id]=x.data()});return o}catch(e){return {}}}
+async function voiceFetch(d){const m=FB.m;const meta=await m.getDoc(m.doc(FB.db,...uP('voices',d)));if(!meta.exists())return null;const md=meta.data();let s='';
+ for(let i=0;i<md.n;i++){const p=await m.getDoc(m.doc(FB.db,...uP('voices',d,'parts',String(i))));s+=p.data().b}
+ const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:md.mime||'audio/mp4'});
+ await voicePut(d,blob,md.line||'',true);return blob}
+
+/* ---- login / sign-up / reset ---- */
+let LGM='login',LGFROM='open',LGMSG='',LGBUSY=0;
+const AUTHERR={'auth/invalid-email':['Địa chỉ email chưa đúng.','メールの かきかたが ちがうよ。'],'auth/missing-password':['Hãy nhập mật khẩu.','パスワードを いれてね。'],
+ 'auth/invalid-credential':['Email hoặc mật khẩu chưa đúng.','メールか パスワードが ちがうよ。'],'auth/wrong-password':['Mật khẩu chưa đúng.','パスワードが ちがうよ。'],'auth/user-not-found':['Chưa có tài khoản với email này.','この メールの アカウントは ないよ。'],
+ 'auth/email-already-in-use':['Email này đã có tài khoản. Hãy đăng nhập.','この メールは もう とうろく してあるよ。ログインしてね。'],'auth/weak-password':['Mật khẩu cần ít nhất 6 ký tự.','パスワードは 6もじ いじょうに してね。'],
+ 'auth/too-many-requests':['Thử nhiều lần quá. Hãy đợi một lát.','なんども ためしたので、すこし まってね。'],'auth/network-request-failed':['Không có mạng. Hãy thử lại sau.','でんぱが ないよ。あとで もういちど してね。'],
+ 'auth/operation-not-allowed':['Hiện không đăng ký mới được.','いまは あたらしい とうろくが できないよ。'],'auth/admin-restricted-operation':['Hiện không đăng ký mới được.','いまは あたらしい とうろくが できないよ。']};
+const authMsg=e=>{const t=AUTHERR[e&&e.code]||['Chưa được. Hãy thử lại.','うまく いかなかったよ。もういちど してね。'];return L2(t[0],t[1])};
+function v2login(){const inp=(id,type,ph,ac)=>`<input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" style="width:100%;box-sizing:border-box;min-height:54px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:19px;padding:0 14px;margin-top:6px">`;
+ const title=LGM==='signup'?L2('Giữ tiến độ của bạn','きろくを まもる'):LGM==='reset'?L2('Quên mật khẩu','パスワードを わすれた'):L2('Đăng nhập','ログイン');
+ app.innerHTML=`<div class="topq"><button class="icb" data-lgback aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><h2 style="margin:0">${title}</h2></div>
+ ${LGM==='signup'?`<p>${L2('Đăng ký thì đổi điện thoại hay xoá ứng dụng, tiến độ vẫn còn.','とうろく すると、スマホを かえても、アプリを けしても、きろくが のこるよ。')}</p>`:''}
+ ${LGM==='reset'?`<p>${L2('Nhập email. Mình sẽ gửi đường dẫn để đổi mật khẩu.','メールを いれてね。パスワードを かえる リンクを おくるよ。')}</p>`:''}
+ <div class="small" style="font-weight:700;margin-top:10px">${L2('Email','メール')}</div>${inp('lgm','email','',LGM==='signup'?'email':'username')}
+ ${LGM!=='reset'?`<div class="small" style="font-weight:700;margin-top:12px">${L2('Mật khẩu','パスワード')}</div>${inp('lgp','password','',LGM==='signup'?'new-password':'current-password')}${LGM==='signup'?`<div class="small mute">${L2('Ít nhất 6 ký tự.','6もじ いじょう')}</div>`:''}`:''}
+ ${LGM!=='reset'?`<div class="small mute" style="margin-top:12px">${L2('Tiến độ cũng được lưu trên mạng.','きろくは オンラインにも ほぞんされます')}</div>`:''}
+ ${LGMSG?`<div class="small" style="margin-top:10px;font-weight:700;color:${LGMSG.ok?'var(--ok)':'var(--ng)'}">${esc(LGMSG.t)}</div>`:''}
+ ${panel(`<button class="v2b" data-lgdo ${LGBUSY?'disabled':''}>${LGM==='signup'?L2('Đăng ký','とうろく する'):LGM==='reset'?L2('Gửi email','メールを おくる'):L2('Đăng nhập','ログイン')}</button>
+ <div class="v2row" style="justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px">${LGM==='login'?`<button class="v2l" data-lgmode="reset">${L2('Quên mật khẩu','パスワードを わすれた')}</button><button class="v2l" data-lgmode="signup">${L2('Đăng ký mới','あたらしく とうろく')}</button>`:LGM==='signup'?`<button class="v2l" data-lgmode="login">${L2('Đã có tài khoản','もう アカウントが ある')}</button>`:`<button class="v2l" data-lgmode="login">${L2('Quay lại đăng nhập','ログインに もどる')}</button>`}${LGFROM==='openend'?`<button class="v2l" data-lglater>${L2('Để sau','あとで')}</button>`:''}</div>`)}`}
+function lgDone(){LGMSG='';if(LGFROM==='set'){view='v2set';render();return}
+ if(LGFROM==='openfirst'){/* came back with an account that has a record: no need for the opening */const back=!isEmptyS(S);if(back){try{localStorage.setItem(PFX+'-intro-seen','1')}catch(e){}OPN=0;view='v2home'}else view='v2open';render();return}
+ try{localStorage.setItem(PFX+'-intro-seen','1')}catch(e){}OPN=0;view='v2home';render()}
+async function lgDo(){const em=(document.getElementById('lgm')||{}).value||'',pw=(document.getElementById('lgp')||{}).value||'';if(LGBUSY)return;
+ if(!FB){await fbLoad(window.FB_TEST_MODS);if(!FB){LGMSG={t:L2('Không có mạng. Hãy thử lại sau.','でんぱが ないよ。あとで もういちど してね。')};v2login();return}}
+ const m=FB.m;LGBUSY=1;LGMSG='';v2login();document.getElementById('lgm').value=em;if(document.getElementById('lgp'))document.getElementById('lgp').value=pw;
+ try{if(LGM==='reset'){await m.sendPasswordResetEmail(FB.auth,em.trim());LGBUSY=0;LGMSG={ok:1,t:L2('Đã gửi email. Hãy mở email và đổi mật khẩu.','メールを おくったよ。メールを ひらいて パスワードを かえてね。')};v2login();document.getElementById('lgm').value=em;return}
+  if(LGM==='signup')await m.createUserWithEmailAndPassword(FB.auth,em.trim(),pw);else await m.signInWithEmailAndPassword(FB.auth,em.trim(),pw);
+  FBU={uid:FB.auth.currentUser.uid,email:FB.auth.currentUser.email||''};LGBUSY=0;await syStart();lgDone()}
+ catch(e){LGBUSY=0;LGMSG={t:authMsg(e)};v2login();const a=document.getElementById('lgm');if(a)a.value=em}}
+async function lgOut(){if(!FB)return;try{if(syGet().pend)await syPush()}catch(e){}try{await FB.m.signOut(FB.auth)}catch(e){}FBU=null;SYST={st:'off',t:0};/* the record stays on this phone */render()}
+function lgHandle(d){
+ if(d.lgback!==undefined){LGMSG='';if(LGM!=='login'&&LGFROM!=='openend'&&LGM==='reset'){LGM='login';v2login();return true}view=LGFROM==='set'?'v2set':'v2open';render();return true}
+ if(d.lgmode){LGM=d.lgmode;LGMSG='';v2login();return true}
+ if(d.lgdo!==undefined){lgDo();return true}
+ if(d.lglater!==undefined){lgDone();return true}
+ if(d.lgopen){LGM=d.lgopen;LGFROM=d.lgfrom||'set';LGMSG='';view='v2login';render();return true}
+ if(d.lgout!==undefined){lgOut();return true}
+ if(d.vup!==undefined){if(d.vup==='1'){lsj.set(VUPK,true);if(FBU)vUpAll();v2set()}else{VUOFF=1;v2set()}return true}
+ if(d.vupoff){lsj.set(VUPK,false);VUOFF=0;vqSet(vqGet().filter(x=>x.op!=='put'));if(d.vupoff==='del')vDelAllOnline().then(()=>v2set());else v2set();return true}
+ if(d.vupcancel!==undefined){VUOFF=0;v2set();return true}
+ return false}
+let VUOFF=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lgback],[data-lgmode],[data-lgdo],[data-lglater],[data-lgopen],[data-lgout],[data-vup],[data-vupoff],[data-vupcancel]');if(!b)return;e.stopPropagation();lgHandle(b.dataset)},true);
+
+/* ---- settings: one line of status + login / voice ---- */
+function syLine(){if(!FBU)return L2('Chưa đăng nhập','ログインして いません');
+ if(SYST.st==='wait'||syGet().pend&&navigator.onLine===false)return L2('Không có mạng, sẽ lưu sau','でんぱが ないので あとで ほぞんします');
+ if(SYST.st==='busy')return L2('Đang lưu…','ほぞん ちゅう…');
+ const t=SYST.t||syGet().last;if(t){const d=new Date(t);return L2('Đã lưu · ','ほぞんずみ・')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+ return L2('Đã đăng nhập','ログイン しています')}
+function syCard(){if(!FBON())return '';
+ const pills=(on)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${[['1',L2('Có','する')],['0',L2('Không','しない')]].map(([v,l])=>`<button data-vup="${v}" style="min-height:48px;border-radius:16px;border:none;font:inherit;font-weight:700;background:${(on?'1':'0')===v?'var(--navy)':'#fff'};color:${(on?'1':'0')===v?'#fff':'var(--ink)'}">${l}</button>`).join('')}</div>`;
+ return `<div class="v2card" style="margin-top:14px"><b>${L2('Lưu trên mạng','オンラインに ほぞん')}</b><div class="small" id="syline" style="margin-top:4px">${esc(syLine())}</div>
+ ${FBU?`<div class="small mute">${esc(FBU.email)}</div>
+  <div class="small" style="font-weight:700;margin-top:12px">${L2('Lưu cả giọng nói','こえも ほぞんする')}</div>${pills(vUpOn())}
+  ${VUOFF?`<div class="v2card" style="margin-top:8px;background:#FFF6CF"><div class="small" style="font-weight:700">${L2('Giọng đã lưu trên mạng thì sao?','オンラインに ある こえは どうする？')}</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><button class="v2b sub" style="min-height:48px;font-size:16px" data-vupoff="keep">${L2('Để lại trên mạng','オンラインに のこす')}</button><button class="v2b sub" style="min-height:48px;font-size:16px" data-vupoff="del">${L2('Xoá trên mạng','オンラインから けす')}</button><button class="v2l" data-vupcancel>${L2('Thôi','やめる')}</button></div><div class="small mute" style="margin-top:4px">${L2('Giọng trong điện thoại này vẫn còn.','この スマホの なかの こえは のこるよ。')}</div></div>`:''}
+  <div style="text-align:center;margin-top:10px"><button class="v2l" data-lgout>${L2('Đăng xuất','ログアウト')}</button></div><div class="small mute" style="text-align:center">${L2('Đăng xuất thì tiến độ trong điện thoại vẫn còn.','ログアウトしても、この スマホの きろくは のこるよ。')}</div>`
+ :`<div class="v2row" style="margin-top:8px"><button class="v2b half" style="min-height:52px;font-size:17px" data-lgopen="signup" data-lgfrom="set">${L2('Đăng ký','とうろく')}</button><button class="v2b sub half" style="min-height:52px;font-size:17px" data-lgopen="login" data-lgfrom="set">${L2('Đăng nhập','ログイン')}</button></div>`}</div>`}
+function syShow(){const el=document.getElementById('syline');if(el)el.textContent=syLine()}
+/* home again after studying: start what waited */
+{const _r=render;render=function(){_r();if(FBU&&SYDEFER&&SAFEV())setTimeout(syStart,300);if(FBU&&view==='v2home'&&S.flow&&S.flow.done&&S.flow.d===today()&&syGet().pend)syPush()}}
+V2VIEWS.v2login=v2login;
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261224230058';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261224233451';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>

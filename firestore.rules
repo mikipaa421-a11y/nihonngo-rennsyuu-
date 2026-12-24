@@ -1,0 +1,40 @@
+rules_version = '2';
+// にほんご れんしゅう: only the signed-in person can read and write their own place (users/{their uid}/...).
+// Everything else is closed. Each document has a size limit.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    // the record (main) and dated copies (backups): text parts of at most 700,000 characters
+    match /users/{uid}/data/{doc} {
+      allow read, delete: if me(uid);
+      allow write: if me(uid) && request.resource.data.keys().hasOnly(['s','k','lt','dev','parts'])
+        && request.resource.data.s is string && request.resource.data.s.size() <= 700000
+        && request.resource.data.k is string && request.resource.data.k.size() <= 700000;
+      match /parts/{p} {
+        allow read, delete: if me(uid);
+        allow write: if me(uid) && request.resource.data.keys().hasOnly(['b']) && request.resource.data.b is string && request.resource.data.b.size() <= 700000;
+      }
+    }
+    match /users/{uid}/backups/{doc} {
+      allow read, delete: if me(uid);
+      allow write: if me(uid) && request.resource.data.keys().hasOnly(['s','k','lt','parts'])
+        && request.resource.data.s is string && request.resource.data.s.size() <= 700000
+        && request.resource.data.k is string && request.resource.data.k.size() <= 700000;
+      match /parts/{p} {
+        allow read, delete: if me(uid);
+        allow write: if me(uid) && request.resource.data.keys().hasOnly(['b']) && request.resource.data.b is string && request.resource.data.b.size() <= 700000;
+      }
+    }
+    // voice: a short note per day, the sound in parts of at most 700,000 characters
+    match /users/{uid}/voices/{day} {
+      allow read, delete: if me(uid);
+      allow write: if me(uid) && request.resource.data.keys().hasOnly(['n','mime','line','sc','lt'])
+        && request.resource.data.n is int && request.resource.data.n <= 20
+        && request.resource.data.line is string && request.resource.data.line.size() <= 200;
+      match /parts/{p} {
+        allow read, delete: if me(uid);
+        allow write: if me(uid) && request.resource.data.keys().hasOnly(['b']) && request.resource.data.b is string && request.resource.data.b.size() <= 700000;
+      }
+    }
+  }
+}
