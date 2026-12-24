@@ -5592,7 +5592,10 @@ function qAsk(q){const w=q.w?wd(q.w):null;
  if(q.k==='audio')return `<div class="small mute">${L2('Nghe và chọn','きいて えらぶ')}</div><div style="text-align:center;margin:20px 0"><button class="icb y" style="width:96px;height:96px" data-v2say="${esc(w.k)}" data-id="${w.id}">${IC.spk}</button></div><div style="text-align:center"><button class="v2l" data-noau>${L2('Bây giờ không nghe được','いまは きけない')}</button></div>`;
  return `<div class="small mute">${L2('Đây là gì?','これは なに？')}</div><div class="v2card" style="text-align:center">${picH(w,'bp')}</div>`}
 function qTotal(f){return f.q.length}
-function flQuestion(){const f=fl(),s=f.steps[f.i];if(f.qi>=f.q.length){flNext();return}const q=f.q[f.qi];
+function flQuestion(){const f=fl(),s=f.steps[f.i];
+ /* a word that is already right twice in a row needs no more copies today */
+ if(s==='quiz'&&!f.practice&&f.st&&(!FQ||!FQ.ans)){while(f.qi<f.q.length){const x=f.q[f.qi],id=x.t==='w'?x.w:x.t==='c'?'c:'+x.key:null;if(id&&(f.st[id]||0)>=NEED)f.q.splice(f.qi,1);else break}}
+ if(f.qi>=f.q.length){flNext();return}const q=f.q[f.qi];
  const title=s==='rev'?`<div class="small" style="font-weight:700;margin-bottom:6px">${L2('Ôn lại · còn '+(f.q.length-f.qi)+' câu','ふくしゅう・あと '+(f.q.length-f.qi)+'もん')}</div>`:'';
  if(!FQ||FQ.qi!==f.qi||FQ.i!==f.i)FQ={qi:f.qi,i:f.i,t0:Date.now(),ans:null};
  const a=FQ.ans;
