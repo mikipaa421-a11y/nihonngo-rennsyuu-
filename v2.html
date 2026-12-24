@@ -5544,12 +5544,14 @@ function v2flow(){const f=fl();if(!f||f.i>=f.steps.length){v2home();return}const
  ({rev:flQuestion,new:flNew,card:flCard,conj:flConj,quiz:flQuestion,speak:flSpeak,pop:flPop,stamp:flStamp})[s]()}
 /* ---- new words: one per screen ---- */
 function flNew(){const f=fl(),ids=f.words;if(f.qi>=ids.length){flNext();return}const w=wd(ids[f.qi]);seen(w.id);
- const m=todayMsg(),has=m.ja.includes(kn(w));const q0=Q.find(q=>q.w===w.id);
- const use=has?{ja:m.ja,vi:m.vi}:q0?{ja:q0.s.replace('＿＿＿',q0.c[0]),vi:q0.vi}:null;
+ const fs=wForms(w),hitF=t=>fs.find(x=>nm(t).includes(x));const c=todayConv(),L=c?c.l:[];const q0=Q.find(q=>q.w===w.id);
+ let use=null,who='';const pl=L.find(l=>l.w&&l.w!=='n'&&l.w!=='s'&&l.ja&&hitF(l.ja));if(pl){use={ja:pl.ja,vi:pl.vi};who='y'}
+ else{const ml=L.find(l=>l.w==='n'&&l.c&&hitF(l.c[0]));if(ml){use={ja:ml.c[0],vi:ml.vi};who='n'}else if(q0)use={ja:q0.s.replace('＿＿＿',q0.c[0]),vi:q0.vi}}
+ const has=who==='y';const ulW=t=>{t=nm(t);const x=hitF(t);if(!x)return esc(t);const i=t.indexOf(x);return esc(t.slice(0,i))+`<u class="newu">${esc(x)}</u>`+esc(t.slice(i+x.length))};
  app.innerHTML=`${topQ(f.qi,ids.length)}<div class="v2card" style="text-align:center;padding:18px">
  ${w.img?`<div class="bigpic">${picH(w,'bp')}</div>`:''}<div style="font-size:${w.img?40:52}px;font-weight:800;line-height:1.25;margin-top:8px">${jaH(w)}</div>
  <div style="font-size:20px">${esc(w.vi)}</div>${homoNote(w)}${multiNote(w)}<div style="margin-top:10px">${spkB(w.k,w.id,'y')}</div></div>
- ${use?`<div class="small mute">${has?L2(youN()+' vừa nói:',youN()+'が いった ことば'):L2('Ví dụ:','れい：')}</div><div class="brow l"><div class="bub l">${esc(nm(use.ja))}<span class="vi">${esc(nm(use.vi||''))}</span></div></div>`:''}
+ ${use?`<div class="small mute">${has?L2(youN()+' vừa nói:',youN()+'が いった ことば'):who==='n'?L2('Bạn sẽ dùng khi trả lời:','へんじで つかうよ'):L2('Ví dụ:','れい：')}</div><div class="brow ${who==='n'?'r':'l'}"><div class="bub ${who==='n'?'r':'l'}">${ulW(use.ja)}<span class="vi">${esc(nm(use.vi||''))}</span></div></div>`:''}
  ${panel(`<button class="v2b" data-fl="next">${f.qi+1<ids.length?L2('Từ tiếp theo','つぎの ことば'):L2('Tiếp','つぎへ')}</button>`)}`;
  setTimeout(()=>{try{say(w.k,w.id)}catch(e){}},250)}
 /* ---- cards ---- */
