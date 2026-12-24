@@ -5538,7 +5538,7 @@ let NOAU=false,LASTBTN=null;
 const whyNoHead=q=>whyHtml(q).replace(/<div class="small mute">[^<]*<\/div>/,'');
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b)LASTBTN=b},true);
 /* first press of a sound button: one small hint next to it (user's own words) */
-muteHint=function(){const k=PFX+'-mute-hint';try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
+muteHint=function(force){const k=PFX+'-mute-hint';try{if(force){const dk=PFX+'-mute-hint-day',o=JSON.parse(localStorage.getItem(dk)||'{}');if(o.d!==today())o.d=today(),o.n=0;if(o.n>=2||app.querySelector('.mhint'))return;o.n++;localStorage.setItem(dk,JSON.stringify(o))}else{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}}catch(e){return}
  const d=document.createElement('div');d.className='mhint';d.textContent=L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng.','きこえない ときは、しょうおんモードを オフにして、おとを おおきく してね。');
  d.onclick=()=>d.remove();const tq=app.querySelector('.topq');if(tq)tq.insertAdjacentElement('afterend',d);else app.insertAdjacentElement('afterbegin',d);setTimeout(()=>d.remove(),8000)};
 const IC={
@@ -5604,6 +5604,8 @@ let SCROLLEND=0;
 function fitPad(){requestAnimationFrame(()=>{applyBg();const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
 document.addEventListener('click',e=>{if((SPK.rec||SPK.st)&&e.target.closest('[data-v2prev],[data-v2quit],[data-tab],[data-v2go],[data-v2back]'))recCancel()},true);
+/* same sound button 3 times within 5 s: show the hint again (at most 2 times a day) */
+let SNDP={k:null,t:[]};document.addEventListener('click',e=>{const b=e.target.closest('[data-v2say],[data-spkl],[data-say],[data-fl=model],[data-fl=mine]');if(!b)return;const k=b.dataset.v2say||b.dataset.spkl||b.dataset.say||b.dataset.fl;const now=Date.now();if(SNDP.k!==k)SNDP={k,t:[]};SNDP.t=SNDP.t.filter(t=>now-t<5000);SNDP.t.push(now);if(SNDP.t.length>=3){SNDP.t=[];setTimeout(()=>muteHint(true),50)}},true);
 document.addEventListener('click',e=>{const sl=e.target.closest('[data-spkl]');if(sl&&view==='v2flow'&&REV==null){e.stopPropagation();spkLine(sl.dataset.spkl);return}},true);
 document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]');if(hb){e.stopPropagation();app.querySelectorAll('.kth').forEach(x=>x.style.display='block');hb.remove();return}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
@@ -6131,7 +6133,7 @@ function opHandle(d){
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261224225817';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261224230058';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
