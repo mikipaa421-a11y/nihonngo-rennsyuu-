@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="nhan-build" content="20261224075832">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="manifest" href="manifest-test.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="にほんご試"><meta name="application-name" content="にほんご試"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE7F3">
@@ -146,7 +145,7 @@ body.v2.hasbg::before{background:rgba(255,255,255,.72)}
 body.hasbg .onbg{background:rgba(255,255,255,.82);border-radius:18px;padding:4px 10px}
 body.hasbg .topq .icb:not(.f):not(.n):not(.y),body.hasbg .topq .v2l{background:rgba(255,255,255,.85)}
 u.newu{text-decoration:underline dotted var(--org) 3px;text-underline-offset:6px}
-.mhint{position:fixed;left:20px;right:20px;max-width:390px;margin:0 auto;z-index:60;background:var(--navy);color:#fff;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(31,42,90,.25)}
+.mhint{position:static;margin:0 0 10px;background:var(--navy);color:#fff;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(31,42,90,.25)}
 body.v2 button,body.v2 .bub,body.v2 .chs button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:inherit}
 body.v2 input,body.v2 textarea{-webkit-user-select:text;user-select:text;font-family:inherit}
 body.v2 h2{font-size:28px;font-weight:800;line-height:1.3;margin:6px 0 14px}
@@ -1989,7 +1988,7 @@ const T={
 /* ---------- state ----------
    COMPATIBILITY: Nguyễn's progress lives in this phone's localStorage under 'nhan-jp-v1' (plus PFX+'-mute-hint', PFX+'-intro-seen').
    Never rename these keys, word ids or scene ids. If the saved shape must change, add code here that reads the old shape and converts it. */
-const PFX=/v2\.html$|\/v2\/?$/.test(location.pathname)||location.search.includes('test')?'nhan-test':'nhan-app';const KEY=PFX+'-v1';
+const PFX=/v2\.html$|\/v2\/?$/.test(location.pathname)||location.search.includes('test')?'nihongo-test':'nihongo-app';const KEY=PFX+'-v1';
 let S={lang:'vi',newPerDay:5,words:{},newDate:'',newIds:[],fcFront:'random'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -2796,7 +2795,7 @@ function set(){
 }
 /* ---------- recordings: audio files kept on this phone ---------- */
 let DB=null;
-function idb(){return new Promise(r=>{try{const q=indexedDB.open('nhan-jp-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{DB=q.result;r(DB)};q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idb(){return new Promise(r=>{try{const q=indexedDB.open(PFX+'-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{DB=q.result;r(DB)};q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function loadRec(){const db=await idb();if(!db)return;const tx=db.transaction('a');const st=tx.objectStore('a');const req=st.openCursor();req.onsuccess=()=>{const c=req.result;if(c){REC[c.key]=URL.createObjectURL(c.value);c.continue()}}}
 async function putRec(id,file){const db=DB||await idb();if(!db)return false;return new Promise(r=>{const tx=db.transaction('a','readwrite');tx.objectStore('a').put(file,id);tx.oncomplete=()=>{REC[id]=URL.createObjectURL(file);r(true)};tx.onerror=()=>r(false)})}
 async function delRec(id){const db=DB||await idb();if(!db)return;const tx=db.transaction('a','readwrite');tx.objectStore('a').delete(id);delete REC[id]}
@@ -5443,7 +5442,7 @@ loadRec();
 try{if(!localStorage.getItem(PFX+'-intro-seen'))view='intro'}catch(e){}
 W_ALL=[...W];for(let i=W.length-1;i>=0;i--)if(RETIRED.has(W[i].id))W.splice(i,1);for(let i=Q.length-1;i>=0;i--)if(RETIRED.has(Q[i].w))Q.splice(i,1);
 /* ===== v2 app layer (redesign 2026-12-24). Engine/data above are reused; this replaces the screens. =====
-   Saved data: same object S (key differs: test page 'nhan-test-v1', real page 'nhan-app-v1'). New fields only:
+   Saved data: same object S (key differs: test page 'nihongo-test-v1', real page 'nihongo-app-v1'; renamed from nhan-… before launch, 2026-12-24). New fields only:
    S.ver, S.me{n,h}, S.you{n,h}, S.tame, S.conjN, S.stamps[], S.cards[], S.gold[], S.bg{have,cur}, S.flow{d,i,steps}, S.sdays{} */
 S.ver=S.ver||1;S.me=S.me||{n:'グエン',h:'さん'};S.you=S.you||{n:'たなか',h:'さん'};if(S.tame===undefined)S.tame=true;if(!S.conjN&&S.conjN!==0)S.conjN=3;
 S.stamps=S.stamps||[];S.cards=S.cards||[];S.gold=S.gold||[];S.bg=S.bg||{have:[],cur:'sky'};S.sdays=S.sdays||{};
@@ -5507,8 +5506,16 @@ const headW=(t,max)=>{t=String(t);const n=[...t].length;const px=Math.max(18,Mat
 function oldFix(){app.classList.add('oldin');
  app.querySelectorAll('button').forEach(b=>{if(/🔊/.test(b.innerHTML)){const t=b.textContent.replace(/🔊/g,'').trim();if(!t){b.className='icb f';b.innerHTML=IC.spk}else{b.innerHTML=b.innerHTML.replace(/<i>🔊<\/i>|🔊/g,'')+`<span class="icb f" style="width:32px;height:32px;margin-left:6px;vertical-align:middle">${IC.spk.replace('<svg','<svg width="18" height="18"')}</span>`}}});
  if(view==='prac'&&CUR==='train'&&typeof P!=='undefined'&&P){const h2=app.querySelector('h2');[...app.children].forEach(el=>{if(el===h2||el.matches('button[data-go]')||el.classList.contains('seg'))el.remove()});
-  app.insertAdjacentHTML('afterbegin',topQ(P.step,PSTEPS.length-1));
+  app.querySelectorAll('.topq').forEach(x=>x.remove());app.insertAdjacentHTML('afterbegin',topQ(P.step,PSTEPS.length-1));
   app.querySelectorAll('.mission').forEach(m=>{const t=m.innerHTML;m.outerHTML=`<div class="brow l" style="margin-bottom:8px">${faceH()}<div class="bub l" style="font-size:18px">${t}</div></div>`})}}
+window.PFXN=PFX;window.curView=()=>view;window.recOn=()=>!!(SPK.rec||SPK.st);
+/* 39 (user 2026-12-24): save names changed from nhan-… to nihongo-…. Recordings are copied over once; nothing is deleted. */
+(async function(){const mv=PFX+'-moved';try{if(localStorage.getItem(mv)||!indexedDB.databases)return;const have=(await indexedDB.databases()).map(d=>d.name);
+ const op=(n,st)=>new Promise(r=>{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(st))q.result.createObjectStore(st)};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});
+ const all=(db,st)=>new Promise(r=>{const o=[];try{const c=db.transaction(st).objectStore(st).openCursor();c.onsuccess=()=>{const x=c.result;if(x){o.push([x.key,x.value]);x.continue()}else r(o)};c.onerror=()=>r(o)}catch(e){r(o)}});
+ const put=(db,st,o)=>new Promise(r=>{try{const tx=db.transaction(st,'readwrite');const s=tx.objectStore(st);o.forEach(([k,v])=>s.put(v,k));tx.oncomplete=()=>r(true);tx.onerror=()=>r(false)}catch(e){r(false)}});
+ let ok=true;for(const [o,n,st] of [[PFX.replace('nihongo','nhan')+'-voice',PFX+'-voice','v'],['nhan-jp-audio',PFX+'-audio','a']]){if(!have.includes(o))continue;const a=await op(o,st);if(!a){ok=false;continue}const rows=await all(a,st);a.close();if(!rows.length)continue;const b=await op(n,st);if(!b){ok=false;continue}const nowRows=await all(b,st);const haveK=new Set(nowRows.map(x=>x[0]));if(!await put(b,st,rows.filter(x=>!haveK.has(x[0]))))ok=false;b.close()}
+ if(ok){localStorage.setItem(mv,'1');try{DB=null;loadRec()}catch(e){}}}catch(e){}})();
 /* C20: meanings start with a small letter (a capital gave the answer away); names and LINE-like words stay */
 const VI_KEEP=/^(Google|Kintetsu|Matsusaka|Nhật Bản|Việt Nam|Tết|Tanaka|Nguyễn|Châu|Trung Quốc|Hàn Quốc|Mỹ|Thái Lan|Pháp(?! luật)|Đức(?=$| |,)|Úc(?=$| |,)|Tokyo|Osaka|Kyoto|Nagoya)/;
 const lcVi=s=>{s=String(s||'');const t=s.split(/[ ,(;:!?.…]/)[0];if(!t||VI_KEEP.test(s)||(t.match(/[A-ZĐÂÊÔƠƯĂ]/g)||[]).length>=2)return s;return s.charAt(0).toLocaleLowerCase('vi')+s.slice(1)};
@@ -5528,7 +5535,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 /* first press of a sound button: one small hint next to it (user's own words) */
 muteHint=function(){const k=PFX+'-mute-hint';try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
  const d=document.createElement('div');d.className='mhint';d.textContent=L2('Không nghe thấy? Hãy tắt chế độ im lặng và tăng âm lượng.','きこえない ときは、しょうおんモードを オフにして、おとを おおきく してね。');
- const r=LASTBTN&&document.body.contains(LASTBTN)?LASTBTN.getBoundingClientRect():null;let top=r?r.bottom+8:80;if(top>innerHeight-120&&r)top=Math.max(20,r.top-96);d.style.top=top+'px';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),8000)};
+ d.onclick=()=>d.remove();const tq=app.querySelector('.topq');if(tq)tq.insertAdjacentElement('afterend',d);else app.insertAdjacentElement('afterbegin',d);setTimeout(()=>d.remove(),8000)};
 const IC={
  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -5570,7 +5577,7 @@ function todayMsg(){const c=todayConv();const ok=t=>t&&msgHits(nm(t)).length;
  if(lines[0])return {ja:lines[0].ja,vi:lines[0].vi};return {ja:'こんにちは！',vi:'Xin chào!'}}
 /* today's new words get an orange dotted line */
 function ulNew(txt){const t=nm(txt);const hs=msgHits(t).sort((a,b)=>a[0]-b[0]);let h='',p=0;for(const [a,b] of hs){if(a<p)continue;h+=esc(t.slice(p,a))+`<u class="newu">${esc(t.slice(a,b))}</u>`;p=b}return h+esc(t.slice(p))}
-function stampRow(){const card=S.stamps;const done=card.some(x=>x.d===today());let h='';for(let i=0;i<7;i++){const x=card[i];h+=x?`<span class="stp">${imgId(x.img)}</span>`:(!done&&i===card.length?'<span class="stp today"></span>':'<span class="stp"></span>')}return `<div class="stamps">${h}</div>`}
+function stampRow(){const full=!S.stamps.length&&S.cards.length&&S.cards[S.cards.length-1].some(s=>s.d===today());const card=full?S.cards[S.cards.length-1]:S.stamps;const done=card.some(x=>x.d===today());let h='';for(let i=0;i<7;i++){const x=card[i];h+=x?`<span class="stp">${imgId(x.img)}</span>`:(!done&&i===card.length?'<span class="stp today"></span>':'<span class="stp"></span>')}return `<div class="stamps">${h}</div>`}
 function v2home(){TAB='m';const m=todayMsg(),k=curDay(),n=courseDays().length;const fin=S.flow&&S.flow.d===today()&&S.flow.done;
  app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row onbg" style="padding-left:4px">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
  <div data-v2go="cards" style="cursor:pointer">${stampRow()}</div>
@@ -5586,11 +5593,12 @@ const V2MAP={home:'v2home',intro:'v2open',scene:'v2scenes',set:'v2set',rec:'v2se
 const oldRender=render;
 {const _prac=prac;prac=function(){_prac();if(view==='prac')oldFix()}}
 {const _why=whyHtml;whyHtml=function(...a){return nm(_why(...a))}}
-render=function(){document.body.classList.add('v2');app.classList.remove('oldin');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();oldFix();if(view!=='pop'&&!document.getElementById('v2back')&&!app.querySelector('.topq'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
+render=function(){if(view==='v2home'&&window.verChk)setTimeout(window.verChk,500);if(typeof recCancel==='function'&&(SPK.rec||SPK.st)&&!(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak'))recCancel();document.body.classList.add('v2');app.classList.remove('oldin');if(view!=='v2gold')document.body.classList.remove('goldbg');if(V2MAP[view]){if(view==='scene')SCOPEN=CUR;view=V2MAP[view]}if(!['v2flow','pop'].includes(view))FLX=null;const f=V2VIEWS[view];applyBg();if(f){f();fitPad();return}oldRender();oldFix();if(view!=='pop'&&!document.getElementById('v2back')&&!app.querySelector('.topq'))app.insertAdjacentHTML('afterbegin',`<div class="topq" id="v2back"><button class="icb" data-tab="${TAB}">${IC.back}</button></div>`);fitPad()};
 /* room for the bottom panel = its real height, so a screen that fits does not scroll */
 let SCROLLEND=0;
 function fitPad(){requestAnimationFrame(()=>{applyBg();const p=document.querySelector('.panel');app.style.paddingBottom=p?(p.offsetHeight+16)+'px':'';if(SCROLLEND){SCROLLEND=0;window.scrollTo(0,document.documentElement.scrollHeight)}const fits=view==='v2home'&&document.documentElement.scrollHeight<=innerHeight+1;document.documentElement.classList.toggle('lock',fits);if(fits)window.scrollTo(0,0)})}
 addEventListener('resize',fitPad);new MutationObserver(fitPad).observe(app,{childList:true});
+document.addEventListener('click',e=>{if((SPK.rec||SPK.st)&&e.target.closest('[data-v2prev],[data-v2quit],[data-tab],[data-v2go],[data-v2back]'))recCancel()},true);
 document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]');if(hb){e.stopPropagation();app.querySelectorAll('.kth').forEach(x=>x.style.display='block');hb.remove();return}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
@@ -5771,8 +5779,10 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
  ${SPK.err?`<div class="small" style="text-align:center;margin:6px 0;color:var(--ng);font-weight:700">${L2('Không ghi âm được. Hãy cho phép dùng micro (Cài đặt → Safari → Micro) rồi thử lại.','ろくおん できなかったよ。マイクを つかえるように して（せってい → Safari → マイク）、もういちど おしてね。')}</div>`:''}${can?`<div class="small mute" style="text-align:center;margin:6px 0">${SPK.rec?L2('Đang ghi… chạm lần nữa để dừng','ろくおん ちゅう… もういちど おすと とまる'):L2('Chạm để ghi âm','さわって ろくおん')}</div>`:''}
  <button class="v2b" style="margin-top:8px" data-fl="said">${L2('Nói được rồi!','いえた！')}</button>`)}`}
 const ASES=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
-async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
- mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());ASES('ambient');SPK.rec=null;if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
+function recCancel(){if(!SPK.rec&&!SPK.st)return;SPK.cancel=1;try{SPK.rec&&SPK.rec.state!=='inactive'&&SPK.rec.stop()}catch(e){}try{SPK.st&&SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.rec=null;SPK.st=null;ASES('ambient')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){recCancel();stopSay()}});window.addEventListener('pagehide',()=>{recCancel();stopSay()});
+async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;if(SPK.cancel){SPK.cancel=0;return}if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
  mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
 function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));playToggle('model',()=>speakLines(lines),()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()})}
 async function spkSaid(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
@@ -5823,17 +5833,18 @@ function flStamp(){dayFinish();const f=fl(),has=stampedToday();const left=7-S.st
  <div class="v2card" style="text-align:center;padding:20px"><div class="bigstamp done pop">${st?imgId(st.img):''}</div><div class="small" style="margin-top:8px">${st?fmtD(st.d):''}</div></div>${cardSlots(S.stamps.length?null:S.cards[S.cards.length-1])}
  ${panel(`<button class="v2b" data-fl="end">${L2('Về trang chủ','ホームに もどる')}</button>`)}`}
 const fmtD=d=>{const [y,m,dd]=d.split('-');return +dd+'/'+(+m)};
-function cardSlots(card){const c=card||S.stamps,live=!card;let h='';for(let i=0;i<7;i++){const x=c[i],td=live&&!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
+function cardSlots(card){if(!card&&!S.stamps.length&&S.cards.length&&S.cards[S.cards.length-1].some(s=>s.d===today()))card=S.cards[S.cards.length-1];const c=card||S.stamps,live=!card;let h='';for(let i=0;i<7;i++){const x=c[i],td=live&&!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
  h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！')}</div>`;return `<div class="v2card cslots">${h}</div>`}
 function flStampPress(){if(stampedToday())return;sfx('stamp');const f0=fl(),sp=stampPick(f0&&f0.conv,f0&&f0.words,CUR);S.stamps.push({d:today(),img:sp.img,sc:CUR,t:sp.t||S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
 /* home after the day is done (fix B12): no conversation; what to do next is clear */
 function v2after(){TAB='m';const f=fl();const c2=kwFor2(f?f.k:curDay());
- app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:8px"><div class="v2row onbg" style="padding-left:4px">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
- <div class="v2card" style="text-align:center;padding:22px 16px"><div style="font-size:30px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div>
- <div style="margin:14px 0" data-v2go="cards">${cardSlots()}</div>
- <div style="font-size:19px;font-weight:700">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div></div>
- <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${c2?`<button class="v2b sub" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}<button class="v2b sub" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん')}</button><button class="v2b sub" data-v2go="todaytalk">${L2('Xem lại hội thoại hôm nay','きょうの かいわを みる')}</button>${SNAPS.length?`<button class="v2b sub" data-v2go="revday">${L2('Xem lại bài hôm nay từ đầu','きょうの べんきょうを はじめから みる')}</button>`:''}<button class="v2b sub" data-v2go="scenes">${L2('Xem các chủ đề khác','ほかの ばめんを みる')}</button></div>
+ app.innerHTML=`<div class="v2row" style="justify-content:space-between;margin-bottom:6px"><div class="v2row onbg" style="padding-left:4px">${faceH()}<b style="font-size:20px">${youN()}</b></div><button class="icb f" data-v2go="set" aria-label="${L2('Cài đặt','せってい')}">${IC.set}</button></div>
+ <div class="v2card" style="text-align:center;padding:12px 12px 10px"><div style="font-size:26px;font-weight:800">${L2('Hôm nay xong rồi!','きょうは おわり！')}</div>
+ <div style="margin:6px 0" data-v2go="cards">${cardSlots()}</div>
+ <div style="font-size:17px;font-weight:700">${L2('Ngày mai '+youN()+' lại nhắn tin.','あしたも メッセージが とどくよ')}</div></div>
+ <div style="display:grid;grid-template-columns:${c2?'1fr 1fr':'1fr'};gap:10px;margin-top:10px">${c2?`<button class="v2b sub" style="font-size:17px;padding:0 8px;line-height:1.2" data-v2go="talk2">${L2('Nói thêm 1 đoạn','もう1つ はなす')}</button>`:''}<button class="v2b sub" style="font-size:17px;padding:0 8px;line-height:1.2" data-v2go="drill10">${L2('Luyện thêm 10 câu','あと 10もん')}</button></div>
+ <div class="onbg" style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px">${[['todaytalk','Xem lại hội thoại hôm nay','きょうの かいわを みる'],...(SNAPS.length?[['revday','Xem lại bài hôm nay từ đầu','はじめから みる']]:[]),['scenes','Xem các chủ đề khác','ほかの ばめんを みる']].map(([g,v,j])=>`<button class="v2l" style="min-height:40px;font-size:16px" data-v2go="${g}">${L2(v,j)}</button>`).join('')}</div>
  ${panel(tabs3())}`}
 /* today's conversation, to read again */
 function v2talk(){const f=S.flow,c=f&&f.conv&&KWC.find(x=>x.id===f.conv);
@@ -6101,8 +6112,8 @@ function opHandle(d){
 
 render();addFuri(document.body);
 }
-/* newer page on the server? load it (only the page; saved progress is kept) */
-(function(){const B='20261224075832';const chk=()=>{try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="nhan-build" content="(\d+)"/);if(m&&m[1]>B&&sessionStorage.getItem('nhan-upd')!==m[1]){sessionStorage.setItem('nhan-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}};setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
+/* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
+(function(){const B='20261224084005';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
