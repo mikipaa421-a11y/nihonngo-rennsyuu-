@@ -5544,11 +5544,13 @@ function flGo(){const f=fl();if(!f){view='v2home';render();return}if(f.i===0&&f.
 function v2flow(){const f=fl();if(!f||f.i>=f.steps.length){v2home();return}const s=f.steps[f.i];
  ({rev:flQuestion,new:flNew,card:flCard,conj:flConj,quiz:flQuestion,speak:flSpeak,pop:flPop,stamp:flStamp})[s]()}
 /* ---- new words: one per screen ---- */
-function flNew(){const f=fl(),ids=f.words;if(f.qi>=ids.length){flNext();return}const w=wd(ids[f.qi]);seen(w.id);
- const fs=wForms(w),hitF=t=>fs.find(x=>nm(t).includes(x));const c=todayConv(),L=c?c.l:[];const q0=Q.find(q=>q.w===w.id);
+/* where a word is used: today's conversation first (partner's line, then her reply), else an example */
+function wLine(w){const fs=wForms(w),hitF=t=>fs.find(x=>nm(t).includes(x));const c=todayConv(),L=c?c.l:[];const q0=Q.find(q=>q.w===w.id);
  let use=null,who='';const pl=L.find(l=>l.w&&l.w!=='n'&&l.w!=='s'&&l.ja&&hitF(l.ja));if(pl){use={ja:pl.ja,vi:pl.vi};who='y'}
  else{const ml=L.find(l=>l.w==='n'&&l.c&&hitF(l.c[0]));if(ml){use={ja:ml.c[0],vi:ml.vi};who='n'}else if(q0)use={ja:q0.s.replace('＿＿＿',q0.c[0]),vi:q0.vi}}
- const has=who==='y';const ulW=t=>{t=nm(t);const x=hitF(t);if(!x)return esc(t);const i=t.indexOf(x);return esc(t.slice(0,i))+`<u class="newu">${esc(x)}</u>`+esc(t.slice(i+x.length))};
+ const ulW=t=>{t=nm(t);const x=hitF(t);if(!x)return esc(t);const i=t.indexOf(x);return esc(t.slice(0,i))+`<u class="newu">${esc(x)}</u>`+esc(t.slice(i+x.length))};return {use,who,ulW}}
+function flNew(){const f=fl(),ids=f.words;if(f.qi>=ids.length){flNext();return}const w=wd(ids[f.qi]);seen(w.id);
+ const {use,who,ulW}=wLine(w);const has=who==='y';
  app.innerHTML=`${topQ(f.qi,ids.length)}<div class="v2card" style="text-align:center;padding:18px">
  ${w.img?`<div class="bigpic">${picH(w,'bp')}</div>`:''}<div style="font-size:${w.img?40:52}px;font-weight:800;line-height:1.25;margin-top:8px">${jaH(w)}</div>
  <div style="font-size:20px">${esc(w.vi)}</div>${homoNote(w)}${multiNote(w)}<div style="margin-top:10px">${spkB(w.k,w.id,'y')}</div></div>
@@ -5560,7 +5562,7 @@ let FC=null;
 function flCard(){const f=fl();if(!f.cq||!f.cq.length){flNext();return}const id=f.cq[0],w=wd(id);const tot=f.words.length,done=Math.max(0,tot-f.cq.length);
  if(!FC||FC.id!==id){const fr=['pic','ja','vi','audio'].filter(x=>x!=='pic'||w.img);FC={id,front:fr[Math.floor(Math.random()*fr.length)],flip:false}}
  const front=FC.front==='pic'?picH(w,'bp'):FC.front==='ja'?`<div style="font-size:44px;font-weight:800">${jaH(w)}</div>`:FC.front==='vi'?`<div style="font-size:30px;font-weight:700">${esc(w.vi)}</div>`:`<button class="icb y" style="width:96px;height:96px" data-v2say="${esc(w.k)}" data-id="${w.id}">${IC.spk}</button>`;
- const back=`${w.img?picH(w,'bp'):''}<div style="font-size:44px;font-weight:800;line-height:1.25">${jaH(w)}</div><div style="font-size:20px">${esc(w.vi)}</div>`;
+ const back=`${w.img?picH(w,'bp'):''}<div style="font-size:44px;font-weight:800;line-height:1.25">${jaH(w)}</div><div style="font-size:20px">${esc(w.vi)}</div>${(()=>{const u=wLine(w).use;return u?`<div style="background:var(--yel);border-radius:22px 22px 6px 22px;padding:8px 16px;margin-top:12px;font-size:18px;font-weight:700">${esc(nm(u.ja))}</div>`:''})()}`;
  app.innerHTML=`${topQ(done,tot)}<div class="small" style="margin:4px 0 8px;font-weight:700">${L2('Bạn nhớ từ này không?','この ことば、おぼえてる？')}</div>
  <div class="v2card fcard2" data-fl="flip" style="text-align:center;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">${FC.flip?back:front}
  <div class="v2l" style="margin-top:12px;font-weight:500">${FC.flip?L2('Lật lại','うらがえす'):L2('Chạm để xem tiếng Nhật','さわって にほんごを みる')}</div></div>
