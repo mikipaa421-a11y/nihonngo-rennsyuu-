@@ -5782,10 +5782,12 @@ const ASES=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch
 function recCancel(){if(!SPK.rec&&!SPK.st)return;SPK.cancel=1;try{SPK.rec&&SPK.rec.state!=='inactive'&&SPK.rec.stop()}catch(e){}try{SPK.st&&SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.rec=null;SPK.st=null;ASES('ambient')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){recCancel();stopSay()}});window.addEventListener('pagehide',()=>{recCancel();stopSay()});
 async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];const mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
- mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;if(SPK.cancel){SPK.cancel=0;return}if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);flSpeak()};
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;const dn=SPK.onDone;SPK.onDone=null;if(SPK.cancel){SPK.cancel=0;dn&&dn();return}if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;if(dn)dn();else flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);if(dn)dn();else flSpeak()};
  mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
-function spkModel(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));playToggle('model',()=>speakLines(lines),()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()})}
-async function spkSaid(){const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
+/* stop a running recording and keep what was said so far (user 2026-12-25) */
+function recFinish(){return new Promise(r=>{if(!SPK.rec){if(SPK.st){try{SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.st=null;ASES('ambient')}r();return}const t=setTimeout(()=>{SPK.onDone=null;r()},3000);SPK.onDone=()=>{clearTimeout(t);r()};try{SPK.rec.stop()}catch(e){clearTimeout(t);SPK.onDone=null;r()}})}
+async function spkModel(){if(SPK.rec||SPK.st){await recFinish();flSpeak()}const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w!=='s').map(l=>nm(l.w==='n'?l.c[0]:l.ja));playToggle('model',()=>speakLines(lines),()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()})}
+async function spkSaid(){if(SPK.rec||SPK.st)await recFinish();const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
  if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
  if(!f.talk2&&popDue()){POP=makePop();if(POP){S.pop.done[today()]=1;f.steps.splice(f.i+1,0,'pop')}}flNext()}
 
@@ -5922,8 +5924,8 @@ function cardGrid(card,ci,big){let h='';for(let i=0;i<7;i++){const x=card[i];con
  return `<div class="cslots" style="grid-template-columns:repeat(4,1fr)">${h}<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:15px;line-height:1.3">${ci==='cur'?L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！'):'✓'}</div></div>`}
 function cardsHtml(){const sel=CSEL&&(()=>{const [c,i]=CSEL.split('|');const card=c==='cur'?S.stamps:S.cards[+c];return card&&card[+i]})();
  return `${sel?`<div class="v2card" style="text-align:center"><div style="border-radius:14px;overflow:hidden;background:#EEF3F9">${imgId(sel.img).replace('<img ','<img style="max-height:200px;max-width:100%" ')}</div><div style="font-weight:800;font-size:19px;margin-top:8px">${esc(nm(sel.t||''))}</div><div class="v2tag">${fmtD(sel.d)}</div></div>`:''}
- <div class="v2card"><b>${L2('Thẻ dấu bây giờ','いまの スタンプカード')}</b>${cardGrid(S.stamps,'cur',true)}</div>
- ${S.cards.map((c,ci)=>({c,ci})).reverse().map(({c,ci})=>`<div class="v2card"><b>${L2('Thẻ đã xong','できた カード')} ${ci+1}</b> <span class="v2tag">${fmtD(c[0].d)}〜${fmtD(c[c.length-1].d)}</span>${cardGrid(c,ci,false)}</div>`).join('')}`}
+ ${(()=>{const li=S.cards.length-1,full=!S.stamps.length&&li>=0&&S.cards[li].some(s=>s.d===today());return `<div class="v2card"><b>${L2('Thẻ dấu bây giờ','いまの スタンプカード')}</b>${full?`<div class="small" style="font-weight:700;color:var(--org);margin-top:4px">${L2('Đủ 7 dấu rồi! Thẻ mới bắt đầu từ ngày mai.','7つ そろったよ！ あたらしい カードは あしたから。')}</div>`+cardGrid(S.cards[li],li,true):cardGrid(S.stamps,'cur',true)}</div>`})()}
+ ${S.cards.map((c,ci)=>({c,ci})).filter(({c,ci})=>!(ci===S.cards.length-1&&!S.stamps.length&&c.some(s=>s.d===today()))).reverse().map(({c,ci})=>`<div class="v2card"><b>${L2('Thẻ đã xong','できた カード')} ${ci+1}</b> <span class="v2tag">${fmtD(c[0].d)}〜${fmtD(c[c.length-1].d)}</span>${cardGrid(c,ci,false)}</div>`).join('')}`}
 function v2cards(){app.innerHTML=`<div class="topq"><button class="icb" data-tab="m" aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><h2 style="margin:0">${L2('Thẻ dấu','スタンプカード')}</h2></div>${cardsHtml()}${panel(tabs3())}`}
 /* memories */
 let VOICES=null;
@@ -6113,7 +6115,7 @@ function opHandle(d){
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261224084005';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261224224529';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
