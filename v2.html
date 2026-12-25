@@ -6161,8 +6161,20 @@ const syGet=()=>lsj.get(SYK,{}),sySet=o=>lsj.set(SYK,Object.assign(syGet(),o));
 const owner=()=>{try{return localStorage.getItem(OWNK)||''}catch(e){return ''}};
 const setOwner=u=>{try{localStorage.setItem(OWNK,u)}catch(e){}};
 const vUpOn=()=>lsj.get(VUPK+'-'+(FBU?FBU.uid:''),false)===true;
-async function vUpSet(on){lsj.set(VUPK+'-'+FBU.uid,!!on);try{await FB.m.setDoc(FB.m.doc(FB.db,...uP('prefs','main')),{vup:!!on,lt:Date.now()})}catch(e){sySet({vpend:1})}}
-async function vUpLoad(){try{const sn=await FB.m.getDoc(FB.m.doc(FB.db,...uP('prefs','main')));if(sn.exists())lsj.set(VUPK+'-'+FBU.uid,sn.data().vup===true);else if(syGet().vpend)await vUpSet(vUpOn())}catch(e){}}
+/* design note 3: her voice choice must hold with no signal. A choice not sent yet (per account) wins over the online one
+   and is sent first; "delete online" stays booked until it is done. Firestore can wait forever offline, so a time limit
+   and navigator.onLine also count as "not sent". */
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms||8000))]);
+const offline=()=>navigator.onLine===false;
+const VPK=()=>PFX+'-vpend-'+FBU.uid,VDK=()=>PFX+'-vdelall-'+FBU.uid;
+async function vUpSend(){const on=vUpOn();if(offline())throw new Error('offline');await tmo(FB.m.setDoc(FB.m.doc(FB.db,...uP('prefs','main')),{vup:on,lt:Date.now()}));lsj.set(VPK(),null);try{localStorage.removeItem(VPK())}catch(e){}}
+async function vUpSet(on){lsj.set(VUPK+'-'+FBU.uid,!!on);lsj.set(VPK(),!!on);try{await vUpSend()}catch(e){}syShow()}
+async function vUpLoad(){if(lsj.get(VPK(),null)!==null){try{await vUpSend()}catch(e){}return}/* our own choice not sent yet: it wins */
+ try{if(offline())return;const sn=await tmo(FB.m.getDoc(FB.m.doc(FB.db,...uP('prefs','main'))));if(lsj.get(VPK(),null)!==null)return;if(sn.exists())lsj.set(VUPK+'-'+FBU.uid,sn.data().vup===true)}catch(e){}}
+/* booked delete of all her voices online: runs until nothing is left */
+async function vDelRun(){if(!FB||!FBU||!lsj.get(VDK(),false))return;if(offline())return;const m=FB.m;
+ try{const qs=await tmo(m.getDocs(m.collection(FB.db,...uP('voices'))));for(const x of qs.docs)await tmo(dDoc(uP('voices',x.id)));
+  const left=await tmo(m.getDocs(m.collection(FB.db,...uP('voices'))));if(left.empty){try{localStorage.removeItem(VDK())}catch(e){}if(view==='v2set')v2set();syVoices()}}catch(e){}syShow()}
 const DEVID=(()=>{let d=lsj.get(PFX+'-dev','');if(!d){d=Math.random().toString(36).slice(2,10);lsj.set(PFX+'-dev',d)}return d})();
 
 /* ---- load Firebase after the first screen is up; if it can't load, the app just goes on ---- */
@@ -6226,7 +6238,7 @@ async function syStart0(){if(!FB||!FBU)return;SYBUSY=1;SYDEFER=0;SYST.st='busy';
     if(!lsj.set(PFX+'-premerge',pre))lsj.set(PFX+'-premerge',{at:pre.at,local:pre.local});
     try{const ts=new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14);await wDoc(uP('backups','m'+ts+'L'),{s:JSON.stringify(pre.local.s),k:JSON.stringify(pre.local.k),lt:Date.now()},'s');await wDoc(uP('backups','m'+ts+'R'),{s:r.s,k:r.k||'{}',lt:r.lt||0},'s')}catch(e){}
     replaceAll(mergeS(pre.local.s,rs),mergeK(pre.local.k,rk));setOwner(uid);await syPush(true,r.lt||0)}}
-  await syVoices()}catch(e){window.SYERR=e;SYST.st=navigator.onLine===false?'wait':'err'}finally{SYBUSY=0;if(SYST.st==='busy')SYST={st:'in',t:0};syShow()}}
+  await vDelRun();await syVoices()}catch(e){window.SYERR=e;SYST.st=navigator.onLine===false?'wait':'err'}finally{SYBUSY=0;if(SYST.st==='busy')SYST={st:'in',t:0};syShow()}}
 
 /* ---- push: 30 s after a change, when the app goes to the background, when the day is done. Never an empty record. ---- */
 function syLater(){if(SYQUIET||!FBU||owner()!==FBU.uid)return;sySet({pend:1});clearTimeout(SYT);SYT=setTimeout(()=>syPush(),30000)}
@@ -6248,18 +6260,18 @@ async function syDaily(){const sy=syGet(),d=today();if(sy.bk===d)return;try{awai
  const m=FB.m;const qs=await m.getDocs(m.collection(FB.db,...uP('backups')));const ids=qs.docs.map(x=>x.id).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort().reverse();for(const id of ids.slice(14))await dDoc(uP('backups',id))}catch(e){}}
 window.onSaved=()=>syLater();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(syGet().pend)syPush()}else if(FBU&&syGet().pend)syPush()});
-window.addEventListener('online',()=>{if(FBU&&(syGet().pend||lsj.get(VQK,[]).length)){syPush();syVoices()}});
+window.addEventListener('online',()=>{if(!FBU)return;if(lsj.get(VPK(),null)!==null)vUpSend().catch(()=>{}).then(syShow);vDelRun();if(syGet().pend||lsj.get(VQK,[]).length){syPush();syVoices()}});
 
 /* ---- voice: only when she chose it. Phone first, then online (waits for signal). ---- */
 const vqGet=()=>lsj.get(VQK,[]),vqSet=q=>lsj.set(VQK,q);
 function vqAdd(d,op){const q=vqGet().filter(x=>x.d!==d);q.push({d,op});vqSet(q)}
-{const _vp=voicePut;voicePut=async function(d,blob,line,quiet){const r=await _vp(d,blob,line);if(!quiet){const o=lsj.get(VOWNK,{});o[d]=FBU?FBU.uid:'';lsj.set(VOWNK,o);if(FBU&&vUpOn()){vqAdd(d,'put');syVoices()}}return r}}
+{const _vp=voicePut;voicePut=async function(d,blob,line,quiet){const r=await _vp(d,blob,line);if(!quiet){const o=lsj.get(VOWNK,{});o[d]=FBU?FBU.uid:'';lsj.set(VOWNK,o);if(FBU&&vUpOn()&&!lsj.get(VDK(),false)){vqAdd(d,'put');syVoices()}}return r}}
 {const _vd=voiceDel;voiceDel=async function(d){const r=await _vd(d);if(FBU){vqAdd(d,'del');syVoices()}return r}}
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const VCH=700000;
 async function syVoices(){if(!FB||!FBU||navigator.onLine===false)return;const uid=FBU.uid,m=FB.m;let q=vqGet();
  for(const it of [...q]){try{
-  if(it.op==='put'){if(!vUpOn())continue;const own=lsj.get(VOWNK,{})[it.d];if(own&&own!==uid){q=q.filter(x=>x!==it);continue}
+  if(it.op==='put'){if(!vUpOn()||lsj.get(VDK(),false))continue;const own=lsj.get(VOWNK,{})[it.d];if(own&&own!==uid){q=q.filter(x=>x!==it);continue}
    const all=await voiceAll();const v=all[it.d];if(!v||!v.blob){q=q.filter(x=>x!==it);continue}
    const s=await b64(v.blob);const n=Math.max(1,Math.ceil(s.length/VCH));
    for(let i=0;i<n;i++)await m.setDoc(m.doc(FB.db,...uP('voices',it.d,'parts',String(i))),{b:s.slice(i*VCH,(i+1)*VCH)});
@@ -6268,7 +6280,7 @@ async function syVoices(){if(!FB||!FBU||navigator.onLine===false)return;const ui
   q=q.filter(x=>x!==it);vqSet(q)}catch(e){window.SYERR=e;break}}}
 /* when she turns voice saving on: her voices on this phone go up too */
 async function vUpAll(){const all=await voiceAll(),own=lsj.get(VOWNK,{});Object.keys(all).forEach(d=>{if(!own[d]||own[d]===FBU.uid)vqAdd(d,'put')});syVoices()}
-async function vDelAllOnline(){if(!FB||!FBU)return;const m=FB.m;try{const qs=await m.getDocs(m.collection(FB.db,...uP('voices')));for(const x of qs.docs)await dDoc(uP('voices',x.id))}catch(e){}}
+async function vDelAllOnline(){if(!FB||!FBU)return;lsj.set(VDK(),true);vqSet(vqGet().filter(x=>x.op!=='put'));await vDelRun()}
 /* 思い出: voices that are online but not on this phone */
 async function voiceRemoteList(){if(!FB||!FBU||navigator.onLine===false)return {};try{const m=FB.m;const qs=await m.getDocs(m.collection(FB.db,...uP('voices')));const o={};qs.docs.forEach(x=>{o[x.id]=x.data()});return o}catch(e){return {}}}
 async function voiceFetch(d){const m=FB.m;const meta=await m.getDoc(m.doc(FB.db,...uP('voices',d)));if(!meta.exists())return null;const md=meta.data();let s='';
@@ -6331,7 +6343,7 @@ function syCard(){if(!FBON())return '';
  const pills=(on)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${[['1',L2('Có','する')],['0',L2('Không','しない')]].map(([v,l])=>`<button data-vup="${v}" style="min-height:48px;border-radius:16px;border:none;font:inherit;font-weight:700;background:${(on?'1':'0')===v?'var(--navy)':'#fff'};color:${(on?'1':'0')===v?'#fff':'var(--ink)'}">${l}</button>`).join('')}</div>`;
  return `<div class="v2card" style="margin-top:14px"><b>${L2('Lưu trên mạng','オンラインに ほぞん')}</b><div class="small" id="syline" style="margin-top:4px">${esc(syLine())}</div>
  ${FBU?`<div class="small mute">${esc(FBU.email)}</div>
-  <div class="small" style="font-weight:700;margin-top:12px">${L2('Lưu cả giọng nói','こえも ほぞんする')}</div>${pills(vUpOn())}
+  <div class="small" style="font-weight:700;margin-top:12px">${L2('Lưu cả giọng nói','こえも ほぞんする')}</div>${pills(vUpOn())}${lsj.get(VDK(),false)?`<div class="small" style="margin-top:6px;color:var(--org);font-weight:700">${L2('Khi có mạng lại, giọng trên mạng sẽ được xoá.','でんぱが もどったら けします')}</div>`:''}
   ${VUOFF?`<div class="v2card" style="margin-top:8px;background:#FFF6CF"><div class="small" style="font-weight:700">${L2('Giọng đã lưu trên mạng thì sao?','オンラインに ある こえは どうする？')}</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><button class="v2b sub" style="min-height:48px;font-size:16px" data-vupoff="keep">${L2('Để lại trên mạng','オンラインに のこす')}</button><button class="v2b sub" style="min-height:48px;font-size:16px" data-vupoff="del">${L2('Xoá trên mạng','オンラインから けす')}</button><button class="v2l" data-vupcancel>${L2('Thôi','やめる')}</button></div><div class="small mute" style="margin-top:4px">${L2('Giọng trong điện thoại này vẫn còn.','この スマホの なかの こえは のこるよ。')}</div></div>`:''}
   <div style="text-align:center;margin-top:10px"><button class="v2l" data-lgout>${L2('Đăng xuất','ログアウト')}</button></div><div class="small mute" style="text-align:center">${L2('Đăng xuất thì tiến độ trong điện thoại vẫn còn.','ログアウトしても、この スマホの きろくは のこるよ。')}</div>`
  :`<div class="v2row" style="margin-top:8px"><button class="v2b half" style="min-height:52px;font-size:17px" data-lgopen="signup" data-lgfrom="set">${L2('Đăng ký','とうろく')}</button><button class="v2b sub half" style="min-height:52px;font-size:17px" data-lgopen="login" data-lgfrom="set">${L2('Đăng nhập','ログイン')}</button></div>`}</div>`}
@@ -6343,7 +6355,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225090746';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225093545';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
