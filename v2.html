@@ -5667,7 +5667,8 @@ function wQ0(w,kinds){kinds=kinds||['fill','ja2vi','vi2ja','audio','pic'];if(NOA
 function itemQ(it){if(it.t==='w')return wQ(wd(it.id));if(it.t==='c')return {t:'c',...conjQ(it.key,!S.tame)};
  const r=KWS.t[it.key],q=r.q;return {t:'kr',key:it.key,r:q.c[0],c:shuffle([...q.c]),tr:[],sit:q.sit,say:q.say,ex:q.ex}}
 /* design note 4 (2026-12-25): a finished scene moves on to the next one; no "summary only" day. Review goes on as before. */
-const NEXT_ORDER=['date','kaiwa','reply','feelings','cafe','shop','feel','train','norimono','ie','hito','machi','tenki','kazu','yousu','gakkou','work','news','kihon'];
+/* order the user set on 12/25 (replaces design note 4's order) */
+const NEXT_ORDER=['date','reply','kaiwa','feelings','feel','train','shop','cafe','work','norimono','ie','hito','machi','tenki','kazu','yousu','gakkou','news','kihon'];
 function scDone(id){return SC[id]?withScene(id,()=>{const n=courseDays().length;return n>0&&curDay()>=n}):false}
 function nextScene(from){return NEXT_ORDER.find(id=>id!==from&&SC[id]&&!scDone(id))||null}
 function allDone(){return scDone(CUR)&&!nextScene(CUR)}
@@ -5888,7 +5889,7 @@ function flStamp(){dayFinish();const f=fl(),has=stampedToday();const left=7-S.st
  ${panel(`<button class="v2b" data-fl="end">${L2('Về trang chủ','ホームに もどる')}</button>`)}`}
 const fmtD=d=>{const [y,m,dd]=d.split('-');return +dd+'/'+(+m)};
 function cardSlots(card){if(!card&&!S.stamps.length&&S.cards.length&&S.cards[S.cards.length-1].some(s=>s.d===today()))card=S.cards[S.cards.length-1];const c=card||S.stamps,live=!card;let h='';for(let i=0;i<7;i++){const x=c[i],td=live&&!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
- h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！')}</div>`;return `<div class="v2card cslots">${h}</div>`}
+ h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br><span style="white-space:nowrap;letter-spacing:-.5px;font-size:.92em">có quà!</span>','7つで<br><span style="white-space:nowrap;letter-spacing:-1px;font-size:.92em">ごほうび！</span>')}</div>`;return `<div class="v2card cslots">${h}</div>`}
 function flStampPress(){if(stampedToday())return;sfx('stamp');const f0=fl(),sp=stampPick(f0&&f0.conv,f0&&f0.words,CUR);S.stamps.push({d:today(),img:sp.img,sc:CUR,t:sp.t||S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
 /* home after the day is done (fix B12): no conversation; what to do next is clear */
@@ -5977,7 +5978,7 @@ function v2bg(){const last=S.cards[S.cards.length-1]||[];const opts=['night','sa
 /* stamp cards (fix B14): the card now, and finished cards; a tap shows that day's picture and line */
 let CSEL=null;
 function cardGrid(card,ci,big){let h='';for(let i=0;i<7;i++){const x=card[i];const td=ci==='cur'&&!x&&i===card.length&&!card.some(s=>s.d===today());h+=`<div style="text-align:center">${x?`<button data-csel="${ci}|${i}" class="stp ${big?'big':''}" style="padding:0;cursor:pointer;${CSEL===ci+'|'+i?'outline:3px solid var(--navy);outline-offset:2px':''}">${imgId(x.img)}</button>`:`<span class="stp ${big?'big':''} ${td?'today':''}"></span>`}<div class="v2tag" style="font-size:14px;color:var(--ink);min-height:20px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
- return `<div class="cslots" style="grid-template-columns:repeat(4,1fr)">${h}<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:15px;line-height:1.3">${ci==='cur'?L2('Đủ 7:<br>có quà!','7つで<br>ごほうび！'):'✓'}</div></div>`}
+ return `<div class="cslots" style="grid-template-columns:repeat(4,1fr)">${h}<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:15px;line-height:1.3">${ci==='cur'?L2('Đủ 7:<br><span style="white-space:nowrap;letter-spacing:-.5px;font-size:.92em">có quà!</span>','7つで<br><span style="white-space:nowrap;letter-spacing:-1px;font-size:.92em">ごほうび！</span>'):'✓'}</div></div>`}
 function cardsHtml(){const sel=CSEL&&(()=>{const [c,i]=CSEL.split('|');const card=c==='cur'?S.stamps:S.cards[+c];return card&&card[+i]})();
  return `${sel?`<div class="v2card" style="text-align:center"><div style="border-radius:14px;overflow:hidden;background:#EEF3F9">${imgId(sel.img).replace('<img ','<img style="max-height:200px;max-width:100%" ')}</div><div style="font-weight:800;font-size:19px;margin-top:8px">${esc(nm(sel.t||''))}</div><div class="v2tag">${fmtD(sel.d)}</div></div>`:''}
  ${(()=>{const li=S.cards.length-1,full=!S.stamps.length&&li>=0&&S.cards[li].some(s=>s.d===today());return `<div class="v2card"><b>${L2('Thẻ dấu bây giờ','いまの スタンプカード')}</b>${full?`<div class="small" style="font-weight:700;color:var(--org);margin-top:4px">${L2('Đủ 7 dấu rồi! Thẻ mới bắt đầu từ ngày mai.','7つ そろったよ！ あたらしい カードは あしたから。')}</div>`+cardGrid(S.cards[li],li,true):cardGrid(S.stamps,'cur',true)}</div>`})()}
@@ -6390,7 +6391,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225174903';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225175900';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
