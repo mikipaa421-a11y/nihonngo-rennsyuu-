@@ -5502,6 +5502,9 @@ function speakLines(ls,o){o=o||{};const gen=++SAYGEN;let i=0;const nx=()=>{if(ge
 say=function(text,id){const ls=spokenLines(text);const key=(id||'')+'|'+ls.join('/');const now=Date.now();if(key===SAYLAST.k&&now-SAYLAST.t<1000)return;SAYLAST={k:key,t:now};stopSay();const gen=SAYGEN;
  const go=()=>{if(gen!==SAYGEN)return;if(id&&REC[id]){try{AU.src=REC[id];const p=AU.play();if(p&&p.catch)p.catch(()=>speakLines(ls))}catch(e){speakLines(ls)}}else speakLines(ls)};
  const wait=SFXEND-now;if(wait>0)SAYT=setTimeout(go,wait);else go();muteHint()};
+/* note 8 A1: the voice never stops the app either */
+{const _say=say;say=function(t,id){try{_say(t,id)}catch(e){errLog(e,'say')}}}
+{const _ss=stopSay;stopSay=function(){try{_ss()}catch(e){errLog(e,'stopSay');PLAYING=null}}}
 /* short sounds made here with Web Audio (no files). Softer than the voice. */
 let ACX=null;
 /* note 7: every button makes one short sound, made here with Web Audio (no files, no outside service).
@@ -5513,12 +5516,27 @@ const SFXP={
  flip:[[420,0,.09,760,'sine',.06]],rec1:[[880,0,.1,0,'sine',.08]],rec0:[[880,0,.07,0,'sine',.07],[660,.08,.1,0,'sine',.07]],
  done:[[523,0,.35,0,'triangle',.1],[659,.09,.35,0,'triangle',.1],[784,.18,.35,0,'triangle',.1],[1047,.27,.35,0,'triangle',.1]]};
 const OLDK={ok:1,close:1,ng:1,stamp:1};let SFXNODES=[];
-function sfx(kind){if(!S.sfx)return;const plan=SFXP[kind];if(!plan)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){return}
+/* note 8 A: a sound never stops the app. If the phone's sound part breaks (closed, stuck "interrupted",
+   or an error), it is thrown away and made again on the next press. resume() is never waited for. */
+let ACXINT=0;
+function sfx(kind){try{if(!S.sfx)return;const plan=SFXP[kind];if(!plan)return;
+ if(ACX){const st=ACX.state;if(st==='closed'||(st==='interrupted'&&ACXINT&&Date.now()-ACXINT>1000)){try{ACX.close()}catch(e){}ACX=null;ACXINT=0}else if(st==='interrupted'){ACXINT=ACXINT||Date.now()}else ACXINT=0}
+ if(!ACX){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ACX=new AC()}
+ if(ACX.state==='suspended'||ACX.state==='interrupted'){try{const p=ACX.resume();if(p&&p.catch)p.catch(()=>{ACX=null})}catch(e){ACX=null;return}}
  const now=ACX.currentTime;SFXNODES.forEach(n=>{try{n.g.gain.cancelScheduledValues(now);n.g.gain.setValueAtTime(0,now);n.o.stop(now+.01)}catch(e){}});SFXNODES=[];
  const t0=now+.01,att=OLDK[kind]?.015:.004;let end=0;
  plan.forEach(([f,st,du,f2,wave,gv])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=wave;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);
   g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(gv,t0+st+att);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g);g.connect(ACX.destination);o.start(t0+st);o.stop(t0+st+du+.02);SFXNODES.push({o,g});end=Math.max(end,st+du)});
  SFXEND=Date.now()+Math.round(end*1000)+80}
+ catch(e){errLog(e,'sfx');try{ACX&&ACX.close()}catch(e2){}ACX=null;ACXINT=0;SFXNODES=[];SFXEND=0}}
+/* note 8 A6: a small error note kept only on this phone (newest 20): time, screen and the error text.
+   No name, mail or answers; never sent online. */
+const ERRK=PFX+'-errlog';
+function errLog(e,where){try{let m=String(e&&e.message||e||'');m=m.replace(/\S+@\S+/g,'[mail]').replace(/[^\x20-\x7E]+/g,'…').slice(0,160);
+ const l=JSON.parse(localStorage.getItem(ERRK)||'[]');const d=new Date();const t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+ const v=String(typeof view!=='undefined'?view:''),w=String(where||''),z=l[l.length-1];if(z&&z.w===w&&z.m===m&&Date.now()-(z.at||0)<60000){z.n=(z.n||1)+1;z.at=Date.now()}else l.push({t,v,w,m,at:Date.now()});localStorage.setItem(ERRK,JSON.stringify(l.slice(-20)))}catch(e2){}}
+window.addEventListener('error',ev=>errLog(ev.error||ev.message,'page'));
+window.addEventListener('unhandledrejection',ev=>errLog(ev.reason,'promise'));
 const waitSfx=()=>new Promise(r=>setTimeout(r,Math.max(0,SFXEND-Date.now())));
 /* a word as a one-line heading: never breaks, smaller when long (fix B16) */
 const headW=(t,max)=>{t=String(t);const n=[...t].length;const px=Math.max(18,Math.min(max||30,Math.floor(260/Math.max(1,n))));return `<div style="white-space:nowrap;font-size:${px}px;font-weight:800;line-height:1.25">${esc(t)}</div>`};
@@ -5699,6 +5717,13 @@ const NOTE5B={"date1": {"1": [["ううん、きのうは ひまだった。", "\
 for(const cid in NOTE5B){const c=KWC.find(x=>x.id===cid);if(!c)continue;for(const i in NOTE5B[cid]){const l=c.l[+i];if(!l||l.w!=='n'||!l.c)continue;const L=NOTE5B[cid][i];l.c=[l.c[0],...L.map(x=>x[0])];l.why=Object.fromEntries(L.map(x=>[x[0],[x[1],x[2]]]))}}
 /* NOTE5B END */
 
+/* note 8 A3: if a choice or つぎへ was pressed and the screen has not changed after 1 second, draw the current
+   question again so it can be pressed. Nothing is recorded again (an answered question keeps its answer). */
+const STUCK_SEL='[data-fa],[data-pq],[data-fl=qnext],[data-fl=next],[data-fl=got],[data-fl=later],[data-fl=shaky],[data-v2peeknext],[data-fl=said],[data-fl=popdone]';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(STUCK_SEL);if(!b||b.disabled)return;const v=view,h=app.innerHTML,r=typeof REV!=='undefined'?REV:null;
+ setTimeout(()=>{try{if(view!==v||app.innerHTML!==h||(typeof REV!=='undefined'&&REV!==r))return;errLog('screen did not change','stuck '+(b.getAttribute('data-fl')||(b.hasAttribute('data-fa')?'choice':b.hasAttribute('data-pq')?'pop choice':'next')));
+  if(view==='v2flow'){const f=fl();if(f&&f.steps&&f.steps[f.i]==='quiz'&&FQ&&FQ.ans)flQuestion();else v2flow()}else if(view==='pop'&&typeof pop==='function')pop();else render()}catch(e2){errLog(e2,'redraw')}},1000)},true);
+
 /* ===== v2 daily flow (screens 8-18) ===== */
 const FL_REV_MAX=10,FL_SLOW=6;let FQ=null; /* FQ: in-memory state of the current question (choice made, flags) */
 const fl=()=>FLX||S.flow;
@@ -5843,7 +5868,9 @@ function flQuestion(){const f=fl(),s=f.steps[f.i];const PK=PEEK!=null&&f.hist&&f
  const why=whyNoHead(q);
  const btns=PK?`<button class="v2b" data-v2peeknext>${L2('Tiếp','つぎへ')}</button>`:ok&&!a.slow?`<div class="v2row"><button class="v2b sub half" data-fl="shaky" style="flex:0 0 38%">${L2('Chưa chắc','あやしい')}</button><button class="v2b half" data-fl="qnext">${L2('Nhớ rồi, tiếp','わかった、つぎへ')}</button></div>`:`<button class="v2b" data-fl="qnext">${L2('Tiếp','つぎへ')}</button>`;
  app.innerHTML=`${PK&&PK.n?topQ(PK.qi+1,PK.n):topQ(f.qi+(PK?0:1),f.q.length)}${PK?`<div class="small" style="font-weight:700;margin-bottom:6px;color:var(--mute)">${L2('Câu trước (chỉ xem lại)','まえの もんだい（みるだけ）')}</div>`:title}${qAsk(q)}${chosen}${panel(`<div class="scroll">${head}${pics}${rightBox}${!ok&&!PK?`<div class="small mute">${L2('Lát nữa bạn sẽ gặp lại câu này.','あとで もういちど でるよ')}</div>`:''}${why?`<details class="small"><summary class="v2l" style="display:inline">${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</summary>${why}</details>`:''}</div><div style="margin-top:10px">${btns}</div>`)}`}
-function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;sfx(alt?'close':ok?'ok':'ng');const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
+/* note 8 A1/A3: the answer is marked first (so it is never counted twice), then the record, then the screen; the sound comes last */
+function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
+ FQ.ans={v,ok,alt,slow,sec};try{
  if(q.t==='w'){const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.words,q.w,prev)}
  if(q.t==='c'){const prev=S.conj&&S.conj[q.key]?{...S.conj[q.key]}:null;cgrade(q.key,ok);qlogAdd('c:'+q.key,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.conj,q.key,prev)}
  if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),l=c.l[q.li],prev=c.l[q.li-1];KWS.t=KWS.t||{};const key=c.sc+'|'+l.c[0],r=KWS.t[key]||{lv:0};const lv=ok?Math.min((r.seen?r.lv+1:0),KWIV.length-1):0;KWS.t[key]={lv,seen:1,due:addDays(ok?KWIV[lv]:1),q:{say:prev&&prev.w!=='n'&&prev.w!=='s'?prev.ja:'',sit:prev?(prev.vi||''):'',c:l.c,ex:l.ex}};kwSave()}
@@ -5853,7 +5880,8 @@ function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.
  if(f.practice){f.res.push({q,ok,sec:Math.round(sec),sh:slow})}
  else if(f.steps[f.i]==='quiz'&&id){f.st[id]=ok?(f.st[id]||0)+1:0;if(f.st[id]<NEED){const nq=q.t==='w'?wQ(wd(q.w),['fill','pic','audio','ja2vi']):{t:'c',...conjQ(q.key,!S.tame)};const pos=Math.min(f.q.length,f.qi+1+Math.min(3,f.q.length-f.qi-1));f.q.splice(pos,0,nq)}}
  else if(!ok&&q.t!=='kt'){const pos=Math.min(f.q.length,f.qi+3);f.q.splice(pos,0,{...q,c:shuffle([...q.c])})}
- FQ.ans={v,ok,alt,slow,sec};flSave();flQuestion()}
+ }catch(e){errLog(e,'answer')}
+ try{flSave()}catch(e){errLog(e,'save')}try{flQuestion()}catch(e){errLog(e,'answer screen')}sfx(alt?'close':ok?'ok':'ng')}
 function flShaky(){const f=fl(),q=f.q[f.qi];if(f.practice&&f.res.length)f.res[f.res.length-1].sh=true;if(q.t==='w')shakyFrom(S.words,q.w,FQ.prev);if(q.t==='c')shakyFrom(S.conj,q.key,FQ.prev);const r=S.qlog&&S.qlog[q.t==='c'?'c:'+q.key:q.w];if(r){r.lf='s';r.sh=(r.sh||0)+1;save()}flQNext()}
 function flQNext(){const f=fl();if(FQ&&FQ.ans&&f.q[f.qi]){f.hist=f.hist||[];f.hist.push({q:f.q[f.qi],a:FQ.ans,qi:f.qi,n:f.q.length,s:f.steps[f.i]});if(f.hist.length>40)f.hist.shift()}f.qi++;FQ=null;flSave();if(f.qi>=f.q.length){flNext();return}flQuestion();window.scrollTo(0,0)}
 /* ---- speak the whole conversation (screen 16). Keeps one recording a day on this phone (newest "いえた！"). ---- */
@@ -5905,11 +5933,19 @@ async function spkSaid(){if(SPK.rec||SPK.st)await recFinish();const f=fl(),c=KWC
    returns to where she really is. Records never change while looking back. Kept for today only (new save name). ---- */
 let RO=false,REV=null,SNAPS=[],XSN=[],XOWN=null;const snArr=()=>{if(FLX){if(XOWN!==FLX){XOWN=FLX;XSN=[]}return XSN}return SNAPS};const SNKEY=PFX+'-screens';
 function snLoad(){try{const o=JSON.parse(localStorage.getItem(SNKEY)||'null');SNAPS=o&&o.d===today()&&S.flow&&S.flow.d===today()?o.list:[]}catch(e){SNAPS=[]}}
-function snSave(){if(FLX)return;try{localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS.slice(-60)}))}catch(e){try{SNAPS=SNAPS.slice(-25);localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS}))}catch(e2){}}}
-function snPush(){const f=fl();if(!f)return;const L=snArr();L.push({f:JSON.stringify(f),fq:FQ?JSON.stringify(FQ):null,fc:FC?JSON.stringify(FC):null});if(L.length>60)L.shift();snSave()}
+/* note 8 A4: a copy keeps only what its screen needs (no history, only the one question on screen),
+   and the copies are written together a moment after the screen has changed, not on every press. */
+let SNT=null;
+function snWrite(){SNT=null;if(FLX)return;try{localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS.slice(-60)}))}catch(e){try{SNAPS=SNAPS.slice(-25);localStorage.setItem(SNKEY,JSON.stringify({d:today(),list:SNAPS}))}catch(e2){}}}
+function snSave(){if(FLX)return;clearTimeout(SNT);SNT=setTimeout(()=>{const ri=window.requestIdleCallback;if(ri)ri(snWrite,{timeout:2000});else snWrite()},3000)}
+function snFlush(){if(SNT){clearTimeout(SNT);snWrite()}}
+window.addEventListener('pagehide',snFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snFlush()});
+function snSlim(f){const o={};for(const k in f){if(k==='hist'||k==='q'||k==='rq')continue;o[k]=f[k]}o.qn=f.q?f.q.length:0;if(f.q&&f.q[f.qi])o.qc=f.q[f.qi];return o}
+function snFat(o){if(o&&o.qn!==undefined){const q=new Array(o.qn).fill(null);if(o.qc)q[o.qi]=o.qc;o.q=q;delete o.qn;delete o.qc}return o}
+function snPush(){try{const f=fl();if(!f)return;const L=snArr();L.push({f:JSON.stringify(snSlim(f)),fq:FQ?JSON.stringify(FQ):null,fc:FC?JSON.stringify(FC):null});if(L.length>60)L.shift();snSave()}catch(e){errLog(e,'copy')}}
 function snReset(){SNAPS=[];REV=null;if(!FLX)try{localStorage.removeItem(SNKEY)}catch(e){}}
 function revShow(){const sn=snArr()[REV];if(!sn){REV=null;v2flow();return}const rF=S.flow,rX=FLX,rq=FQ,rc=FC,rp=PEEK;RO=true;
- try{if(FLX)FLX=JSON.parse(sn.f);else S.flow=JSON.parse(sn.f);FQ=sn.fq?JSON.parse(sn.fq):null;FC=sn.fc?JSON.parse(sn.fc):null;if(FC)FC.flip=true;PEEK=null;view='v2flow';v2flow()}catch(e){}
+ try{if(FLX)FLX=snFat(JSON.parse(sn.f));else S.flow=snFat(JSON.parse(sn.f));FQ=sn.fq?JSON.parse(sn.fq):null;FC=sn.fc?JSON.parse(sn.fc):null;if(FC)FC.flip=true;PEEK=null;view='v2flow';v2flow()}catch(e){}
  finally{S.flow=rF;FLX=rX;FQ=rq;FC=rc;PEEK=rp;RO=false}
  /* card: keep it, back side shown, no flipping, the word's sound can be played */
  app.querySelectorAll('.fcard2').forEach(c=>{c.removeAttribute('data-fl');c.style.cursor='default';[...c.children].filter(x=>x.classList.contains('v2l')).forEach(x=>x.remove());const id=sn.fc&&JSON.parse(sn.fc).id,w=id&&wd(id);if(w)c.insertAdjacentHTML('beforeend',`<div style="margin-top:10px">${spkB(w.k,w.id,'y')}</div>`)});
@@ -5950,7 +5986,7 @@ function flStamp(){dayFinish();const f=fl(),has=stampedToday();const left=7-S.st
 const fmtD=d=>{const [y,m,dd]=d.split('-');return +dd+'/'+(+m)};
 function cardSlots(card){if(!card&&!S.stamps.length&&S.cards.length&&S.cards[S.cards.length-1].some(s=>s.d===today()))card=S.cards[S.cards.length-1];const c=card||S.stamps,live=!card;let h='';for(let i=0;i<7;i++){const x=c[i],td=live&&!x&&i===c.length&&!c.some(s=>s.d===today());h+=`<div style="text-align:center"><span class="stp big ${td?'today':''}">${x?imgId(x.img):''}</span><div class="v2tag" style="font-size:15px;color:var(--ink);min-height:22px">${x?fmtD(x.d):td?L2('Hôm nay','きょう'):''}</div></div>`}
  h+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;color:var(--org);font-weight:800;font-size:16px;line-height:1.3">${L2('Đủ 7:<br><span style="white-space:nowrap;letter-spacing:-.5px;font-size:.92em">có quà!</span>','7つで<br><span style="white-space:nowrap;letter-spacing:-1px;font-size:.92em">ごほうび！</span>')}</div>`;return `<div class="v2card cslots">${h}</div>`}
-function flStampPress(){if(stampedToday())return;sfx('stamp');const f0=fl(),sp=stampPick(f0&&f0.conv,f0&&f0.words,CUR);S.stamps.push({d:today(),img:sp.img,sc:CUR,t:sp.t||S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
+function flStampPress(){if(stampedToday())return;setTimeout(()=>sfx('stamp'),0);const f0=fl(),sp=stampPick(f0&&f0.conv,f0&&f0.words,CUR);S.stamps.push({d:today(),img:sp.img,sc:CUR,t:sp.t||S.lastReply||''});if(S.stamps.length>=7){S.cards.push(S.stamps);S.stamps=[];S.cardDone=1}save();flStamp()}
 /* ---- home after the day is done (screen 18) ---- */
 /* home after the day is done (fix B12): no conversation; what to do next is clear */
 function v2after(){TAB='m';const f=fl();const c2=kwFor2(f?f.k:curDay());
@@ -5992,7 +6028,7 @@ function flHandle(d,b){if(REV!=null)return;if(view==='v2flow'&&['next','later','
  if(d.fl==='popdone'){POP=null;flNext();return}
  if(d.fl==='end'){if(S.cardDone){S.cardDone=0;save();view='v2bg';render();return}f.done=1;flSave();view='v2home';render();return}}
 /* surprise test in the v2 look (screens 12-13 style questions, results = screen 27) */
-const oldPopAnswer=popAnswer;popAnswer=function(v){const q=POP&&POP.qs[POP.i];if(q&&!POP.ans[POP.i]){const alt=q.alt&&q.alt[v];sfx(alt?'close':v===q.r?'ok':'ng')}oldPopAnswer(v)};
+const oldPopAnswer=popAnswer;popAnswer=function(v){const q=POP&&POP.qs[POP.i];let k=null;if(q&&!POP.ans[POP.i]){const alt=q.alt&&q.alt[v];k=alt?'close':v===q.r?'ok':'ng'}try{oldPopAnswer(v)}catch(e){errLog(e,'pop answer')}if(k)sfx(k)};
 const oldPopQ=popQ;popQ=function(w){for(let i=0;i<8;i++){const q=fixChoices(oldPopQ(w));if(!NOAU||q.k!=='audio')return q}return {...wQ(w,['ja2vi','vi2ja']),t:undefined}};
 let POPV=null;
 pop=function(){if(!POP){go('home');return}const n=POP.qs.length;if(POPV==null&&POP.i>=n)return popEnd();const I=POPV!=null?POPV:POP.i;const q=POP.qs[I],a=POP.ans[I],w=wd(q.w);
@@ -6149,7 +6185,7 @@ function v2set(){const nb=(k,o)=>`<div style="flex:1"><div class="small" style="
  <div class="v2card" style="margin-top:14px"><b>${L2('Giữ tiến độ của bạn','きろくを のこす')}</b><div class="small">${typeof FBU!=='undefined'&&FBU?L2('Tiến độ có trong điện thoại này và trên mạng. Sao chép chỉ để dự phòng.','きろくは この スマホと オンラインに あるよ。コピーは よびの ため。'):L2('Tiến độ chỉ lưu trong điện thoại này. Đổi máy thì sao chép rồi dán.','きろくは この スマホの なかに あるよ。スマホを かえる ときは コピーして はりつけてね。')}</div>
  <textarea id="bk" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:12px;border:2px solid var(--line);font-size:13px"></textarea>
  <div class="v2row" style="margin-top:8px"><button class="v2b half" style="min-height:52px" data-bkc>${L2('Sao chép','コピー')}</button><button class="v2b sub half" style="min-height:52px" data-bkp>${PASTE2?L2('Chạm lần nữa để dán','もういちど おして はりつけ'):L2('Dán','はりつけ')}</button></div></div>
- <div class="v2row" style="justify-content:space-between;margin-top:10px"><button class="v2l" data-setbg>${L2('Đổi hình nền','はいけいを かえる')}</button><button class="v2l" data-v2go="guide2">${L2('Cách dùng','つかいかた')}</button></div>`}
+ <div class="v2row" style="justify-content:space-between;margin-top:10px"><button class="v2l" data-setbg>${L2('Đổi hình nền','はいけいを かえる')}</button><button class="v2l" data-v2go="guide2">${L2('Cách dùng','つかいかた')}</button></div>${errBox()}`}
 function setHandle(d){
  if(d.nameed){NAMEED=d.nameed;v2set();return true}
  if(d.nameback!==undefined){if(!S[NAMEED].n.trim())S[NAMEED].n=NAMEED==='me'?'グエン':'たなか';save();NAMEED=null;v2set();return true}
@@ -6192,6 +6228,16 @@ function wHandle(d){
  if(d.scpick){S.curPicked=1;setScene(d.scpick);SCOPEN=null;view='v2home';render();return true}
  if(d.gq!==undefined){GOPEN=GOPEN===+d.gq?-1:+d.gq;v2guide();return true}
  return false}
+
+/* note 8 A6: at the very bottom of settings, small: the error note, to copy (never sent anywhere) */
+let ERROPEN=false;
+function errBox(){let l=[];try{l=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}
+ const txt=l.length?l.map(x=>x.t+' ['+x.v+'] '+(x.w?x.w+': ':'')+x.m+(x.n>1?' ×'+x.n:'')).join('\n'):'';
+ return `<div style="margin-top:18px;text-align:center"><button class="v2l small" style="font-size:13px;color:var(--mute)" data-erropen>${L2('Ghi chú khi có lỗi','もしもの きろく')}${l.length?' ('+l.length+')':''}</button></div>`+(ERROPEN?`<div class="v2card" style="margin-top:6px"><div class="small mute">${L2('Chỉ lưu trong điện thoại này. Không gửi lên mạng.','この スマホの なかだけ。オンラインには おくらないよ。')}</div>${l.length?`<textarea id="errtx" readonly rows="5" style="width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px;border:2px solid var(--line);font-size:12px">${esc(txt)}</textarea><button class="v2b sub" style="min-height:44px;font-size:15px;margin-top:6px" data-errcopy>${L2('Sao chép','コピー')}</button>`:`<div class="small" style="margin-top:6px">${L2('Không có lỗi nào.','なにも ないよ。')}</div>`}</div>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-erropen],[data-errcopy]');if(!b||view!=='v2set')return;
+ if(b.dataset.erropen!==undefined){ERROPEN=!ERROPEN;const y=window.scrollY;v2set();window.scrollTo(0,y);return}
+ const t=document.getElementById('errtx');if(!t)return;const v=t.value;const ok=()=>{b.textContent=L2('Đã chép','コピーしたよ')};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>{t.select();try{document.execCommand('copy');ok()}catch(e){}});else{t.select();document.execCommand('copy');ok()}}catch(e){}});
 
 /* ===== v2 opening (screens 1-6), shown once ===== */
 let OPN=0;
@@ -6349,6 +6395,8 @@ async function syPush(force,exp){clearTimeout(SYT);if(!FB||!FBU)return;const uid
   const res=await m.runTransaction(FB.db,async tx=>{const cur=await tx.get(ref);if(cur.exists()&&(cur.data().lt||0)!==want)return 'changed';
    if(n<=1)tx.set(ref,{s,k,lt,dev:DEVID,parts:0});else{for(let i=0;i<n;i++)tx.set(m.doc(FB.db,...uP('data','main','parts',String(i))),{b:s.slice(i*CH,(i+1)*CH)});tx.set(ref,{s:'',k,lt,dev:DEVID,parts:n})}
    return 'ok'});
+  /* note 8 A5: another phone saved meanwhile. Never mix records while she is studying: wait for home. */
+  if(res==='changed'&&!SAFEV()){SYRETRY=0;SYDEFER=1;sySet({uid:'',pend:1});syShow();return}
   if(res==='changed'){if(SYRETRY++<3){sySet({uid:''});SYBUSY=0;await syStart();SYRETRY=0;return}SYRETRY=0;throw new Error('busy')}
   SYRETRY=0;sySet({uid,t:lt,pend:0,last:lt});SYST={st:'ok',t:lt};await syDaily()}catch(e){window.SYERR=e;SYST.st='wait';sySet({pend:1})}syShow()}
 /* one dated copy a day, newest 14 kept */
@@ -6451,7 +6499,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225181955';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225190918';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
