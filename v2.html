@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="manifest" href="manifest-test.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="にほんご試"><meta name="application-name" content="にほんご試"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE7F3">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="manifest" href="manifest-test.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="にほんご試"><meta name="application-name" content="にほんご試"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE7F3"><meta name="robots" content="noindex, nofollow">
 <title>[v2] にほんご れんしゅう</title>
 <meta name="claude:search" content="A Japanese study site for a Vietnamese speaker, built scene by scene: riding the train, dates, daily talk, body and feelings, casual and polite replies, shopping, cafes and restaurants, emotions and polite work language. Each scene runs as a day-by-day course of picture words with Vietnamese meanings and audio, word forms, flashcards, four-choice quizzes with spaced review, auto-made practice questions and short practice conversations, plus a recreated route search, departure board and ticket machine for the train.">
 <style>
@@ -6355,7 +6355,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225125945';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225161632';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
