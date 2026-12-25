@@ -5504,11 +5504,22 @@ say=function(text,id){const ls=spokenLines(text);const key=(id||'')+'|'+ls.join(
  const wait=SFXEND-now;if(wait>0)SAYT=setTimeout(go,wait);else go();muteHint()};
 /* short sounds made here with Web Audio (no files). Softer than the voice. */
 let ACX=null;
-function sfx(kind){if(!S.sfx)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){return}
- const plan={ok:[[660,0,.12],[880,.13,.16]],close:[[784,0,.2]],ng:[[247,0,.26]],stamp:[[520,0,.12,330]]}[kind];if(!plan)return;const t0=ACX.currentTime+.01;let end=0;
- plan.forEach(([f,st,du,f2])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=kind==='ng'?'sine':'triangle';o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);
-  g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(kind==='ng'?.12:.14,t0+st+.015);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g);g.connect(ACX.destination);o.start(t0+st);o.stop(t0+st+du+.02);end=Math.max(end,st+du)});
+/* note 7: every button makes one short sound, made here with Web Audio (no files, no outside service).
+   [freq, start s, length s, glide-to freq, wave, gain]. ok/close/ng/stamp keep their old sound. */
+const SFXP={
+ ok:[[660,0,.12,0,'triangle',.14],[880,.13,.16,0,'triangle',.14]],close:[[784,0,.2,0,'triangle',.14]],ng:[[247,0,.26,0,'sine',.12]],stamp:[[520,0,.12,330,'triangle',.14]],
+ tap:[[620,0,.055,520,'sine',.07]],main:[[523,0,.09,0,'triangle',.08],[784,.06,.13,0,'triangle',.08]],back:[[520,0,.08,390,'sine',.07]],tab:[[740,0,.05,0,'sine',.06]],
+ pick:[[660,0,.06,0,'triangle',.07]],on:[[587,0,.06,0,'sine',.07],[880,.055,.09,0,'sine',.07]],off:[[587,0,.06,0,'sine',.07],[392,.055,.09,0,'sine',.07]],
+ flip:[[420,0,.09,760,'sine',.06]],rec1:[[880,0,.1,0,'sine',.08]],rec0:[[880,0,.07,0,'sine',.07],[660,.08,.1,0,'sine',.07]],
+ done:[[523,0,.35,0,'triangle',.1],[659,.09,.35,0,'triangle',.1],[784,.18,.35,0,'triangle',.1],[1047,.27,.35,0,'triangle',.1]]};
+const OLDK={ok:1,close:1,ng:1,stamp:1};let SFXNODES=[];
+function sfx(kind){if(!S.sfx)return;const plan=SFXP[kind];if(!plan)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){return}
+ const now=ACX.currentTime;SFXNODES.forEach(n=>{try{n.g.gain.cancelScheduledValues(now);n.g.gain.setValueAtTime(0,now);n.o.stop(now+.01)}catch(e){}});SFXNODES=[];
+ const t0=now+.01,att=OLDK[kind]?.015:.004;let end=0;
+ plan.forEach(([f,st,du,f2,wave,gv])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=wave;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);
+  g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(gv,t0+st+att);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g);g.connect(ACX.destination);o.start(t0+st);o.stop(t0+st+du+.02);SFXNODES.push({o,g});end=Math.max(end,st+du)});
  SFXEND=Date.now()+Math.round(end*1000)+80}
+const waitSfx=()=>new Promise(r=>setTimeout(r,Math.max(0,SFXEND-Date.now())));
 /* a word as a one-line heading: never breaks, smaller when long (fix B16) */
 const headW=(t,max)=>{t=String(t);const n=[...t].length;const px=Math.max(18,Math.min(max||30,Math.floor(260/Math.max(1,n))));return `<div style="white-space:nowrap;font-size:${px}px;font-weight:800;line-height:1.25">${esc(t)}</div>`};
 function oldFix(){app.classList.add('oldin');
@@ -5516,7 +5527,7 @@ function oldFix(){app.classList.add('oldin');
  if(view==='prac'&&CUR==='train'&&typeof P!=='undefined'&&P){const h2=app.querySelector('h2');[...app.children].forEach(el=>{if(el===h2||el.matches('button[data-go]')||el.classList.contains('seg'))el.remove()});
   app.querySelectorAll('.topq').forEach(x=>x.remove());app.insertAdjacentHTML('afterbegin',topQ(P.step,PSTEPS.length-1));
   app.querySelectorAll('.mission').forEach(m=>{const t=m.innerHTML;m.outerHTML=`<div class="brow l" style="margin-bottom:8px">${faceH()}<div class="bub l" style="font-size:18px">${t}</div></div>`})}}
-window.PFXN=PFX;window.curView=()=>view;window.recOn=()=>!!(SPK.rec||SPK.st);
+window.PFXN=PFX;window.curView=()=>view;window.recOn=()=>!!(SPK.rec||SPK.st||SPK.arm);
 /* 39 (user 2026-12-24): save names changed from nhan-… to nihongo-…. Recordings are copied over once; nothing is deleted. */
 (async function(){const mv=PFX+'-moved';try{if(localStorage.getItem(mv)||!indexedDB.databases)return;const have=(await indexedDB.databases()).map(d=>d.name);
  const op=(n,st)=>new Promise(r=>{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(st))q.result.createObjectStore(st)};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});
@@ -5648,6 +5659,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data
  if(d.fl){flHandle(d,b);return}
  if(d.v2quit!==undefined){PEEK=null;POPV=null;REV=null;if(FLX){FLX=null;view='v2home';render();return}if(view==='pop'){POP=null;const f=S.flow;if(f){f.i++;flSave()}}view='v2home';render();return}
 },true);
+/* note 7: one shared entry decides which sound a press makes. Answer choices, the stamp and voice buttons keep their own sound. */
+const SFX_VOICE='[data-v2say],[data-spkl],[data-say],[data-fl=model],[data-fl=mine],[data-fl=cmp],[data-vplay]';
+const SFX_SELF='[data-fa],[data-pq],[data-fl=stamp],[data-fl=rec]';
+const SFX_OLDANS=['qa','cqa','dq','dg','pa','kra'];
+const SFX_BACK='[data-v2prev],[data-v2quit],[data-v2back],[data-wback],[data-nameback],[data-opback],[data-lgback],[data-bgback],[data-scclose],[data-lglater],[data-vupcancel],[data-fl=later]';
+const SFX_PICK='[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-cjt],[data-cjk],[data-csel],[data-wt],[data-scopen],[data-scpick],[data-bgp],[data-oplang],[data-ophon],[data-lgmode],[data-vupoff],[data-fl=tame],[data-fl=pol],[data-fl=shaky],[data-gq],[data-theme]';
+const SFX_DONE='[data-fl=end],[data-bgok]';
+const SFX_MAIN='[data-fl=next],[data-fl=qnext],[data-fl=got],[data-fl=said],[data-fl=popdone],[data-v2start],[data-nextsc],[data-lgdo]';
+const voiceBusy=()=>{try{return !!PLAYING||(window.speechSynthesis&&speechSynthesis.speaking)||(!AU.paused&&!AU.ended)}catch(e){return false}};
+function sfxKind(b){
+ if(b.matches(SFX_SELF))return null;
+ if(b.matches(SFX_VOICE))return 'voice';
+ for(const k of SFX_OLDANS)if(b.dataset[k]!==undefined)return 'oldans:'+k;
+ if(b.matches('[data-setsfx]'))return b.dataset.setsfx==='1'?'on':null;
+ if(b.matches('[data-vup]'))return b.dataset.vup==='1'?'on':'off';
+ if(b.matches('[data-fl=flip]'))return 'flip';
+ if(b.matches(SFX_DONE))return 'done';
+ if(b.matches(SFX_BACK))return 'back';
+ const t=(b.textContent||'').trim(),al=b.getAttribute('aria-label')||'';
+ if(/^(‹|×|✕|とじる|あとで|キャンセル|Đóng|Để sau|Hủy)$/.test(t)||/^(とじる|もどる|Đóng|Quay lại|Back|Close)$/i.test(al))return 'back';
+ if(b.closest('.tabs3')||b.matches('[data-tab]'))return 'tab';
+ if(b.matches(SFX_PICK)||b.closest('.pills'))return 'pick';
+ if(b.matches(SFX_MAIN))return 'main';
+ if(b.classList.contains('v2b')&&!b.classList.contains('sub'))return 'main';
+ return 'tap'}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],[data-fl],[data-spkl],[data-say],[data-v2say],[data-v2go],[data-tab],[data-scopen],[data-wcard],[data-vplay]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+ if(window.recOn&&window.recOn())return;
+ const k=sfxKind(b);if(!k)return;
+ if(k==='voice'){const was=voiceBusy();if(was)setTimeout(()=>{if(!voiceBusy())sfx('tap')},60);return}
+ if(k.startsWith('oldans:')){const a=k.slice(7),v=b.dataset[a];setTimeout(()=>{let x=b.isConnected?b:null;if(!x){try{x=document.querySelector(`[data-${a}="${CSS.escape(v)}"]`)}catch(err){}}
+   if(x&&x.classList.contains('right'))sfx('ok');else if(x&&x.classList.contains('wrong'))sfx('ng');else{const fb=document.querySelector('#qfb .fb,#cqfb .fb,#dfb .fb,#dgfb .fb,[id^=pfb-] .fb,.fb');const tx=fb?fb.textContent:'';
+   if(/✓|せいかい|Đúng|correct/i.test(tx))sfx('ok');else if(tx)sfx('ng');else sfx('tap')}},0);return}
+ if(k==='on'){setTimeout(()=>sfx('on'),0);return}
+ sfx(k)},true);
 
 /* ===== v2 daily flow (screens 8-18) ===== */
 const FL_REV_MAX=10,FL_SLOW=6;let FQ=null; /* FQ: in-memory state of the current question (choice made, flags) */
@@ -5820,21 +5865,31 @@ function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();ret
  ${can?`<button class="icb" style="width:92px;height:92px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff;box-shadow:0 0 0 7px #F6D3C4" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
  <button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25;${SPK.url?'':'opacity:.5'}" data-fl="mine" ${SPK.url?'':'disabled'}>${PLAYING==='mine'?L2('Dừng','とめる'):L2('Nghe giọng mình','じぶんの こえ')}</button>`:''}</div>
  ${SPK.err?`<div class="small" style="text-align:center;margin:6px 0;color:var(--ng);font-weight:700">${L2('Không ghi âm được. Hãy cho phép dùng micro (Cài đặt → Safari → Micro) rồi thử lại.','ろくおん できなかったよ。マイクを つかえるように して（せってい → Safari → マイク）、もういちど おしてね。')}</div>`:''}${can?`<div class="small mute" style="text-align:center;margin:6px 0">${SPK.rec?L2('Đang ghi… chạm lần nữa để dừng','ろくおん ちゅう… もういちど おすと とまる'):L2('Chạm để ghi âm','さわって ろくおん')}</div>`:''}
+ ${can?`<button class="v2b sub" style="margin-top:10px;min-height:52px;font-size:17px;${SPK.url&&!SPK.rec?'':'opacity:.5'}" data-fl="cmp" ${SPK.url&&!SPK.rec?'':'disabled'}>${PLAYING==='cmp'?L2('Dừng','とめる'):L2('Nghe so sánh','くらべて きく')}</button>
+ ${PLAYING==='cmp'?`<div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${[['model',L2('Mẫu','おてほん')],['mine',L2('Giọng của bạn','あなたの こえ')]].map(([k,l])=>`<span style="padding:6px 14px;border-radius:16px;font-weight:700;font-size:15px;${CMPP===k?'background:var(--navy);color:#fff':'background:var(--bg);color:var(--navy);opacity:.6'}">${CMPP===k?'▶ ':''}${l}</span>`).join('')}</div>`:''}`:''}
  <button class="v2b" style="margin-top:8px" data-fl="said">${L2('Nói được rồi!','いえた！')}</button>`)}`}
+/* note 6: compare — the model (her yellow lines), then her own recording, one after the other. No score. */
+let CMPP=null;
+function spkCmp(){if(SPK.rec||SPK.st||SPK.arm||!SPK.url)return;const re=()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()};
+ if(PLAYING==='cmp'){stopSay();return}
+ const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c)return;const lines=c.l.filter(l=>l.w==='n'&&l.c).map(l=>nm(l.c[0]));
+ stopSay();PLAYING='cmp';PLAYCB=()=>{CMPP=null;SPKNOW=-1;re()};CMPP='model';re();
+ speakLines(lines,{gap:600,on:i=>{if(PLAYING!=='cmp')return;if(i>=0){spkMark(i);return}
+  CMPP='mine';SPKNOW=-1;re();try{MINE.src=SPK.url;const p=MINE.play();if(p&&p.catch)p.catch(()=>playEnd())}catch(e){playEnd()}}})}
 const ASES=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 function recCancel(){if(!SPK.rec&&!SPK.st)return;SPK.cancel=1;try{SPK.rec&&SPK.rec.state!=='inactive'&&SPK.rec.stop()}catch(e){}try{SPK.st&&SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.rec=null;SPK.st=null;ASES('ambient')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){recCancel();stopSay()}});window.addEventListener('pagehide',()=>{recCancel();stopSay()});
-async function spkRec(){if(SPK.rec){SPK.rec.stop();return}SPK.cancel=0;SPK.err=null;try{stopSay();ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];let mr;try{mr=new MediaRecorder(st,{audioBitsPerSecond:32000})}catch(e){mr=new MediaRecorder(st)}mr.ondataavailable=e=>ch.push(e.data);
- mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;const dn=SPK.onDone;SPK.onDone=null;if(SPK.cancel){SPK.cancel=0;dn&&dn();return}if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;if(dn)dn();else flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);if(dn)dn();else flSpeak()};
+async function spkRec(){if(SPK.rec){SPK.rec.stop();return}if(SPK.st||SPK.arm)return;SPK.cancel=0;SPK.err=null;try{stopSay();/* note 7: the start sound ends before the mic opens, so it is never recorded */SPK.arm=1;sfx('rec1');await waitSfx();SPK.arm=0;if(view!=='v2flow'||fl().steps[fl().i]!=='speak')return;ASES('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:true});SPK.st=st;if(SPK.cancel||view!=='v2flow'){st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');return}const ch=[];let mr;try{mr=new MediaRecorder(st,{audioBitsPerSecond:32000})}catch(e){mr=new MediaRecorder(st)}mr.ondataavailable=e=>ch.push(e.data);
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());SPK.st=null;ASES('ambient');SPK.rec=null;const dn=SPK.onDone;SPK.onDone=null;if(SPK.cancel){SPK.cancel=0;dn&&dn();return}sfx('rec0');if(!ch.length||!ch.some(c=>c.size)){SPK.err=1;if(dn)dn();else flSpeak();return}if(SPK.url){try{URL.revokeObjectURL(SPK.url)}catch(e){}}SPK.blob=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SPK.url=URL.createObjectURL(SPK.blob);if(dn)dn();else flSpeak()};
  mr.start();SPK.rec=mr;flSpeak()}catch(e){ASES('ambient');SPK.rec=null;SPK.err=1;flSpeak()}}
 /* stop a running recording and keep what was said so far (user 2026-12-25) */
 function recFinish(){return new Promise(r=>{if(!SPK.rec){if(SPK.st){try{SPK.st.getTracks().forEach(t=>t.stop())}catch(e){}SPK.st=null;ASES('ambient')}r();return}const t=setTimeout(()=>{SPK.onDone=null;r()},3000);SPK.onDone=()=>{clearTimeout(t);r()};try{SPK.rec.stop()}catch(e){clearTimeout(t);SPK.onDone=null;r()}})}
 let SPKNOW=-1;
 function spkMark(i){SPKNOW=i;app.querySelectorAll('.spkb.now').forEach(b=>b.classList.remove('now'));if(i>=0){const b=app.querySelector(`.spkb[data-oi="${i}"]`);if(b){b.classList.add('now');try{b.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}}}
-async function spkModel(){if(SPK.rec||SPK.st){await recFinish();flSpeak()}const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w==='n').map(l=>nm(l.c[0]));const re=()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()};
+async function spkModel(){if(SPK.rec||SPK.st){await recFinish();flSpeak();await waitSfx()}const f=fl(),c=KWC.find(x=>x.id===f.conv);const lines=c.l.filter(l=>l.w==='n').map(l=>nm(l.c[0]));const re=()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()};
  playToggle('model',()=>speakLines(lines,{gap:2000,on:i=>spkMark(i)}),()=>{if(PLAYING!=='model')SPKNOW=-1;re()})}
 /* tap one bubble: only that line */
-async function spkLine(i){const f=fl(),c=KWC.find(x=>x.id===f.conv),l=c&&c.l[+i];if(!l)return;if(SPK.rec||SPK.st){await recFinish();flSpeak()}const t=nm(l.w==='n'?l.c[0]:l.ja);const was=PLAYING;stopSay();SPKNOW=-1;if(was)flSpeak();
+async function spkLine(i){const f=fl(),c=KWC.find(x=>x.id===f.conv),l=c&&c.l[+i];if(!l)return;if(SPK.rec||SPK.st){await recFinish();flSpeak();await waitSfx()}const t=nm(l.w==='n'?l.c[0]:l.ja);const was=PLAYING;stopSay();SPKNOW=-1;if(was)flSpeak();
  const oi=l.w==='n'?c.l.slice(0,+i).filter(x=>x.w==='n').length:-1;if(oi>=0)spkMark(oi);speakLines([t],{on:k=>{if(k<0)spkMark(-1)}})}
 async function spkSaid(){if(SPK.rec||SPK.st)await recFinish();const f=fl(),c=KWC.find(x=>x.id===f.conv);const last=c.l.filter(l=>l.w==='n'&&l.c).pop();
  if(SPK.blob&&!f.talk2)await voicePut(today(),SPK.blob,last?last.c[0]:'');const r=KWS[c.id]||{n:0,done:0};r.n++;r.done++;r.last=today();KWS[c.id]=r;kwSave();SPK={hide:false,rec:null,url:null,blob:null};
@@ -5925,7 +5980,7 @@ function flHandle(d,b){if(REV!=null)return;if(view==='v2flow'&&['next','later','
  if(d.fl==='qnext'){flQNext();return}
  if(d.fl==='hide'){SPK.hide=!SPK.hide;flSpeak();return}
  if(d.fl==='rec'){spkRec();return}
- if(d.fl==='mine'){if(SPK.url)playFile('mine',SPK.url,()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()});return}
+ if(d.fl==='cmp'){spkCmp();return}if(d.fl==='mine'){if(SPK.url)playFile('mine',SPK.url,()=>{if(view==='v2flow'&&fl()&&fl().steps[fl().i]==='speak')flSpeak()});return}
  if(d.fl==='model'){spkModel();return}
  if(d.fl==='said'){spkSaid();return}
  if(d.fl==='stamp'){flStampPress();return}
@@ -6095,7 +6150,7 @@ function setHandle(d){
  if(d.nameback!==undefined){if(!S[NAMEED].n.trim())S[NAMEED].n=NAMEED==='me'?'グエン':'たなか';save();NAMEED=null;v2set();return true}
  if(d.hon!==undefined){S[NAMEED].h=d.hon;save();const v=document.getElementById('nmi').value;v2set();document.getElementById('nmi').value=v;return true}
  if(d.setlang){S.lang=d.setlang;save();v2set();return true}
- if(d.setsfx!==undefined){S.sfx=d.setsfx==='1';save();v2set();if(S.sfx)sfx('ok');return true}
+ if(d.setsfx!==undefined){S.sfx=d.setsfx==='1';save();v2set();return true}
  if(d.settame!==undefined){S.tame=d.settame==='1';save();v2set();return true}
  if(d.setnew){S.newPerDay=+d.setnew;save();v2set();return true}
  if(d.setconj!==undefined){S.conjN=+d.setconj;save();v2set();return true}
@@ -6391,7 +6446,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225175900';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225180457';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
