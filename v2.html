@@ -5662,7 +5662,7 @@ document.addEventListener('click',e=>{if((SPK.rec||SPK.st)&&e.target.closest('[d
 let SNDP={k:null,t:[]};document.addEventListener('click',e=>{const b=e.target.closest('[data-v2say],[data-spkl],[data-say],[data-fl=model],[data-fl=mine]');if(!b)return;const k=b.dataset.v2say||b.dataset.spkl||b.dataset.say||b.dataset.fl;const now=Date.now();if(SNDP.k!==k)SNDP={k,t:[]};SNDP.t=SNDP.t.filter(t=>now-t<5000);SNDP.t.push(now);if(SNDP.t.length>=3){SNDP.t=[];setTimeout(()=>muteHint(true),50)}},true);
 document.addEventListener('click',e=>{const sl=e.target.closest('[data-spkl]');if(sl&&view==='v2flow'&&REV==null){e.stopPropagation();spkLine(sl.dataset.spkl);return}},true);
 document.addEventListener('click',e=>{const hb=e.target.closest('[data-vihint]');if(hb){e.stopPropagation();app.querySelectorAll('.kth').forEach(x=>x.style.display='block');hb.remove();return}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cxk],[data-wcj],[data-cxback],[data-cxp],[data-cxf],[data-tab],[data-v2go],[data-v2say],[data-v2start],[data-v2quit],[data-fl],[data-fa],[data-bgp],[data-bgok],[data-gsel],[data-gok],[data-v2back],[data-vplay],[data-vdel],[data-wt],[data-wd],[data-wback],[data-wforms],[data-cjk],[data-cjt],[data-wcard],[data-w10],[data-w10again],[data-scopen],[data-scclose],[data-scpick],[data-gq],[data-nameed],[data-nameback],[data-hon],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-bkc],[data-bkp],[data-setbg],[data-replayintro],[data-opn],[data-oplang],[data-ophon],[data-noau],[data-bgback],[data-setsfx],[data-opback],[data-v2prev],[data-v2peeknext],[data-ppn],[data-csel],[data-matg]');if(!b)return;const d=b.dataset;
  if(d.tab){view={m:'v2home',w:'v2words',k:'v2mem'}[d.tab];sub=null;render();window.scrollTo(0,0);return}
  if(d.v2say!==undefined){say(d.v2say,d.id||null);b.classList.add('play');setTimeout(()=>b.classList.remove('play'),1500);return}
  if(d.v2go){if(d.v2go==='drill10'){startPrac();return}if(d.v2go==='talk2'){startTalk2();return}if(d.v2go==='revday'){if(SNAPS.length){FLX=null;REV=0;view='v2flow';revShow()}return}if(d.v2go==='todaytalk'){view='v2talk';render();window.scrollTo(0,0);return}if(d.v2go==='cards'){CSEL=null;view='v2cards';render();window.scrollTo(0,0);return}if(d.v2go==='station'){setScene('train');view='prac';sub=null;render();return}if(d.v2go==='scenes')SCOPEN=null;view={set:'v2set',scenes:'v2scenes',guide2:'v2guide'}[d.v2go]||'v2home';render();return}
@@ -5682,7 +5682,7 @@ const SFX_VOICE='[data-v2say],[data-spkl],[data-say],[data-fl=model],[data-fl=mi
 const SFX_SELF='[data-fa],[data-pq],[data-fl=stamp],[data-fl=rec]';
 const SFX_OLDANS=['qa','cqa','dq','dg','pa','kra'];
 const SFX_BACK='[data-v2prev],[data-v2quit],[data-v2back],[data-wback],[data-nameback],[data-opback],[data-lgback],[data-bgback],[data-scclose],[data-lglater],[data-vupcancel],[data-fl=later]';
-const SFX_PICK='[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-cjt],[data-cjk],[data-csel],[data-wt],[data-scopen],[data-scpick],[data-bgp],[data-oplang],[data-ophon],[data-lgmode],[data-vupoff],[data-fl=tame],[data-fl=pol],[data-fl=shaky],[data-gq],[data-theme]';
+const SFX_PICK='[data-cxp],[data-cxf],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-cjt],[data-cjk],[data-csel],[data-wt],[data-scopen],[data-scpick],[data-bgp],[data-oplang],[data-ophon],[data-lgmode],[data-vupoff],[data-fl=tame],[data-fl=pol],[data-fl=shaky],[data-gq],[data-theme]';
 const SFX_DONE='[data-fl=end],[data-bgok]';
 const SFX_MAIN='[data-fl=next],[data-fl=qnext],[data-fl=got],[data-fl=said],[data-fl=popdone],[data-v2start],[data-nextsc],[data-lgdo]';
 const voiceBusy=()=>{try{return !!PLAYING||(window.speechSynthesis&&speechSynthesis.speaking)||(!AU.paused&&!AU.ended)}catch(e){return false}};
@@ -5730,7 +5730,7 @@ const fl=()=>FLX||S.flow;
 function flSave(){if(!RO)save()}
 function revItems(){const d=courseDays(),k=curDay(),todays=new Set(d[k]||[]);const its=[];
  dueIds().filter(id=>wd(id)&&!todays.has(id)&&!RETIRED.has(id)).forEach(id=>its.push({t:'w',id,due:S.words[id].due}));
- dueConj().forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
+ dueConj().filter(key=>!(typeof CX_PLAN_OFF==='function'&&CX_PLAN_OFF(key))).forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
  kwDue().forEach(key=>its.push({t:'kr',key,due:KWS.t[key].due}));
  its.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);return its.slice(0,FL_REV_MAX)}
 function wQ(w,kinds){return fixChoices(wQ0(w,kinds))}
@@ -5755,7 +5755,7 @@ function startFlow(){autoAdvance();const k=curDay(),d=courseDays(),n=d.length;
  if(S.flow&&S.flow.d===today()&&S.flow.sc===CUR&&!S.flow.done){flGo();return}
  snReset();const steps=[],f={d:today(),sc:CUR,k,steps,i:0,qi:0,q:[],st:{}};
  const rev=revItems();if(rev.length){steps.push('rev');f.rq=rev.map(itemQ)}
- if(k<n){f.words=dayWords(k);steps.push('new','card');f.ckeys=(dayConjs(k)||[]).slice(0,S.conjN);if(k>=1&&f.ckeys.length)steps.push('conj');steps.push('quiz')}
+ if(k<n){f.words=dayWords(k);steps.push('new','card');f.ckeys=(dayConjs(k)||[]).slice(0,S.conjN).filter(x=>!(typeof CX_PLAN_OFF==='function'&&CX_PLAN_OFF(x)));if(k>=1&&f.ckeys.length)steps.push('conj');steps.push('quiz')}
  else{f.words=[];steps.push('quiz')}
  const c=regConv(kwFor(Math.min(k,n-1)));if(c&&k<n){f.conv=c.id;steps.push('speak')}
  steps.push('stamp');S.flow=f;flSave();flGo()}
@@ -6111,12 +6111,12 @@ function v2words(){TAB='w';if(WD){wDetail();return}if(WT==='c'){wConj();return}i
  app.innerHTML=`${wHead()}<input id="wq" type="search" value="${esc(WF.q)}" placeholder="${L2('Tìm: みせ, quán, quan','さがす：みせ、quán')}" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:48px;border-radius:24px;border:2px solid var(--line);padding:0 16px;font-size:16px;background:#fff">
  <div class="v2row" style="margin:8px 0">${sel('wsc',[['all',L2('Tất cả chủ đề','ぜんぶの ばめん')],...SCENES.map(s=>[s.id,vi2()?s.vi:s.ja])],WF.sc)}${sel('wf',[['learned',L2('Đã học','ならった ことば')],['all',L2('Tất cả','ぜんぶ')]],WF.f)}${sel('wp',[['all',L2('Mọi loại từ','ぜんぶの ひんし')],...Object.entries(POS).map(([k,v])=>[k,vi2()?v[1]:v[0]])],WF.p)}</div>
  <div id="wrows"></div>${panel(`<div class="v2row"><button class="v2b half" data-wcard>${L2('Lật thẻ','カードを めくる')}</button><button class="v2b sub half" data-w10>${L2('Luyện 10 câu','10もん れんしゅう')}</button></div>${tabs3()}`)}`;
- const draw=()=>{const rs=wRows();document.getElementById('wrows').innerHTML=rs.slice(0,300).map(w=>`<div class="v2card v2row" style="padding:10px 12px;margin:8px 0;cursor:pointer" data-wd="${w.id}">${w.img?`<span style="width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden;background:#EEF3F9;display:flex;align-items:center;justify-content:center">${picH(w,'').replace('<img ','<img style="width:56px;height:56px;object-fit:cover" ')}</span>`:''}<span style="flex:1;min-width:0"><b style="font-size:20px">${jaH(w)}</b><br><span class="small">${esc(w.vi)}</span><br>${lvDots(w.id)}</span>${spkB(w.k,w.id)}</div>`).join('')+(rs.length>300?`<div class="small mute">${L2('Hãy tìm để xem thêm.','もっと みるには さがしてね。')}</div>`:'')||`<div class="v2card small">${WF.f==='learned'?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):'—'}</div>`};
+ const draw=()=>{const rs=wRows();document.getElementById('wrows').innerHTML=rs.slice(0,300).map(w=>`<div class="v2card v2row" style="padding:10px 12px;margin:8px 0;cursor:pointer" data-wd="${w.id}">${w.img?`<span style="width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden;background:#EEF3F9;display:flex;align-items:center;justify-content:center">${picH(w,'').replace('<img ','<img style="width:56px;height:56px;object-fit:cover" ')}</span>`:''}<span style="flex:1;min-width:0"><b style="font-size:20px">${jaH(w)}</b><br><span class="small">${esc(w.vi)}</span><br>${lvDots(w.id)}</span>${(()=>{const e=cxOfWord(w);return e&&!CX_FIX.includes(e.key)?`<button class="v2b sub" data-wcj="${w.id}" style="flex:none;width:auto;min-height:34px;padding:0 10px;font-size:13px;border-radius:17px;margin-right:6px">${L2('Chia','かつよう')}</button>`:''})()}${spkB(w.k,w.id)}</div>`).join('')+(rs.length>300?`<div class="small mute">${L2('Hãy tìm để xem thêm.','もっと みるには さがしてね。')}</div>`:'')||`<div class="v2card small">${WF.f==='learned'?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):'—'}</div>`};
  draw();const q=document.getElementById('wq');let comp=false;q.addEventListener('compositionstart',()=>comp=true);q.addEventListener('compositionend',()=>{comp=false;WF.q=q.value;draw()});q.addEventListener('input',e=>{if(comp||e.isComposing)return;WF.q=q.value;draw()});
  ['wsc','wf','wp'].forEach(id=>document.getElementById(id).onchange=e=>{WF[{wsc:'sc',wf:'f',wp:'p'}[id]]=e.target.value;draw()})}
-function wDetail(){const w=wd(WD),st=S.words[w.id],fr=formRows(w);const m=MULTI[w.id];
+function wDetail(){const w=wd(WD),st=S.words[w.id],fr=(()=>{const e=cxOfWord(w);return e&&!CX_FIX.includes(e.key)})();const m=MULTI[w.id];
  app.innerHTML=`<div class="topq"><button class="icb" data-wback>${IC.back}</button><b>${L2('Từ','ことば')}</b></div>
- <div class="v2row" style="justify-content:space-between"><div><div style="font-size:40px;font-weight:800;line-height:1.2">${jaH(w)}</div><div class="small">${esc(vi2()?POS[w.p]?POS[w.p][1]:'':POS[w.p]?POS[w.p][0]:'')}${w.p==='v'?' '+grpTag(w.ja.replace(/（.*?）/g,'')):''}</div></div>${spkB(w.k,w.id,'y')}</div>
+ <div class="v2row" style="justify-content:space-between"><div><div style="font-size:40px;font-weight:800;line-height:1.2">${jaH(w)}</div><div class="small">${esc(vi2()?POS[w.p]?POS[w.p][1]:'':POS[w.p]?POS[w.p][0]:'')}${(()=>{const e=cxOfWord(w);return e&&e.kind==='v'?' '+cxGrpTag(e):''})()}</div></div>${spkB(w.k,w.id,'y')}</div>
  ${w.img?`<div class="v2card" style="text-align:center">${picH(w,'bp')}</div>`:''}
  <div class="v2card"><div style="font-size:20px;font-weight:700">${esc(w.vi)}</div>${homoNote(w)}${multiNote(w)}${(()=>{const q0=Q.find(q=>q.w===w.id);return q0?`<div class="v2row" style="margin-top:8px"><div style="flex:1">${esc(nm(q0.s.replace('＿＿＿',q0.c[0])))}<div class="small mute">${esc(nm(q0.vi||''))}</div></div>${spkB(q0.s.replace('＿＿＿',q0.c[0]))}</div>`:''})()}</div>
  <div class="v2card v2row" style="justify-content:space-between"><span>${L2('Mức nhớ','おぼえた どあい')}<br>${lvDots(w.id)}</span>${st?`<span class="small" style="text-align:right">${fmtDue(st.due)}</span>`:''}</div>
@@ -6238,6 +6238,100 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-erropen],[
  if(b.dataset.erropen!==undefined){ERROPEN=!ERROPEN;const y=window.scrollY;v2set();window.scrollTo(0,y);return}
  const t=document.getElementById('errtx');if(!t)return;const v=t.value;const ok=()=>{b.textContent=L2('Đã chép','コピーしたよ')};
  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>{t.select();try{document.execCommand('copy');ok()}catch(e){}});else{t.select();document.execCommand('copy');ok()}}catch(e){}});
+
+/* ===== note 8 B/C (2026-12-25): every verb, する-noun and adjective has its forms.
+   Display only: the daily conjugation plan and all records stay as they were (the plan still uses VB). ===== */
+const CX_G1=['しる','すべる','はいる','はしる','かえる','きる','いる','しゃべる','へる','まいる','ける','にぎる','かぎる','まじる','いじる'];
+const CX_IR='いきしちにひみりぎじびぴぃ',CX_ER='えけせてねへめれげぜべぺぇ';
+function cxGroup(d){const v=vbInfo(d);if(v)return v[2];if(/する$/.test(d))return 3;if(d==='くる')return 3;
+ if(d.endsWith('る')&&!CX_G1.includes(d)){const p=d.slice(-2,-1);if(CX_IR.includes(p)||CX_ER.includes(p))return 2}return 1}
+const CX_HON5=['くださる','なさる','いらっしゃる','おっしゃる'];
+function cxConj(d,g){const c=conj(d,g);if(CX_HON5.includes(d)){c.i=d.slice(0,-1)+'い';c.imp=c.i}if(d==='ある')c.nai='ない';return c}
+/* forms that make no sense for a word are not shown (あめが ふりたい, わかろう …) */
+const CX_NV=['vol','te','tai','naide','dame','temoii','nakya','pot','imp'],CX_NV2=['vol','te','tai','pot','imp'];
+const CX_SKIP={};
+'ある できる ふる こわれる きこえる みえる にあう こむ かかる ちがう あく しまる きえる はじまる なくなる ひかる ふえる かわく すく みつかる つづく やける われる よごれる おれる ゆれる きまる たりる わく うまれる くもる さく はれる やむ ひえる にる すぎる やくにたつ こしょう する'.replace('こしょう する','こしょう_する').split(' ').forEach(d=>CX_SKIP[d.replace('_',' ')]=CX_NV);
+CX_SKIP['ある']=[...CX_NV,'teiru','teinai','teita'];
+'こまる おどろく つかれる まちがえる まける なくす おとす おちる たおれる ぬれる ふとる おくれる ねぼう_する しっぱい_する けが_する ちこく_する しんぱい_する'.split(' ').forEach(d=>CX_SKIP[d.replace('_',' ')]=CX_NV2);
+Object.assign(CX_SKIP,{わかる:['vol','pot','imp'],しる:['vol','te','pot','imp'],なおる:['vol','te','pot','imp'],まにあう:['vol','te','pot','imp'],つく:['vol','imp'],
+ くれる:['vol','te','tai','pot','temoii','dame','nakya'],かまう:['vol','tai','pot','imp'],しぬ:['vol','te','tai','pot','imp','temoii','dame','nakya'],よろこぶ:['vol','tai','pot','imp'],
+ 'えんりょ する':['vol','tai','pot','imp'],'けいけん する':['vol','imp']});
+'いらっしゃる なさる くださる おっしゃる めしあがる ごらんになる おいでになる'.split(' ').forEach(d=>CX_SKIP[d]=['vol','te','tai','pot','naide','dame','temoii','nakya','imp']);
+/* the request forms people really use: ください・なさい・いらっしゃい */
+const CX_IMP={くださる:'ください',なさる:'なさい',いらっしゃる:'いらっしゃい'};
+'うかがう いたす もうしあげる いただく さしあげる まいる'.split(' ').forEach(d=>CX_SKIP[d]=['te','imp','dame','naide']);
+CX_SKIP['もうす']=['te','imp','dame','naide','tai','vol','pot','temoii','nakya'];
+/* the daily plan keeps its words; only these odd forms are left out of today's questions */
+const CX_PLAN_OFF=k=>{const [d,f]=String(k).split('|');return !d.startsWith('a:')&&(CX_SKIP[d]||[]).includes(f)};
+/* nouns that are used with する */
+const CX_SURU='べんきょう そうじ でんわ さんぽ りょこう よやく うんどう れんしゅう けっこん しごと せんたく りょうり かいもの しゅくだい しつもん じゅんび やくそく よしゅう ふくしゅう かいぎ しょくじ けんか しんぱい あんない せつめい れんらく ちゅうい しっぱい にゅういん たいいん ちこく しゅっせき そつぎょう にゅうがく けんぶつ はなみ デート コピー チェック ゆしゅつ ゆにゅう うんてん ちゅうもん しょうかい しょうたい きょうそう けいけん けんきゅう ほうそう へんじ おいわい ねぼう ようい しゅっぱつ こしょう けが せわ えんりょ はつおん ほんやく テニス すいえい はんたい そうだん'.split(' ');
+/* adjectives whose forms are special */
+const CX_FIX=['こんな','そんな','あんな','どんな'];
+const CX_AK={よろしい:['d','nai','ta','nakatta','q','qta','te','noun'],いろいろ:['d','ta','te','q','qta','noun'],おなじ:['d','nai','ta','nakatta','q','qta','te','noun'],
+ さかん:['d','nai','ta','nakatta','q','qta','te','naru','noun'],べつ:['d','nai','ta','te','noun']};
+const CX_NOUN={いろいろ:'いろいろな ＋ N',おなじ:'おなじ ＋ N',べつ:'べつの ＋ N'};
+let CXL=null,CXM=null;
+function cxList(){if(CXL)return CXL;const m=new Map();
+ const add=(key,o)=>{if(!m.has(key))m.set(key,{key,ids:[],...o});const e=m.get(key);if(!e.ids.includes(o.id))e.ids.push(o.id)};
+ (typeof W_ALL!=='undefined'?W_ALL:W).forEach(w=>{const ja=w.ja.replace(/（.*?）/g,'').trim();
+  if(w.p==='v'){const v=vbInfo(ja);add(ja,{kind:'v',id:w.id,vi:v?v[1]:w.vi,g:cxGroup(ja)})}
+  else if(w.p==='n'&&CX_SURU.includes(ja)){const k=vbInfo(ja+'する')?ja+'する':ja+' する';const v=vbInfo(k);add(k,{kind:'v',id:w.id,vi:v?v[1]:'(làm) '+w.vi,g:3,sn:1})}
+  else if(w.p==='ia'||w.p==='na')add(ja,{kind:'a',id:w.id,vi:w.vi,p:w.p})});
+ CXL=[...m.values()];CXM=new Map(CXL.map(e=>[e.key,e]));return CXL}
+const cxOf=key=>{cxList();return CXM.get(key)||null};
+const cxOfWord=w=>{if(!w)return null;const ja=w.ja.replace(/（.*?）/g,'').trim();if(w.p==='v'||w.p==='ia'||w.p==='na')return cxOf(ja);if(w.p==='n'&&CX_SURU.includes(ja))return cxOf(vbInfo(ja+'する')?ja+'する':ja+' する');return null};
+const cxLearned=e=>e.ids.some(id=>S.learned&&S.learned[id]);
+/* all forms of one entry: [label, casual, polite] */
+function cxRows(e){if(e.kind==='v'){const c=cxConj(e.key,e.g),sk=CX_SKIP[e.key]||[];const r=CF.filter(f=>!sk.includes(f[0])).map(f=>[L2(f[1],f[2]),f[3](c),f[4](c)]);if(CX_IMP[e.key])r.push([L2('Nhờ (lịch sự)','おねがい'),CX_IMP[e.key],CX_IMP[e.key]]);return r}
+ const a=e.key;if(CX_FIX.includes(a))return [];
+ if(a==='ない')return [['d','ない','ありません'],['ta','なかった','ありませんでした'],['te','なくて','なくて'],['q','ない？↗','ありませんか？'],['qta','なかった？↗','ありませんでしたか？'],['noun','ない ＋ N','ない ＋ N']].map(([k,x,y])=>{const f=AF.find(z=>z[0]===k);return [L2(f[1],f[2]),x,y]});
+ const c=aconj(a,e.p);let ks;if(CX_AK[a])ks=CX_AK[a];else{const ok=formsFor('a:'+a);ks=AF.map(f=>f[0]).filter(k=>k==='d'||k==='qta'||ok.includes(k))}
+ return ks.map(k=>{const f=AF.find(z=>z[0]===k);let x=c[k],y=c['p'+k]||c[k];if(k==='noun'&&CX_NOUN[a]){x=y=CX_NOUN[a]}return [L2(f[1],f[2]),x,y]})}
+/* the 4 forms in the list: ます・て・ない・た (adjectives: です・て・ない・た) */
+function cxFour(e){if(e.kind==='v'){const c=cxConj(e.key,e.g);return [c.i+'ます',c.te,c.nai,c.ta]}
+ const a=e.key;if(CX_FIX.includes(a))return null;if(a==='ない')return ['ありません','なくて','ない','なかった'];
+ const c=aconj(a,e.p);return [c.pd,c.te,a==='いろいろ'?'—':c.nai,c.ta]}
+const cxGrpTag=e=>{if(e.kind!=='v'){return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${e.p==='ia'?L2('Tính từ い','いけいようし'):L2('Tính từ な','なけいようし')}</span>`}
+ const vi=vi2(),ex=EXC.includes(e.key)||CX_G1.includes(e.key)&&e.g===1&&/[いきしちにひみりぎじびえけせてねへめれげぜべ]る$/.test(e.key);return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${GRP[e.g][vi?0:1]}${ex?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
+function cxWhy(e){if(vbInfo(e.key))return grpWhy(e.key);const d=e.key,vi=vi2();
+ if(e.g===3)return vi?'Nhóm 3: 〜する. Đổi する: '+conj(d,3).i+'ます, '+conj(d,3).nai+', '+conj(d,3).te+'.':'3グループ：「する」の ところが かわる。';
+ if(e.g===2)return vi?'Nhóm 2: đuôi い+る hoặc え+る. Bỏ る rồi thêm đuôi: '+d.slice(0,-1)+'ます, '+d.slice(0,-1)+'ない, '+d.slice(0,-1)+'て.':'2グループ：「る」を とって つける。';
+ const c=cxConj(d,1),l=d.slice(-1);return (vi?(CX_G1.includes(d)&&/[いきしちにひみりえけせてねへめれ]る$/.test(d)?'Nhóm 1 (ngoại lệ): trông giống nhóm 2 nhưng chia theo nhóm 1. ':'Nhóm 1: ')+'Đổi âm cuối '+l+': ます → '+c.i+'ます, ない → '+c.nai+'. Dạng て: '+c.te+'.':'1グループ：さいごの おとを かえる。')}
+/* かつよう tab: a list first (verbs / い-adjectives / な-adjectives), learned words first; a row opens all forms */
+let CXP='v',CXF='learned',CXFROM=null;
+function cxListRows(){const q=fold(CJ.q);return cxList().filter(e=>(CXP==='v'?e.kind==='v':e.kind==='a'&&e.p===CXP)&&(CXF==='all'||cxLearned(e))&&(!q||fold(e.key+' '+e.vi).includes(q))).sort((a,b)=>a.key.localeCompare(b.key,'ja'))}
+function wConjList(){const pill=(k,v,l,cur)=>`<button data-${k}="${v}" class="${cur===v?'on':''}">${l}</button>`;
+ app.innerHTML=`${wHead()}<div class="pill2" style="margin-bottom:8px">${pill('cxp','v',L2('Động từ','どうし'),CXP)}${pill('cxp','ia',L2('Tính từ い','いけいようし'),CXP)}${pill('cxp','na',L2('Tính từ な','なけいようし'),CXP)}</div>
+ <div class="v2row" style="margin-bottom:8px"><input id="cjq" type="search" value="${esc(CJ.q)}" placeholder="${L2('Tìm: たべる, ăn, an','さがす：たべる、ăn')}" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;min-height:44px;border-radius:22px;border:2px solid var(--line);padding:0 14px;font-size:16px;background:#fff">
+ <div class="pill2" style="flex:none">${pill('cxf','learned',L2('Đã học','ならった'),CXF)}${pill('cxf','all',L2('Tất cả','ぜんぶ'),CXF)}</div></div>
+ <div id="cxrows"></div>${panel(tabs3())}`;
+ const draw=()=>{const rs=cxListRows();const box=document.getElementById('cxrows');if(!box)return;
+  if(!rs.length){box.innerHTML=`<div class="v2card small">${CXF==='learned'&&!CJ.q?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):L2('Không tìm thấy.','みつからないよ。')}</div>`;return}
+  const h=CXP==='v'?['ます','て','ない','た']:['です','て','ない','た'];
+  box.innerHTML=`<div class="small mute" style="margin:0 0 4px">${rs.length} ${L2('từ · chạm vào một hàng để xem tất cả các dạng','こ・ぎょうを おすと ぜんぶの かたち')}</div><div class="tbw v2card" style="padding:0"><table class="tb wide cxt" style="width:max-content;min-width:100%"><tr><th class="stick">${L2('Từ','ことば')}</th><th>${L2('Nghĩa','いみ')}</th>${h.map(x=>`<th>〜${x}</th>`).join('')}</tr>${rs.map(e=>{const f=cxFour(e);return `<tr data-cxk="${esc(e.key)}" style="cursor:pointer"><td class="stick"><b style="font-size:17px;white-space:nowrap">${esc(e.key)}</b></td><td class="small" style="min-width:90px;max-width:140px;white-space:normal">${esc(e.vi)}</td>${f?f.map(x=>`<td style="white-space:nowrap;font-size:16px">${esc(x)}</td>`).join(''):`<td colspan="4" class="small">${L2('Không đổi dạng','かわらないよ')}</td>`}</tr>`}).join('')}</table></div>`};
+ draw();const i=document.getElementById('cjq');let comp=false;i.addEventListener('compositionstart',()=>comp=true);i.addEventListener('compositionend',()=>{comp=false;CJ.q=i.value;draw()});i.addEventListener('input',e=>{if(comp||e.isComposing)return;CJ.q=i.value;draw()})}
+function wConjOne(){const e=cxOf(CJ.key);if(!e){CJ.key=null;wConjList();return}const pol=!S.tame,rows=cxRows(e);
+ app.innerHTML=`<div class="topq"><button class="icb" data-cxback>${IC.back}</button><b>${L2('Chia từ','かつよう')}</b></div>
+ <div style="margin:6px 0 10px">${headW(e.key)}<div><span>${esc(e.vi)}</span> ${cxGrpTag(e)}</div></div>
+ ${rows.length?`<div class="pill2" style="margin-bottom:8px"><button data-cjt="1" class="${S.tame?'on':''}">${L2('Người yêu, bạn','こいびと・ともだち')}</button><button data-cjt="0" class="${S.tame?'':'on'}">${L2('Lịch sự','ていねい')}</button></div>
+ <div class="v2card" style="padding:4px 14px">${rows.map(([l,a,b])=>{const f=pol?b:a;return `<div class="v2row" style="justify-content:space-between;border-bottom:1px solid #E3E9F2;min-height:48px;cursor:pointer" data-v2say="${esc(f)}"><span class="small" style="flex:1;min-width:0">${esc(l)}</span><b style="font-size:20px;white-space:nowrap">${esc(f)}</b></div>`}).join('')}</div>`
+ :`<div class="v2card"><b>${L2('Từ này không đổi dạng.','この ことばは かたちが かわらないよ。')}</b><div class="small" style="margin-top:6px">${esc(e.key)} ＋ N（${esc(e.key)} ひと、${esc(e.key)} とき）</div></div>`}
+ ${e.kind==='v'?`<details class="v2card small"><summary><b>${L2('Cách chia và nhóm','かわりかたと グループ')}</b></summary>${cxWhy(e)}</details>`:''}${panel(tabs3())}`}
+wConj=function(){if(CJ.key)wConjOne();else wConjList()};
+/* ‹ goes back to where she came from, at the same place on the page */
+function cxOpen(key,from){CXFROM={from,y:window.scrollY,wd:WD,wt:WT};CJ.key=key;WD=null;WT='c';v2words();window.scrollTo(0,0)}
+function cxBack(){const f=CXFROM;CXFROM=null;CJ.key=null;if(f&&f.from==='wlist'){WT='w';WD=null;v2words()}else if(f&&f.from==='wdetail'){WT='w';WD=f.wd;v2words()}else{WT='c';WD=null;v2words()}
+ const y=f?f.y:0;window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),0)}
+{const _wh=wHandle;wHandle=function(d){
+ if(d.cxk){cxOpen(d.cxk,'clist');return true}
+ if(d.wcj){const w=wd(d.wcj),e=cxOfWord(w);if(e){cxOpen(e.key,'wlist');return true}}
+ if(d.wforms){const w=wd(d.wforms),e=cxOfWord(w);if(e){cxOpen(e.key,'wdetail');return true}}
+ if(d.cxback!==undefined){cxBack();return true}
+ if(d.cxp){CXP=d.cxp;CJ.key=null;wConjList();return true}
+ if(d.cxf){CXF=d.cxf;CJ.key=null;wConjList();return true}
+ if(d.wt==='c'){WT='c';WD=null;CJ.key=null;CXFROM=null;v2words();window.scrollTo(0,0);return true}
+ if(d.cjt!==undefined){S.tame=d.cjt==='1';save();const y=window.scrollY;wConj();window.scrollTo(0,y);return true}
+ return _wh(d)}}
 
 /* ===== v2 opening (screens 1-6), shown once ===== */
 let OPN=0;
@@ -6499,7 +6593,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261225190918';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261225191624';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
