@@ -36,5 +36,10 @@ service cloud.firestore {
         allow write: if me(uid) && request.resource.data.keys().hasOnly(['b']) && request.resource.data.b is string && request.resource.data.b.size() <= 700000;
       }
     }
+    // her choice "こえも ほぞんする" follows the account
+    match /users/{uid}/prefs/{doc} {
+      allow read, delete: if me(uid);
+      allow write: if me(uid) && request.resource.data.keys().hasOnly(['vup','lt']) && request.resource.data.vup is bool;
+    }
   }
 }
