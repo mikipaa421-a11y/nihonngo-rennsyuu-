@@ -239,9 +239,9 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .cxt{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
 .cxt th,.cxt td{padding:8px 10px;border-bottom:1px solid #E3E9F2;text-align:left;vertical-align:middle;background:#fff}
 .cxt th{position:sticky;top:0;z-index:2;background:var(--soft);font-size:14px;white-space:nowrap}
-.cxt .stick{position:sticky;left:0;z-index:1;width:88px;min-width:88px;max-width:88px;white-space:normal;word-break:break-all;line-break:anywhere;box-shadow:1px 0 0 var(--line),-12px 0 0 #fff}
+.cxt .stick{position:sticky;left:0;z-index:1;width:96px;min-width:96px;max-width:96px;padding-left:8px;padding-right:8px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-shadow:1px 0 0 var(--line),-12px 0 0 #fff}
 .cxt th.stick{z-index:3;background:var(--soft);box-shadow:1px 0 0 var(--line),-12px 0 0 var(--soft)}
-.cxt td.stick b{font-size:16px;line-height:1.3}
+.cxt td.stick b{font-size:15px;line-height:1.3;letter-spacing:-.3px}
 .cxt td.mean{font-size:13px;min-width:90px;max-width:130px;white-space:normal}
 .cxt td.fm{white-space:nowrap;font-size:16px}
 .cxpill button{font-size:13px;padding-left:5px;padding-right:5px;white-space:nowrap;letter-spacing:-.3px;min-width:0}
@@ -6624,7 +6624,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261226054619';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261226055045';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
