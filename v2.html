@@ -7631,9 +7631,9 @@ function v2use(){const u=UK,e=cxOf(u.word),D=(u.kind==='a'?USE.a:USE.v)[u.k];if(
  ${warn_j?`<div class="v2card small" style="border-left:6px solid var(--org)">⑤ <b>${L2('Chú ý','ちゅうい')}</b>：${esc(warn_j)}<div lang="vi">${esc(warn_v)}</div></div>`:''}${tbn}${panel(tabs3())}`;addFuri(app)}
 V2VIEWS.v2use=v2use;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-usek],[data-useback]');if(!b)return;if(b.closest('[data-v2say]')&&ev.target.closest('[data-v2say]')&&!b.dataset.usek)return;
- if(b.dataset.useback!==undefined){ev.stopPropagation();const y=UK&&UK.y,k=UK&&UK.k;UK=null;view='v2words';render();setTimeout(()=>{scrollTo(0,y||0);hlRow(k&&document.querySelector(`[data-usek="${k}"]`))},0);return}
+ if(b.dataset.useback!==undefined){ev.stopPropagation();const y=UK&&UK.y,k=UK&&UK.k,op=UK&&UK.open;UK=null;view='v2words';render();if(op)[...app.querySelectorAll('details')].forEach((x,i)=>{if(op[i]!==undefined)x.open=op[i]});setTimeout(()=>{scrollTo(0,y||0);hlRow(k&&document.querySelector(`[data-usek="${k}"]`))},0);return}
  if(ev.target.closest('.cxv'))return;/* tapping the form itself still plays it */
- ev.stopPropagation();const e=cxOf(CJ.key);if(!e)return;UK={k:b.dataset.usek,kind:e.kind==='a'?'a':'v',word:e.key,y:scrollY};view='v2use';render();scrollTo(0,0)},true);
+ ev.stopPropagation();const e=cxOf(CJ.key);if(!e)return;UK={k:b.dataset.usek,kind:e.kind==='a'?'a':'v',word:e.key,y:scrollY,open:[...app.querySelectorAll('details')].map(x=>x.open)};view='v2use';render();scrollTo(0,0)},true);
 /* daily forms: 10 more at the end, in the given order (keys already in CSEQ are skipped) */
 const CXNEW=['tara','tekara','koto','miru','chatta','hou','potnai','potta','ba','nagara'];
 {const gfor=c=>({g:(vbInfo(c.d)||[])[2],...c});
@@ -7719,7 +7719,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227195526';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227195717';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
