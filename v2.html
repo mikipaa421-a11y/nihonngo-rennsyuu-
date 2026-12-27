@@ -540,6 +540,8 @@ body.v2.prbg::after{display:none!important}
 body.pr-paused .pr-a,body.pr-paused .pr-joy{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.pr-a,.pr-joy,.pr-ht,.pr-gift *,.pr-cryb{animation:none!important;transition:none!important}.pr-gift .pr-card{animation:none!important}}
 body.prbg .onbg{background:rgba(255,255,255,.88);border-radius:18px;padding:4px 10px}
+.pr-av button,.pr-av button.on,.pr-ig button,.pr-ig button.on{color:#1c2340}
+.pr-top.pr-mini{z-index:29;padding-top:8px}
 
 /*PR-END*/
 
@@ -8286,7 +8288,7 @@ function prTop(){const k=prCurBg(),t=prCurT();const times=`<div class="pr-row" r
 function prFit(){const t=document.getElementById('prtop'),h=document.getElementById('prhold'),f=document.getElementById('prfit');if(!t||!f)return;const W=innerWidth,H=innerHeight;
  const md=PRFULL?'full':h.getBoundingClientRect().bottom<170&&h.offsetHeight?'mini':'';if(!PRMINI&&md==='mini')h.style.height=t.offsetHeight+'px';
  const was=PRMINI;PRMINI=md==='mini'?1:0;t.className='pr-top'+(md?' pr-'+md:'');if(!md&&!PRFULL)h.style.height='';if(was!==PRMINI)f.querySelector('.pr-ph')?.classList.toggle('pr-still',!!PRMINI);
- const s=md==='mini'?.2:md==='full'?Math.min((W-24)/390,(H-150)/650):Math.min(1,(W-28)/390,(H*.55)/650);f.style.width=390*s+'px';f.style.height=650*s+'px';const p=f.querySelector('.pr-ph');if(p)p.style.transform=`scale(${s})`}
+ const s=md==='mini'?.2:md==='full'?Math.min((W-24)/390,(H-150)/650):Math.min(1,(W-28)/390,(H*.55)/650);const tq=app.querySelector('.topq');t.style.top=PRMINI&&tq?Math.max(0,tq.getBoundingClientRect().bottom)+'px':'';f.style.width=390*s+'px';f.style.height=650*s+'px';const p=f.querySelector('.pr-ph');if(p)p.style.transform=`scale(${s})`}
 addEventListener('scroll',()=>{if(view==='v2pr'&&!PRFULL)prFit()},{passive:true});addEventListener('resize',()=>{if(view==='v2pr')prFit()});
 function prTabs(){return `<div class="pill2" style="margin:10px 0" role="tablist">${[['bg','はいけい','Hình nền'],['pet','どうぶつ（きせかえ）','Thú cưng'],['col','いろと ふきだし','Màu, khung chat']].map(([k,j,v])=>`<button role="tab" aria-selected="${PRTAB===k}" data-prtab="${k}" class="${PRTAB===k?'on':''}" style="line-height:1.2">${j}<br><small lang="vi" style="font-weight:400">${v}</small></button>`).join('')}</div>`}
 const PRFT={all:['ぜんぶ','Tất cả'],w:['ことばの かず','Số từ'],d:['べんきょうの <ruby>日<rt>ひ</rt></ruby>','Ngày học'],m:['まいつき','Hằng tháng'],p:['ポイント','Điểm'],sc:['ばめん','Chủ đề'],st:['スタンプ','Con dấu']};
@@ -8441,7 +8443,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227204041';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227204108';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
