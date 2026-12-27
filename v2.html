@@ -245,6 +245,15 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .cxt td.mean{font-size:13px;min-width:90px;max-width:130px;white-space:normal}
 .cxt td.fm{white-space:nowrap;font-size:16px}
 .cxpill button{font-size:13px;padding-left:5px;padding-right:5px;white-space:nowrap;letter-spacing:-.3px;min-width:0}
+/* note 10: groups of forms and the › on list rows */
+.cxg{padding:4px 14px}
+.cxg>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.cxg>summary::-webkit-details-marker{display:none}
+.cxg>summary::after{content:'›';margin-inline-start:auto;font-size:20px;transition:transform .2s}
+.cxg[open]>summary::after{transform:rotate(90deg)}
+.cxg[open]>summary{border-bottom:1px solid #E3E9F2}
+.cxt .go{width:14px;padding-left:2px;padding-right:8px;color:var(--mute);font-size:20px}
+
 
 </style>
 </head>
@@ -6308,13 +6317,103 @@ const cxOf=key=>{cxList();return CXM.get(key)||null};
 const cxOfWord=w=>{if(!w)return null;const ja=w.ja.replace(/（.*?）/g,'').trim();if(w.p==='v'||w.p==='ia'||w.p==='na')return cxOf(ja);if(w.p==='n'&&CX_SURU.includes(ja))return cxOf(vbInfo(ja+'する')?ja+'する':ja+' する');return null};
 const cxLearned=e=>e.ids.some(id=>S.learned&&S.learned[id]);
 /* all forms of one entry: [label, casual, polite] */
-function cxRows(e){if(e.kind==='v'){const c=cxConj(e.key,e.g),sk=CX_SKIP[e.key]||[];const r=CF.filter(f=>!sk.includes(f[0])).map(f=>[L2(f[1],f[2]),f[3](c),f[4](c)]);if(CX_IMP[e.key])r.push([L2('Nhờ (lịch sự)','おねがい'),CX_IMP[e.key],CX_IMP[e.key]]);return r}
+function cxRows(e){if(e.kind==='v')return cxGroups(e).flatMap(g=>g.rows);
  const a=e.key;if(CX_FIX.includes(a))return [];
- if(a==='ない')return [['d','ない','ありません'],['ta','なかった','ありませんでした'],['te','なくて','なくて'],['q','ない？↗','ありませんか？'],['qta','なかった？↗','ありませんでしたか？'],['noun','ない ＋ N','ない ＋ N']].map(([k,x,y])=>{const f=AF.find(z=>z[0]===k);return [L2(f[1],f[2]),x,y]});
+ if(a==='ない')return [['d','ない','ありません'],['ta','なかった','ありませんでした'],['te','なくて','なくて'],['q','ない？↗','ありませんか？'],['qta','なかった？↗','ありませんでしたか？'],['noun','ない ＋ N','ない ＋ N']].map(([k,x,y])=>{const f=AF.find(z=>z[0]===k);return [L2(f[1],f[2]),x,y,cxAV(k,e),k]}).concat(cxAdj2(e));
  const c=aconj(a,e.p);let ks;if(CX_AK[a])ks=CX_AK[a];else{const ok=formsFor('a:'+a);ks=AF.map(f=>f[0]).filter(k=>k==='d'||k==='qta'||ok.includes(k))}
- return ks.map(k=>{const f=AF.find(z=>z[0]===k);let x=c[k],y=c['p'+k]||c[k];if(k==='noun'&&CX_NOUN[a]){x=y=CX_NOUN[a]}return [L2(f[1],f[2]),x,y]})}
+ const r=ks.map(k=>{const f=AF.find(z=>z[0]===k);let x=c[k],y=c['p'+k]||c[k];if(k==='noun'&&CX_NOUN[a]){x=y=CX_NOUN[a]}return [L2(f[1],f[2]),x,y,cxAV(k,e),k]});
+ return r.concat(cxAdj2(e))}
+/* ===== note 10 (2026-12-26): all forms of a verb, in groups. Display only: CF, the daily plan and the records are unchanged. ===== */
+function cxBa(d,g){if(g===3){const pre=d.slice(0,-2);return d.endsWith('くる')?pre+'くれば':pre+'すれば'}if(g===2)return d.slice(0,-1)+'れば';const st=d.slice(0,-1),r=GODAN[d.slice(-1)];return st+r[3]+'ば'}
+function cxPS(d,g,s){/* passive (s=0) / causative (s=1) */if(g===3){const pre=d.slice(0,-2);return d.endsWith('くる')?pre+(s?'こさせる':'こられる'):pre+(s?'させる':'される')}
+ if(g===2)return d.slice(0,-1)+(s?'させる':'られる');const st=d.slice(0,-1),r=GODAN[d.slice(-1)];return st+r[0]+(s?'せる':'れる')}
+const cxCha=te=>te.replace(/て$/,'ちゃった').replace(/で$/,'じゃった');
+const r1=x=>x.slice(0,-1);
+/* [key, vi label, ja label, casual, polite, vi meaning ({x} = the verb), base form whose skip also hides this one] */
+const CX2={
+ masu:['Thể thường / lịch sự','きほん',c=>c.d,c=>c.i+'ます','{x}'],
+ nai:['Không làm','〜ない',c=>c.nai,c=>c.i+'ません','không {x}'],
+ ta:['Đã làm','〜た',c=>c.ta,c=>c.i+'ました','đã {x}'],
+ nakatta:['Đã không làm','〜なかった',c=>r1(c.nai)+'かった',c=>c.i+'ませんでした','đã không {x}'],
+ tec:['Nối câu (và…)','〜て（つなぐ かたち）',c=>c.te,c=>c.te,'{x} rồi… / {x} và…'],
+ tai:['Muốn làm','〜たい',c=>c.i+'たい',c=>c.i+'たいです','muốn {x}'],
+ takunai:['Không muốn','〜たくない',c=>c.i+'たくない',c=>c.i+'たくないです','không muốn {x}','tai'],
+ takatta:['Đã muốn','〜たかった',c=>c.i+'たかった',c=>c.i+'たかったです','(lúc đó) đã muốn {x}','tai'],
+ takunakatta:['Đã không muốn','〜たくなかった',c=>c.i+'たくなかった',c=>c.i+'たくなかったです','(lúc đó) đã không muốn {x}','tai'],
+ nakya:['Phải làm','〜なきゃ',c=>r1(c.nai)+'きゃ',c=>r1(c.nai)+'ければ なりません','phải {x}'],
+ naito:['Phải làm (không … thì không được)','〜ないと',c=>c.nai+'と',c=>c.nai+'と いけません','phải {x}','nakya'],
+ nakutemo:['Không cần làm','〜なくても いい',c=>r1(c.nai)+'くても いい',c=>r1(c.nai)+'くても いいです','không cần {x} cũng được','nakya'],
+ vol:['Rủ: cùng làm đi','さそう（〜よう）',c=>c.vol,c=>c.i+'ましょう','cùng {x} nhé'],
+ nais:['Rủ: … không?','さそう（〜ない？）',c=>c.nai+'？↗',c=>c.i+'ませんか？','{x} không? (rủ)','vol'],
+ te:['Nhờ: hãy làm','おねがい（〜て）',c=>c.te,c=>c.te+' ください','hãy {x} (nhờ)'],
+ naide:['Nhờ: đừng làm','〜ないで',c=>c.nai+'で',c=>c.nai+'で ください','đừng {x}'],
+ kureru:['Nhờ: … giúp được không?','〜て くれる？',c=>c.te+' くれる？↗',c=>c.te+' くれますか？','{x} giúp mình được không?','te'],
+ hoshii:['Muốn người khác làm','〜て ほしい',c=>c.te+' ほしい',c=>c.te+' ほしいです','muốn (người khác) {x}','tai'],
+ temoii:['Xin phép: … được không?','〜ても いい？',c=>c.te+'も いい？',c=>c.te+'も いいですか','{x} được không?'],
+ dame:['Cấm: không được làm','〜ちゃ だめ',c=>c.te.replace(/て$/,'ちゃ').replace(/で$/,'じゃ')+' だめ',c=>c.te+'は いけません','không được {x}'],
+ hou:['Khuyên: nên làm','〜た ほうが いい',c=>c.ta+' ほうが いい',c=>c.ta+' ほうが いいです','nên {x}','vol'],
+ teiru:['Đang làm','〜ている',c=>c.te+'る',c=>c.te+' います','đang {x}'],
+ teinai:['Không đang làm / chưa','〜ていない',c=>c.te+'ない',c=>c.te+' いません','chưa {x} / không đang {x}'],
+ teita:['Lúc đó đang làm','〜ていた',c=>c.te+'た',c=>c.te+' いました','lúc đó đang {x}'],
+ tenakatta:['Lúc đó chưa / không đang làm','〜ていなかった',c=>c.te+'なかった',c=>c.te+' いませんでした','lúc đó chưa {x}','teinai'],
+ koto:['Đã từng làm','〜た ことが ある',c=>c.ta+' ことが ある',c=>c.ta+' ことが あります','đã từng {x}'],
+ chatta:['Lỡ làm / làm xong mất rồi','〜ちゃった',c=>cxCha(c.te),c=>c.te+' しまいました','lỡ {x} mất rồi / {x} xong rồi'],
+ pot:['Có thể làm','〜られる（できる）',c=>c.pot,c=>r1(c.pot)+'ます','có thể {x}'],
+ potnai:['Không thể làm','〜られない',c=>r1(c.pot)+'ない',c=>r1(c.pot)+'ません','không thể {x}','pot'],
+ potta:['Đã làm được','〜られた',c=>r1(c.pot)+'た',c=>r1(c.pot)+'ました','đã {x} được','pot'],
+ tara:['Nếu / khi … thì','〜たら',c=>c.ta+'ら',c=>c.ta+'ら','nếu {x} thì… / khi {x} xong thì…'],
+ ba:['Nếu … thì','〜ば',c=>cxBa(c.d,c.g),c=>cxBa(c.d,c.g),'nếu {x} thì…'],
+ nagara:['Vừa … vừa','〜ながら',c=>c.i+'ながら',c=>c.i+'ながら','vừa {x} vừa…','vol'],
+ tekara:['Sau khi làm','〜てから',c=>c.te+'から',c=>c.te+'から','sau khi {x} thì…'],
+ tari:['Lúc thì … (liệt kê)','〜たり する',c=>c.ta+'り する',c=>c.ta+'り します','nào là {x}… (kể ví dụ)'],
+ miru:['Thử làm','〜て みる',c=>c.te+' みる',c=>c.te+' みます','thử {x}','vol'],
+ sugiru:['Làm quá nhiều','〜すぎる',c=>c.i+'すぎる',c=>c.i+'すぎます','{x} quá nhiều','vol'],
+ yasui:['Dễ làm','〜やすい',c=>c.i+'やすい',c=>c.i+'やすいです','dễ {x}','vol'],
+ nikui:['Khó làm','〜にくい',c=>c.i+'にくい',c=>c.i+'にくいです','khó {x}','vol'],
+ q:['Câu hỏi (bây giờ)','しつもん（いま）',c=>c.d+'？↗',c=>c.i+'ますか？','{x} không? ↗'],
+ qta:['Câu hỏi (quá khứ)','しつもん（かこ）',c=>c.ta+'？↗',c=>c.i+'ましたか？','đã {x} chưa? ↗'],
+ imp:['Ra lệnh (rất mạnh)','めいれい',c=>c.imp+'！',c=>c.i+'なさい','{x} đi! (ra lệnh)'],
+ uke:['Bị động (N4)','うけみ（N4）',c=>cxPS(c.d,c.g,0),c=>r1(cxPS(c.d,c.g,0))+'ます','bị / được (người khác) {x}','vol'],
+ shieki:['Bắt / cho làm (N4)','しえき（N4）',c=>cxPS(c.d,c.g,1),c=>r1(cxPS(c.d,c.g,1))+'ます','bắt / cho (ai đó) {x}','vol']};
+const CX2G=[['kihon','Cơ bản','きほん',1,['masu','nai','ta','nakatta','tec']],['tai','Muốn làm','したい',1,['tai','takunai','takatta','takunakatta']],
+ ['must','Phải làm · không cần làm','しないと いけない・しなくて いい',0,['nakya','naito','nakutemo']],
+ ['ask','Rủ · nhờ','さそう・おねがい',0,['vol','nais','te','naide','kureru','hoshii']],['ok','Được · không được','いい・だめ',0,['temoii','dame','hou']],
+ ['now','Bây giờ · trước đây','いま・まえ',0,['teiru','teinai','teita','tenakatta','koto','chatta']],['can','Có thể','できる',0,['pot','potnai','potta']],
+ ['if','Nếu · nối câu','もし・つなぐ',0,['tara','ba','nagara','tekara','tari']],['etc','Khác','そのほか',0,['miru','sugiru','yasui','nikui','q','qta','imp','uke','shieki']]];
+/* forms that are not said with these words (decided one by one) */
+const CX2_SKIP={ある:['chatta','koto','tekara'],わかる:['koto','uke','shieki','hou','tari'],できる:['koto','hoshii','shieki','uke'],
+ ふる:['shieki','uke','hou'],くれる:['chatta','koto','hou','tari','tekara','nagara','miru'],しぬ:['chatta','hou','koto','tari','tekara','ba'],
+ こまる:['hou','naito','nakutemo','ba','tekara','tari'],おどろく:['hou','ba','tari'],つかれる:['hou','ba','tari'],まちがえる:['hou'],まける:['hou'],なくす:['hou'],おとす:['hou'],おちる:['hou'],たおれる:['hou'],ぬれる:['hou'],
+ ふとる:['hou'],しる:['koto','chatta','tari','tekara'],なおる:['tai','takunai','takatta','takunakatta','koto','tari'],よろこぶ:['koto','chatta'],おくれる:['hou'],'ねぼう する':['hou'],'しっぱい する':['hou'],'けが する':['hou'],'ちこく する':['hou'],'しんぱい する':['hou','ba']};
+'いらっしゃる なさる くださる おっしゃる めしあがる ごらんになる おいでになる'.split(' ').forEach(d=>CX2_SKIP[d]=['chatta','koto','hou','tari','tekara','ba','nagara','miru','sugiru','yasui','nikui','uke','shieki']);
+'うかがう いたす もうしあげる いただく さしあげる まいる もうす'.split(' ').forEach(d=>CX2_SKIP[d]=['chatta','kureru','hoshii','hou','nais','miru','sugiru','yasui','nikui','tari','uke','shieki']);
+/* わかる: わかりやすい・わかりにくい are very common */
+const CX2_KEEP={わかる:['yasui','nikui','hoshii'],ある:['naito','nakutemo','hou'],ふる:['hoshii']};
+/* these forms only for the words that people really use them with */
+const CX2_ON={sugiru:'たべる のむ かう ねる みる はなす いう あそぶ はたらく つかう いれる つくる よむ かく あるく はしる かんがえる がんばる する べんきょうする うんどう_する つける かける やく ぬる だす うたう わらう なく すう おどる およぐ やる',
+ yasui:'たべる のむ よむ かく つかう いく くる する わかる はなす いう きく みる あるく はしる すむ つくる きる はく かぶる あける しめる おぼえる わすれる まちがえる かう もつ のる はいる すわる あう はらう はこぶ あらう おす えらぶ さがす みつける とる せつめい_する はつおん_する うんてん_する そうじ_する りょうり_する つつむ かよう こたえる たのむ しつもん_する れんらく_する',
+ uke:'たべる のむ みる いう よむ かく つかう しかる ほめる よぶ たのむ おこす わらう ぬすむ こわす とる ふむ いじめる きく おこる さそう つかまえる うる つくる えらぶ しらべる みつける わすれる おしえる さす しつもん_する しょうたい_する しょうかい_する する くる あう'};
+CX2_ON.nikui=CX2_ON.yasui;for(const k in CX2_ON)CX2_ON[k]=CX2_ON[k].split(' ').map(x=>x.replace('_',' '));
+function cxSkip2(d,k){const f=CX2[k],sk=CX_SKIP[d]||[],keep=(CX2_KEEP[d]||[]).includes(k);if(keep)return false;
+ if((CX2_SKIP[d]||[]).includes(k))return true;if(CX2_ON[k])return !CX2_ON[k].includes(d);if(CF.some(x=>x[0]===k)&&sk.includes(k))return true;if(k==='tec')return false;if(f[5]&&sk.includes(f[5]))return true;return false}
+const cxGloss=e=>String(e.vi||'').replace(/^\(làm\)\s*/,'').split(/[,(;]/)[0].trim();
+function cxGroups(e){const c=cxConj(e.key,e.g);c.g=e.g;const x=cxGloss(e);
+ const gs=CX2G.map(([id,lv,lj,open,ks])=>{const rows=ks.filter(k=>!cxSkip2(e.key,k)).map(k=>{const f=CX2[k];let a=f[2](c),b=f[3](c);if(k==='imp'&&CX_HON5.includes(e.key)){a=c.imp+'！'}
+   const note=k==='uke'&&e.g===2?L2('Giống dạng "có thể", nhưng nghĩa khác.','「できる」と おなじ かたち。いみが ちがう。'):'';return [L2(f[0],f[1]),a,b,f[4].replace(/\{x\}/g,x),k,note]});return {id,label:L2(lv,lj),open,rows}}).filter(g=>g.rows.length);
+ if(CX_IMP[e.key]){const g=gs.find(g=>g.id==='ask')||(gs.push({id:'ask',label:L2('Rủ · nhờ','さそう・おねがい'),open:0,rows:[]}),gs[gs.length-1]);g.rows.push([L2('Nhờ (lịch sự)','おねがい'),CX_IMP[e.key],CX_IMP[e.key],'xin hãy (làm)','req',''])}
+ return gs}
+/* note 10: adjectives get 〜たら・〜ば・〜ても・〜ないと */
+const CX_AV={d:'{x}',nai:'không {x}',ta:'(lúc đó) {x}',nakatta:'(lúc đó) không {x}',q:'{x} không? ↗',qta:'(lúc đó) {x} không? ↗',te:'{x}, và…',naru:'trở nên {x}',sugi:'{x} quá',sou:'trông có vẻ {x}',noun:'{x} + danh từ'};
+const cxAV=(k,e)=>(CX_AV[k]||'{x}').replace(/\{x\}/g,cxGloss(e));
+const CX_A2={よろしい:['tara','ba'],いろいろ:[],ない:['tara','ba','temo']};
+function cxAdj2(e){const a=e.key,ks=CX_A2[a]||['tara','ba','temo','naito'],x=cxGloss(e);let f;
+ if(a==='ない')f={tara:'なかったら',ba:'なければ',temo:'なくても'};
+ else if(e.p==='na')f={tara:a+'だったら',ba:a+'なら',temo:a+'でも',naito:a+'じゃないと'};
+ else{const st=a==='いい'?'よ':a.slice(0,-1);f={tara:st+'かったら',ba:st+'ければ',temo:st+'くても',naito:st+'くないと'}}
+ const L={tara:['Nếu … thì (〜たら)','〜たら','nếu {x} thì…'],ba:['Nếu … thì (〜ば)',e.p==='na'?'〜なら':'〜ば','nếu {x} thì…'],temo:['Dù … cũng','〜ても','dù {x} cũng…'],naito:['Phải … (không … thì không được)','〜ないと','phải {x}']};
+ return ks.map(k=>[L2(L[k][0],L[k][1]),f[k],k==='naito'?f[k]+' いけません':f[k],L[k][2].replace(/\{x\}/g,x),k])}
 /* the 4 forms in the list: ます・て・ない・た (adjectives: です・て・ない・た) */
-function cxFour(e){if(e.kind==='v'){const c=cxConj(e.key,e.g);return [c.i+'ます',c.te,c.nai,c.ta]}
+function cxFour(e){if(e.kind==='v'){const c=cxConj(e.key,e.g);return [c.i+'ます',c.te,c.nai,r1(c.nai)+'かった',c.ta,cxSkip2(e.key,'tai')?'—':c.i+'たい']}
  const a=e.key;if(CX_FIX.includes(a))return null;if(a==='ない')return ['ありません','なくて','ない','なかった'];
  const c=aconj(a,e.p);return [c.pd,c.te,a==='いろいろ'?'—':c.nai,c.ta]}
 const cxGrpTag=e=>{if(e.kind!=='v'){return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${e.p==='ia'?L2('Tính từ い','いけいようし'):L2('Tính từ な','なけいようし')}</span>`}
@@ -6333,14 +6432,15 @@ function wConjList(){const pill=(k,v,l,cur)=>`<button data-${k}="${v}" class="${
  <div id="cxrows"></div>${panel(tabs3())}`;
  const draw=()=>{const rs=cxListRows();const box=document.getElementById('cxrows');if(!box)return;
   if(!rs.length){box.innerHTML=`<div class="v2card small">${CXF==='learned'&&!CJ.q?L2('Chưa có từ đã học. Chọn "Tất cả" để xem.','まだ ならった ことばが ないよ。「ぜんぶ」で みられるよ。'):L2('Không tìm thấy.','みつからないよ。')}</div>`;return}
-  const h=CXP==='v'?['ます','て','ない','た']:['です','て','ない','た'];
-  box.innerHTML=`<div class="small mute" style="margin:0 0 4px">${rs.length} ${L2('từ · chạm vào một hàng để xem tất cả các dạng','こ・ぎょうを おすと ぜんぶの かたち')}</div><div class="cxw v2card"><table class="cxt"><tr><th class="stick">${L2('Từ','ことば')}</th><th>${L2('Nghĩa','いみ')}</th>${h.map(x=>`<th>〜${x}</th>`).join('')}</tr>${rs.map(e=>{const f=cxFour(e);return `<tr data-cxk="${esc(e.key)}" style="cursor:pointer"><td class="stick"><b>${esc(e.key)}</b></td><td class="mean">${esc(e.vi)}</td>${f?f.map(x=>`<td class="fm">${esc(x)}</td>`).join(''):`<td colspan="4" class="small">${L2('Không đổi dạng','かわらないよ')}</td>`}</tr>`}).join('')}</table></div>`};
+  const h=CXP==='v'?['ます','て','ない','なかった','た','たい']:['です','て','ない','た'];
+  box.innerHTML=`<div class="small mute" style="margin:0 0 4px">${rs.length} ${L2('từ · Chạm vào một hàng để xem tất cả các dạng như たかった, ないと.','こ・ぎょうを おすと、たかった・ないと など ぜんぶの かたちが <ruby>見<rt>み</rt></ruby>られるよ')}</div><div class="cxw v2card"><table class="cxt"><tr><th class="stick">${L2('Từ','ことば')}</th><th>${L2('Nghĩa','いみ')}</th>${h.map(x=>`<th>〜${x}</th>`).join('')}<th class="go"></th></tr>${rs.map(e=>{const f=cxFour(e);return `<tr data-cxk="${esc(e.key)}" style="cursor:pointer"><td class="stick"><b>${esc(e.key)}</b></td><td class="mean">${esc(e.vi)}</td>${f?f.map(x=>`<td class="fm">${esc(x)}</td>`).join(''):`<td colspan="${h.length}" class="small">${L2('Không đổi dạng','かわらないよ')}</td>`}<td class="go">›</td></tr>`}).join('')}</table></div>`};
  draw();const i=document.getElementById('cjq');let comp=false;i.addEventListener('compositionstart',()=>comp=true);i.addEventListener('compositionend',()=>{comp=false;CJ.q=i.value;draw()});i.addEventListener('input',e=>{if(comp||e.isComposing)return;CJ.q=i.value;draw()})}
+const cxRowsHtml=(rows,pol)=>rows.map(([l,a,b,m,k,n])=>{const f=pol?b:a;return `<div class="v2row cxr" style="justify-content:space-between;border-bottom:1px solid #E3E9F2;min-height:48px;cursor:pointer" data-v2say="${esc(f)}"><span style="flex:1;min-width:0"><span class="small">${esc(l)}</span>${m?`<span class="small mute" style="display:block" lang="vi">${esc(m)}</span>`:''}${n?`<span class="small" style="display:block;color:var(--org)">${esc(n)}</span>`:''}</span><b style="font-size:20px;white-space:nowrap;margin-inline-start:8px">${esc(f)}</b></div>`}).join('');
 function wConjOne(){const e=cxOf(CJ.key);if(!e){CJ.key=null;wConjList();return}const pol=!S.tame,rows=cxRows(e);
  app.innerHTML=`<div class="topq"><button class="icb" data-cxback>${IC.back}</button><b>${L2('Chia từ','かつよう')}</b></div>
  <div style="margin:6px 0 10px">${headW(e.key)}<div><span>${esc(e.vi)}</span> ${cxGrpTag(e)}${(()=>{const i=e.ids.find(x=>JLV[x]);return i?' '+jlB(i):''})()}</div></div>
  ${rows.length?`<div class="pill2" style="margin-bottom:8px"><button data-cjt="1" class="${S.tame?'on':''}">${L2('Người yêu, bạn','こいびと・ともだち')}</button><button data-cjt="0" class="${S.tame?'':'on'}">${L2('Lịch sự','ていねい')}</button></div>
- <div class="v2card" style="padding:4px 14px">${rows.map(([l,a,b])=>{const f=pol?b:a;return `<div class="v2row" style="justify-content:space-between;border-bottom:1px solid #E3E9F2;min-height:48px;cursor:pointer" data-v2say="${esc(f)}"><span class="small" style="flex:1;min-width:0">${esc(l)}</span><b style="font-size:20px;white-space:nowrap">${esc(f)}</b></div>`}).join('')}</div>`
+ ${e.kind==='v'?cxGroups(e).map(g=>`<details class="v2card cxg"${g.open?' open':''}><summary><b>${esc(g.label)}</b> <span class="small mute">${g.rows.length}</span></summary>${cxRowsHtml(g.rows,pol)}</details>`).join(''):`<div class="v2card" style="padding:4px 14px">${cxRowsHtml(rows,pol)}</div>`}`
  :`<div class="v2card"><b>${L2('Từ này không đổi dạng.','この ことばは かたちが かわらないよ。')}</b><div class="small" style="margin-top:6px">${esc(e.key)} ＋ N（${esc(e.key)} ひと、${esc(e.key)} とき）</div></div>`}
  ${e.kind==='v'?`<details class="v2card small"><summary><b>${L2('Cách chia và nhóm','かわりかたと グループ')}</b></summary>${cxWhy(e)}</details>`:''}${panel(tabs3())}`}
 wConj=function(){if(CJ.key)wConjOne();else wConjList()};
@@ -6624,7 +6724,7 @@ V2VIEWS.v2login=v2login;
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261226055249';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227133106';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
