@@ -325,6 +325,7 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .v2hl,.v2hl>td{background:#FFF3B0!important;transition:background .4s}
 
 /*PR-START note 18-5*/
+:where(.pr-g,.pr-gift,.pr-top,.pr-ask,#prpets,.pr-stg) button,:where(button.pr-pet){font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pr-pet{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:none}
 .pr-pet:focus-visible{outline:none}
 .pr-pet:focus-visible svg{filter:drop-shadow(0 0 3px #b85423)}
@@ -538,6 +539,7 @@ body.v2.prbg::after{display:none!important}
 /* animals asleep at night; moving parts stop when the page is not on screen */
 body.pr-paused .pr-a,body.pr-paused .pr-joy{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.pr-a,.pr-joy,.pr-ht,.pr-gift *,.pr-cryb{animation:none!important;transition:none!important}.pr-gift .pr-card{animation:none!important}}
+body.prbg .onbg{background:rgba(255,255,255,.88);border-radius:18px;padding:4px 10px}
 
 /*PR-END*/
 
@@ -8439,7 +8441,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227203624';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227203857';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
