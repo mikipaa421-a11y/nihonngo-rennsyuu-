@@ -7442,6 +7442,40 @@ const QOF={masu:'q',tai:'qtai',ta:'qta',teiru:'qteiru',pot:'qpot'};
  const tk=app.querySelector('.tkg');if(!tk)return;tk.insertAdjacentHTML('afterend',`<div class="v2card small" style="font-size:17px"><b>${L2('Câu hỏi','しつもん')}：</b><span data-v2say="${esc(a)}">${esc(a)}</span> ／ <span data-v2say="${esc(b)}">${esc(b)}</span>${qk==='qtai'?`<div class="small mute">${esc(QTAI())}</div>`:''}</div>`);addFuri(tk.nextElementSibling)};
 }
 
+/* ===== note 15-3 (2026-12-28): the opening says what the app is for and that the train days come; the last button starts
+   day 1. Speaks to "bạn / あなた", no one's name. Day numbers come from the plan (GPLAN), not written into the text. ===== */
+let OPREPLAY=0;
+const gTrainDays=()=>{const r=GPLAN.filter(x=>x.sc==='train').map(x=>x.n);return r.length?[Math.min(...r),Math.max(...r)]:[8,14]};
+const gDay1=()=>GPLAN.length?GPLAN[0].n:1;
+{const _st=opSteps;opSteps=function(){const a=_st();const i=a.indexOf(4);if(i>=0&&!a.includes(7))a.splice(i+1,0,7);return a}}
+function opDots(st,i){let seen=false;try{seen=!!localStorage.getItem(PFX+'-intro-seen')}catch(e){}return `<div class="topq" style="margin-bottom:14px"><button class="icb" data-opback aria-label="${L2('Quay lại','もどる')}" style="${i===0&&!seen?'visibility:hidden':''}">${IC.back}</button><div style="flex:1;display:flex;gap:6px;justify-content:center">${st.map((_,j)=>`<i style="height:10px;border-radius:5px;width:${j===i?28:10}px;background:${j===i?'var(--navy)':'#fff'}"></i>`).join('')}</div><span style="width:44px"></span></div>`}
+const opDay1L=()=>OPREPLAY?L2('Đóng','とじる'):L2('Bắt đầu ngày '+gDay1()+' nào!',gDay1()+'にちめを やって みよう！');
+{const _o=v2open;v2open=function(){const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i],dots=opDots(st,i);
+ const nextB=(l,extra)=>panel(`<button class="v2b" data-opn>${l}</button>${extra||''}`);
+ const scImg=id=>{const sc=SCENES.find(x=>x.id===id);return sc&&sc.img?imgId(sc.img).replace('<img ','<img style="width:100%;height:100%;object-fit:cover" '):''};
+ if(s===0){app.innerHTML=`${dots}<div class="v2row" style="margin-bottom:18px"><span class="face" style="width:84px;height:84px;overflow:hidden;display:inline-flex">${imgId(FACE).replace('<img ','<img style="width:100%;height:100%;object-fit:cover" ')}</span><div class="bub l" style="font-size:24px;font-weight:800">はじめまして！</div></div>
+  <h2>${L2('Mỗi ngày học một chút từ và hội thoại trong nhiều tình huống, để bạn dần nói được tiếng Nhật.','いろんな ばめんの ことばと かいわを、すこしずつ おぼえて、にほんごで はなせるように なろう。')}</h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0">${['date','cafe','train','shop'].map(id=>`<div style="text-align:center"><div style="aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff">${scImg(id)}</div><div class="small" style="margin-top:4px;font-weight:700">${esc(scName(id))}</div></div>`).join('')}</div>
+  ${nextB(L2('Bắt đầu','はじめる'),`<div style="text-align:center"><button class="v2l" data-oplang>${vi2()?'日本語で みる':'Xem bằng tiếng Việt'}</button></div>${typeof FBON==='function'&&FBON()&&!FBU?`<div style="text-align:center"><button class="v2l" style="font-size:14px;min-height:36px" data-lgopen="login" data-lgfrom="openfirst">${L2('Đăng nhập','ログイン')}</button></div>`:''}`)}`;addFuri(app);return}
+ if(s===4){const n=S.newPerDay||5;const L=[[L2('Ôn tập','ふくしゅう')],[L2('Từ hôm nay ('+n+' từ)','きょうの ことば（'+n+'こ）')],[L2('Dạng của từ','かたち')],[L2('Câu đố','もんだい')],[L2('Nói','はなす')],[L2('Đóng dấu','スタンプ')]];
+  app.innerHTML=`${dots}<h2>${L2('Một ngày học','1にちの ながれ')}</h2><div class="v2card"><ol style="margin:0;padding-left:1.6em;font-size:19px;line-height:1.9">${L.map(x=>`<li><b>${x[0]}</b></li>`).join('')}</ol></div>
+  <div class="v2card small"><div><b>${L2('Khoảng 12 phút một ngày','1にち 12ふん くらい')}</b></div><div style="margin-top:4px">${L2('Thỉnh thoảng có bài kiểm tra bất ngờ','ときどき ぬきうち テストも あるよ')}</div></div>${nextB(L2('Tiếp','つぎへ'))}`;addFuri(app);return}
+ if(s===7){const [a,b]=gTrainDays();app.innerHTML=`${dots}<h2>${L2('Bạn cũng tự đi tàu được','でんしゃも ひとりで のれる')}</h2>
+  <div class="v2card" style="padding:8px"><img src="photo/midori1.jpg" alt="" style="width:100%;border-radius:12px;display:block"></div>
+  <p style="font-size:18px">${L2('Từ ngày '+a+' đến ngày '+b+', bạn sẽ học cách đi tàu.',a+'にちめから '+b+'にちめは、でんしゃの のりかたを べんきょうするよ。')}</p>
+  <p>${L2('Có cả ghi chú để xem khi ở ga. Mở bất cứ lúc nào từ nút "Luyện đi tàu" ở trang chủ.','えきで みる メモも あるよ。ホームの「でんしゃの れんしゅう」から、いつでも みられるよ。')}</p>${nextB(L2('Tiếp','つぎへ'))}`;addFuri(app);return}
+ _o();
+ /* the last button starts day 1 (or closes, when seen again from settings) */
+ const last=i===st.length-1;
+ if(s===5&&last){const b=app.querySelector('[data-opn].v2b');if(b){b.removeAttribute('data-opn');b.setAttribute('data-opday1','');b.textContent=opDay1L()}}
+ if(s===6){const b=app.querySelector('.v2l[data-opn]');if(b){b.removeAttribute('data-opn');b.setAttribute('data-opday1','');b.textContent=OPREPLAY?L2('Đóng','とじる'):L2('Để sau · ','あとで・')+opDay1L()}}};
+ V2VIEWS.v2open=v2open}
+function opDay1(){try{localStorage.setItem(PFX+'-intro-seen','1')}catch(e){}OPN=0;['me','you'].forEach(k=>{if(!S[k].n.trim())S[k].n=k==='me'?'グエン':'たなか'});save();
+ if(OPREPLAY){OPREPLAY=0;view='v2set';render();return}PEEK=null;POPV=null;REV=null;view='v2home';startFlow();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-opday1],[data-replayintro]');if(!b)return;if(b.dataset.replayintro!==undefined){OPREPLAY=1;return}e.stopPropagation();opDay1()},true);
+/* after signing up from the opening, she also lands on day 1 */
+{const _l=lgDone;lgDone=function(){if(LGFROM==='openend'&&!OPREPLAY){LGMSG='';opDay1();return}_l()}}
+
 /* ===== note 11-5 (2026-12-27): her own photo as an icon (hers and the partner's). Kept on the phone in its own key
    (PFX-icons: {me,you,t}), never in S. 256×256 JPEG of at most 40 KB, made on the phone; the original photo and its
    location data are never kept (a canvas has none). Logged in: users/{uid}/data/icons, so another phone shows it too. ===== */
@@ -7492,7 +7526,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227171418';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227171602';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>

@@ -13,14 +13,14 @@ function measure(w,tag){const d=w.document,root=d.querySelector('.trx');if(!root
 async function run(width){const f=document.createElement('iframe');f.width=width;f.height=844;f.src='../v2.html?trcheck='+width+'&t='+Date.now();document.getElementById('fr').appendChild(f);
  await new Promise(r=>f.onload=r);await sleep(1500);const w=f.contentWindow,E=c=>w.__X(c);
  for(const vn of [1,0]){E("localStorage.setItem(PFX+'-intro-seen','1');localStorage.removeItem(PFX+'-train');TRMEMO=0;view='v2train';render()");await sleep(200);
-  const A=()=>w.document.getElementById('trbox'),C=sel=>{const b=A()&&A().querySelector(sel);if(!b)return false;b.click();return true};
+  const A=()=>w.document.getElementById('trbox'),K=el=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true})),C=sel=>{const b=A()&&A().querySelector(sel);if(!b)return false;K(b);return true};
   for(let st=0;st<11;st++){let g=0;const tag=()=>`${width}px ${vn?'VN':'JA'} step${st+1}`;await sleep(60);measure(w,tag());
    if(A().querySelector('[data-vn]'))C(`[data-vn="${vn}"]`);
    while(A().querySelector('#n').disabled&&g++<40){await sleep(40);measure(w,tag());
     const hi=A().querySelector('.tr-hi:not([disabled])');
     if(st===3){C('[data-mc="1"]');C('[data-mc="2"]')}else if(st===8){C('[data-tg="3"]')}else if(st===9){C('[data-z="5A"]');C('[data-q="1"]')}
-    else if(st===1||st===7){const ps=[...A().querySelectorAll('[data-tp]')];if(ps.length)ps[0].click();else C('[data-t="1"]')}
-    else if(hi)hi.click();else if(A().querySelector('[data-car]'))C('[data-car="3"]');else if(A().querySelector('[data-c]'))C('[data-c="2000"]');else if(A().querySelector('[data-s="bill"]'))C('[data-s="bill"]');else C('[data-q="1"]')}
+    else if(st===1||st===7){const ps=[...A().querySelectorAll('[data-tp]')];if(ps.length)K(ps[0]);else C('[data-t="1"]')}
+    else if(hi)K(hi);else if(A().querySelector('[data-car]'))C('[data-car="3"]');else if(A().querySelector('[data-c]'))C('[data-c="2000"]');else if(A().querySelector('[data-s="bill"]'))C('[data-s="bill"]');else C('[data-q="1"]')}
    await sleep(40);measure(w,tag());C('#n')}
   E("TRMEMO=1;view='v2train';render()");await sleep(150);for(let i=0;i<9;i++){C(`[data-tb="${i}"]`);await sleep(40);measure(w,`${width}px ${vn?'VN':'JA'} memo${i}`)}}
  f.remove()}
