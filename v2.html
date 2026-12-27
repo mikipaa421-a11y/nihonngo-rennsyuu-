@@ -604,6 +604,36 @@ details.adv summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
 .adv-ex{margin-top:8px}
 /* note 19-5 B: a word with no picture shows its example bigger */
 .bub.big{font-size:24px;line-height:1.5;padding:12px 16px}
+/* note 20-9 */
+.pr-tip2{font-size:13px;color:#6b6f80;margin:8px 0 0}
+/* note 20-8: the opening's "your page grows" */
+.op9stage{position:relative;width:150px;height:250px;flex:none;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #1f2a5a22;background:#1c2340}
+.op9f{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.op9f.on{opacity:1}
+.op9stage .pr-nowin,.op9s .pr-nowin{transform:scale(.3846);pointer-events:none}
+.op9grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:none;width:150px}
+.op9s{position:relative;width:73px;height:122px;border-radius:8px;overflow:hidden}
+.op9s .pr-nowin{transform:scale(.1872)}
+.op9how{position:relative;width:64px;height:52px;flex:none;border-radius:12px;background:#eef3f9;overflow:hidden}
+.op9gear{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #ffd84d}
+.op9gear svg{width:20px;height:20px}
+.op9hand{position:absolute;right:-2px;top:22px}
+@media (prefers-reduced-motion:reduce){.op9f{transition:none}}
+/* note 20-2: the first of her lines is marked "あなた / Bạn" */
+.youtag{font-size:12px;font-weight:700;color:#5a6478;margin:0 6px 2px 0}
+/* note 20-3 */
+#prpets.pr-pets.pr-sm .pr-pet{width:52px;height:64px}
+#prpets.pr-sm .pr-tip{bottom:70px}
+.prpets-in{display:flex;justify-content:flex-end;align-items:flex-end;min-height:84px;margin:4px 0 -4px;position:relative;z-index:2}
+#prpets.pr-pets.pr-in{position:relative;left:auto;right:auto;bottom:auto!important;z-index:2;display:flex;align-items:flex-end;gap:2px;flex-wrap:nowrap}
+#prpets.pr-pets.pr-in .pr-pet{width:68px;height:84px}
+#prpets.pr-in .pr-tip{position:static;order:-1;align-self:center;margin-right:6px;white-space:normal;max-width:150px}
+#prpets.pr-tipl .pr-tip{position:static;order:-1;align-self:center;margin-right:6px;white-space:normal;max-width:140px}
+/* note 20-4 same-sound words */
+.homon .homob{display:inline;border:0;background:#EAF2FF;border-radius:10px;padding:2px 8px;margin:2px 0;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}
+.homon .homos{opacity:.85}
+.homopop{position:fixed;inset:0;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+.homopop-in{background:#fff;border-radius:20px;padding:18px;text-align:center;max-width:340px;width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
 
 /*PR-END*/
 
@@ -5903,15 +5933,14 @@ const OLDK={ok:1,close:1,ng:1,stamp:1};let SFXNODES=[];
    or an error), it is thrown away and made again on the next press. resume() is never waited for. */
 let ACXINT=0;
 function sfx(kind){try{if(!S.sfx)return;const plan=SFXP[kind];if(!plan)return;
- if(ACX){const st=ACX.state;if(st==='closed'||(st==='interrupted'&&ACXINT&&Date.now()-ACXINT>1000)){try{ACX.close()}catch(e){}ACX=null;ACXINT=0}else if(st==='interrupted'){ACXINT=ACXINT||Date.now()}else ACXINT=0}
- if(!ACX){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ACX=new AC()}
- if(ACX.state==='suspended'||ACX.state==='interrupted'){try{const p=ACX.resume();if(p&&p.catch)p.catch(()=>{ACX=null})}catch(e){ACX=null;return}}
+ /* note 20-1: one sound part for every sound (audCtx in snd19.js): it is made again when it went stale */
+ const c=audCtx();if(!c)return;ACX=c;
  const now=ACX.currentTime;SFXNODES.forEach(n=>{try{n.g.gain.cancelScheduledValues(now);n.g.gain.setValueAtTime(0,now);n.o.stop(now+.01)}catch(e){}});SFXNODES=[];
  const t0=now+.01,att=OLDK[kind]?.015:.004;let end=0;
  plan.forEach(([f,st,du,f2,wave,gv])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=wave;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);
   g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(gv,t0+st+att);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g);g.connect(ACX.destination);o.start(t0+st);o.stop(t0+st+du+.02);SFXNODES.push({o,g});end=Math.max(end,st+du)});
- SFXEND=Date.now()+Math.round(end*1000)+80}
- catch(e){errLog(e,'sfx');try{ACX&&ACX.close()}catch(e2){}ACX=null;ACXINT=0;SFXNODES=[];SFXEND=0}}
+ SFXEND=Date.now()+Math.round(end*1000)+80;audNote(c);audCheck(c,()=>sfxEl(kind))}
+ catch(e){errLog(e,'sfx');AUDSTALE=true;SFXNODES=[];SFXEND=0;try{sfxEl(kind)}catch(e2){}}}
 /* note 8 A6: a small error note kept only on this phone (newest 20): time, screen and the error text.
    No name, mail or answers; never sent online. */
 const ERRK=PFX+'-errlog';
@@ -6297,9 +6326,9 @@ async function voicePut(d,blob,line){const db=await vdb();if(!db)return;return n
 async function voiceAll(){const db=await vdb();if(!db)return {};return new Promise(r=>{const out={};const req=db.transaction('v').objectStore('v').openCursor();req.onsuccess=()=>{const c=req.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};req.onerror=()=>r(out)})}
 async function voiceDel(d){const db=await vdb();if(!db)return;db.transaction('v','readwrite').objectStore('v').delete(d)}
 function flSpeak(){const f=fl(),c=KWC.find(x=>x.id===f.conv);if(!c){flNext();return}if(SPK.shown!==f.conv){SCROLLEND=1;SPK.shown=f.conv}const can=!!(navigator.mediaDevices&&window.MediaRecorder);
- let oi=-1;const h=c.l.map((l,i)=>{if(l.w==='s')return `<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;if(l.w==='n'){oi++;return `<div class="brow r"><div class="bub r spkb${SPKNOW===oi?' now':''}" data-spkl="${i}" data-oi="${oi}" style="cursor:pointer">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`}return `<div class="brow l"><div class="bub l spkb" data-spkl="${i}" style="cursor:pointer">${esc(nm(l.ja))}</div></div>`}).join('');
+ let oi=-1;const h=c.l.map((l,i)=>{if(l.w==='s')return `<div class="v2tag" style="text-align:center">— ${esc(nm(l.vi||''))} —</div>`;if(l.w==='n'){oi++;return `<div class="brow r"${oi===0?' style="flex-direction:column;align-items:flex-end"':''}>${oi===0?`<span class="youtag">あなた · Bạn</span>`:''}<div class="bub r spkb${SPKNOW===oi?' now':''}" data-spkl="${i}" data-oi="${oi}" style="cursor:pointer">${SPK.hide?'<span style="opacity:.0">'+esc(nm(l.c[0]))+'</span>':esc(nm(l.c[0]))}</div></div>`}return `<div class="brow l"><div class="bub l spkb" data-spkl="${i}" style="cursor:pointer">${esc(nm(l.ja))}</div></div>`}).join('');
  app.innerHTML=`<div class="topq"><button class="icb" data-v2prev aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><span style="flex:1;text-align:center"><button class="v2l" style="background:#fff;border-radius:22px;padding:0 14px;text-decoration:none" data-fl="hide">${SPK.hide?L2('Hiện câu của mình','じぶんの セリフを みせる'):L2('Che câu của mình','じぶんの セリフを かくす')}</button></span><button class="icb" data-v2quit aria-label="${L2('Dừng','やめる')}">${IC.x}</button></div>${h}
- ${panel(`<div style="text-align:center;font-weight:700;margin-bottom:10px">${L2('Nói phần màu vàng nhé','きいろの ところを いってみよう')}</div>
+ ${panel(`<div style="text-align:center;font-weight:700;margin-bottom:10px">${L2('Hãy nói những câu ở bên phải nhé','みぎの ふきだしを いってみよう')}</div>
  <div class="v2row" style="justify-content:center;gap:14px"><button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25" data-fl="model">${PLAYING==='model'?L2('Dừng','とめる'):L2('Nghe mẫu','おてほん')}</button>
  ${can?`<button class="icb" style="width:92px;height:92px;background:${SPK.rec?'var(--ng)':'var(--rec)'};color:#fff;box-shadow:0 0 0 7px #F6D3C4" data-fl="rec" aria-label="${L2('Ghi âm','ろくおん')}">${IC.mic.replace('<svg','<svg width="34" height="34"')}</button>
  <button class="v2b" style="flex:1;min-height:64px;font-size:16px;background:var(--bg);color:var(--navy);border-radius:24px;line-height:1.25;${SPK.url?'':'opacity:.5'}" data-fl="mine" ${SPK.url?'':'disabled'}>${PLAYING==='mine'?L2('Dừng','とめる'):L2('Nghe giọng mình','じぶんの こえ')}</button>`:''}</div>
@@ -6476,6 +6505,37 @@ function sfxRender(kind){const plan=SFXP[kind];if(!plan||!window.OfflineAudioCon
 /* the present's music: the same, once */
 function jinPlay(){audOn();if(!viaEl()||!window.OfflineAudioContext){PR.jin();return}if(SNDURL.jin){elPlay(SNDURL.jin);return}
  try{const X=new OfflineAudioContext(1,Math.ceil(22050*2.4),22050);PR.jin(X);X.startRendering().then(waWav).then(u=>{SNDURL.jin=u;elPlay(u)},()=>PR.jin())}catch(e){PR.jin()}}
+/* ===== note 20-1 (2026-12-28): sounds die after going to another app =====
+   The phone can stop the sound part in the background: it says "running" while its clock stands still, stays "suspended",
+   or is "interrupted". So:
+   - when the page goes away (hidden / pagehide) the sound part is marked old; coming back sets the sound mode again (AUDSET='')
+   - the next touch (pointerdown / touchend / click, caught first) closes every old sound part and makes one new one
+   - before a sound: if 300 ms have passed since the last sound and the clock has not moved, it is dead -> made again
+   - 300 ms after a sound: if it is not running or the clock stands still, that sound plays once through <audio>, and the part is made again next time
+   - never while recording; after it ends
+   Effects (sfx), the animals (prCry) and the present's music (PR.jin) all take the same part from audCtx(). */
+let AUDSTALE=false,AUDLAST={t:0,ct:-1};
+const audRec=()=>typeof SPK!=='undefined'&&!!(SPK&&(SPK.st||SPK.rec||SPK.arm));
+function audNew(){const old=new Set([ACX,typeof PRAC!=='undefined'?PRAC:null,typeof PRAC2!=='undefined'?PRAC2:null].filter(Boolean));
+ old.forEach(c=>{try{if(c.state!=='closed'){const p=c.close();p&&p.catch&&p.catch(()=>{})}}catch(e){}});
+ const AC=window.AudioContext||window.webkitAudioContext;let c=null;AUDSET='';audOn();
+ if(AC){try{c=new AC()}catch(e){c=null}}
+ ACX=c;try{PRAC=c}catch(e){}try{PRAC2=c}catch(e){}try{PRSB={}}catch(e){}AUDSTALE=false;AUDLAST={t:0,ct:-1};
+ if(c&&c.state!=='running'){try{const p=c.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}return c}
+function audCtx(){if(AUDSTALE&&!audRec())return audNew();const c=ACX;if(!c||c.state==='closed')return audRec()?null:audNew();
+ const now=Date.now();if(!audRec()&&AUDLAST.t&&now-AUDLAST.t>=300&&c.currentTime-AUDLAST.ct<(now-AUDLAST.t)/1000*.2)return audNew();/* the clock hardly moved while time went by */
+ if(c.state!=='running'){try{const p=c.resume();p&&p.catch&&p.catch(()=>{AUDSTALE=true})}catch(e){AUDSTALE=true}}return c}
+function audNote(c){AUDLAST={t:Date.now(),ct:c.currentTime}}
+function audCheck(c,el){const t0=c.currentTime;setTimeout(()=>{if(c.state!=='running'||c.currentTime===t0){AUDSTALE=true;try{el&&el()}catch(e){}}},300)}
+/* one effect through <audio> (the old-iPhone way) */
+function sfxEl(kind){if(!S.sfx||!SFXP[kind])return;if(SNDURL[kind]){elPlay(SNDURL[kind]);return}sfxRender(kind).then(u=>{SNDURL[kind]=u;elPlay(u)},()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')AUDSTALE=true;else AUDSET=''});
+window.addEventListener('pagehide',()=>{AUDSTALE=true});
+window.addEventListener('pageshow',e=>{AUDSET='';if(e.persisted)AUDSTALE=true});
+window.addEventListener('focus',()=>{AUDSET=''});
+['pointerdown','touchend','click'].forEach(t=>document.addEventListener(t,()=>{if(AUDSTALE&&!audRec())audNew()},{capture:true,passive:true}));
+/* the present's music: if its sound part is dead, once through <audio> */
+{const _j=jinPlay;jinPlay=function(){_j.apply(this,arguments);if(!viaEl()&&typeof PRAC2!=='undefined'&&PRAC2&&window.OfflineAudioContext){const c=PRAC2;audNote(c);audCheck(c,()=>{if(SNDURL.jin){elPlay(SNDURL.jin);return}try{const X=new OfflineAudioContext(1,Math.ceil(22050*2.4),22050);PR.jin(X);X.startRendering().then(waWav).then(u=>{SNDURL.jin=u;elPlay(u)},()=>{})}catch(e){}})}}}
 
 /* ===== v2 rewards: backgrounds (19), stamp cards, memories (21). The gold stamp was taken out (fix B15). ===== */
 const BGS={
@@ -7750,6 +7810,65 @@ function recNow(){const n=(S.stamps||[]).length+(S.cards||[]).length*7,days=Obje
  return `<div class="v2card"><b>${L2('Dữ liệu hiện tại','いまの きろく')}</b><div class="small" style="margin-top:6px;line-height:1.8">${L2('Số dấu: ','スタンプ：')}<b>${n}</b><br>${L2('Ngày học gần nhất: ','さいごに べんきょうした 日：')}<b>${last?fmtD(last)+' '+last.slice(0,4):'—'}</b><br>${L2('Nơi lưu: ','ほぞん先：')}<b>${loggedIn()?L2('Trực tuyến (đã đăng nhập)','オンライン（ログイン中）'):L2('Chỉ trên màn hình này','この がめんだけ')}</b></div>${loggedIn()?'':`<div class="small mute" style="margin-top:4px">${L2('Mở trong ứng dụng khác, Safari, hay biểu tượng ở màn hình chính thì dữ liệu có thể khác nhau.','アプリの 中・Safari・ホームの アイコンで ひらくと、きろくが べつべつに なる ことが あります。')}</div>`}</div>`}
 {const _s=v2set;v2set=function(){_s();const e=app.querySelector('[data-erropen]');const card=e&&e.closest('.v2card,details');const h=recNow();if(card)card.insertAdjacentHTML('beforebegin',h);else{const p=app.querySelector('.panel');if(p)p.insertAdjacentHTML('beforebegin',h);else app.insertAdjacentHTML('beforeend',h)}};V2VIEWS.v2set=v2set}
 
+/* ---------- note 20-4 (2026-12-27): words that sound the same but are written with different kanji are separate words.
+   The old id keeps its record and only its meaning is narrowed; the other meaning is a new id at the end.
+   s_doko is the same word as d_doko: it is not studied again, its record is copied to d_doko and kept. ---------- */
+const H20_ALL=()=>W_ALL||W;
+{const set=(id,o)=>{const w=H20_ALL().find(x=>x.id===id);if(w)Object.assign(w,o)};
+ const kj=(id,k,vi)=>set(id,vi?{ja:k,k,vi}:{ja:k,k});
+ kj('d_toru','とる（撮る）','chụp (ảnh)');kj('k_tazuneru','たずねる（尋ねる）','hỏi');kj('k_aku','あく（開く）','mở (tự mở)');
+ set('k_utsusu',{vi:'chép lại'});
+ /* both words of a pair show their kanji */
+ kj('k_kaze','かぜ（風邪）');kj('f_ha','は（歯）');kj('f_hana','はな（鼻）');kj('f_kami','かみ（髪）');kj('ie_hi','ひ（火）');
+ kj('kz_hayai','はやい（早い）');kj('k_haru','はる（貼る）');kj('tk_haru_s','はる（春）');kj('m_ki','き（気）','tâm trạng, để ý');
+ Object.assign(HOMO,{d_toru:'撮る',h20_toru:'取る',k_tazuneru:'尋ねる',h20_tazuneru:'訪ねる',k_aku:'開く',h20_aku:'空く',tk_haru_s:'春'});
+ delete HEXTRA.k_haru;if(typeof MULTI!=='undefined')delete MULTI.d_toru;
+ const add=(w,q)=>{if(H20_ALL().some(x=>x.id===w.id))return;W.push(w);if(W_ALL&&W_ALL!==W)W_ALL.push(w);if(q){q.w=w.id;q.r=q.c[0];Q.push(q)}};
+ add({id:'h20_toru',p:'v',ja:'とる（取る）',k:'とる（取る）',vi:'lấy (bằng tay)',sc:'shop'},{s:'その おさらを ＿＿＿ ください。',c:['とって','きって','まって','おいて'],tr:[],vi:'Lấy giúp tôi cái đĩa đó.'});
+ add({id:'h20_tazuneru',p:'v',ja:'たずねる（訪ねる）',k:'たずねる（訪ねる）',vi:'đến thăm',sc:'machi'},{s:'ともだちの うちを ＿＿＿。',c:['たずねる','だずねる','あらう','ねる'],tr:['だずねる'],vi:'Đến thăm nhà bạn.'});
+ add({id:'h20_aku',p:'v',ja:'あく（空く）',k:'あく（空く）',vi:'trống (chỗ)',sc:'machi'},{s:'でんしゃの せきが ＿＿＿。',c:['あく','あぐ','すわる','のる'],tr:['あぐ'],vi:'Chỗ ngồi trên tàu trống ra.'});
+ if(typeof WIX!=='undefined'){WIX['とって']=Object.assign(WIX['とって']||{},{
+   'きって':['きって = cắt (きる). Ở đây là nhờ lấy cái đĩa, không phải cắt.','きって＝きる。おさらは きらないよ。'],
+   'まって':['まって = đợi (まつ). "Đợi cái đĩa" không có nghĩa.','まって＝まつ。おさらを まつ、とは いわない。'],
+   'おいて':['おいて = đặt xuống (おく). Câu này là nhờ lấy đĩa đưa cho mình.','おいて＝おく。ここでは とって ほしい。']});
+  WIX['たずねる']=Object.assign(WIX['たずねる']||{},{'だずねる':['Không có từ "だずねる". Đúng là たずねる (た không có dấu ゛).','「だずねる」と いう ことばは ないよ。'],'あらう':['あらう = rửa. "Rửa nhà bạn" không phải là đến thăm.','あらう＝きれいに する。'],'ねる':['ねる = ngủ. "Ngủ nhà bạn" thì phải nói ともだちの うちで ねる.','ねる＝ねむる。「うちを ねる」とは いわない。']});
+  WIX['あく']=Object.assign(WIX['あく']||{},{'あぐ':['Không có từ "あぐ". Đúng là あく.','「あぐ」と いう ことばは ないよ。'],'すわる':['すわる = ngồi. Người ngồi, không phải "chỗ ngồi ngồi": phải nói せきに すわる.','すわる は ひとが する こと。「せきが すわる」とは いわない。'],'のる':['のる = lên (tàu, xe). "Chỗ ngồi lên" không có nghĩa.','のる は でんしゃや くるまに。「せきが のる」とは いわない。']})}
+ /* conjugation for the new verbs */
+ if(!vbInfo('たずねる'))VB.push(['たずねる','hỏi; đến thăm',2,'みちを','hỏi đường']);
+ if(!vbInfo('あく'))VB.push(['あく','mở; trống (chỗ)',1,'ドアが','cửa mở']);
+ /* the plan: s_doko's slot (day 68) takes とる（取る）, before the meal talk on day 142 (その おさら とって). The other two go to days with 4 words. */
+ const row=n=>GPLAN.find(r=>r.n===n);
+ {const r=row(68);if(r){const i=r.ids.indexOf('s_doko');if(i>=0)r.ids[i]='h20_toru';else if(!r.ids.includes('h20_toru'))r.ids.push('h20_toru')}}
+ {const r=row(137);if(r&&!r.ids.includes('h20_aku'))r.ids.push('h20_aku')}
+ {const r=row(264);if(r&&!r.ids.includes('h20_tazuneru'))r.ids.push('h20_tazuneru')}
+ RETIRED.add('s_doko');for(let i=W.length-1;i>=0;i--)if(W[i].id==='s_doko')W.splice(i,1);for(let i=Q.length-1;i>=0;i--)if(Q[i].w==='s_doko')Q.splice(i,1);
+ /* pictures that look alike: とる is now とる（撮る） */
+ PIC_PAIRS.forEach(p=>{for(let i=0;i<2;i++)if(p[i]==='とる')p[i]='とる（撮る）'})}
+/* s_doko's record goes to d_doko (copied; nothing is deleted) */
+function h20Mig(){let ch=false;for(const k of ['words','learned']){const o=S[k];if(o&&o.s_doko&&!o.d_doko){o.d_doko=JSON.parse(JSON.stringify(o.s_doko));ch=true}}if(ch)save();return ch}
+h20Mig();
+/* the same sound is never two choices of one question */
+const h20Same=(w,x)=>x.id!==w.id&&yomi(x)===yomi(w);
+pickOthers=function(w,n,key){const A=W.filter(x=>x.id!==w.id&&!h20Same(w,x)),same=shuffle(A.filter(x=>x.sc===w.sc&&x.p===w.p)),near=shuffle(A.filter(x=>x.sc===w.sc&&x.p!==w.p)),rest=shuffle(A.filter(x=>x.sc!==w.sc));const out=[];for(const x of [...same.slice(0,1),...near,...same.slice(1),...rest]){const v=key(x);if(v!==key(w)&&!out.includes(v))out.push(v);if(out.length>=n)break}return out};
+realOthers=function(w,n,have){const same=x=>x.id!==w.id&&x.p===w.p&&!RETIRED.has(x.id)&&!h20Same(w,x);const k0=noParen(kn(w));const out=[];
+ const pools=[shuffle(Object.keys(S.words||{}).map(wd).filter(x=>x&&same(x))),shuffle(W.filter(x=>same(x)&&x.sc===w.sc)),shuffle(W.filter(same)),shuffle(W.filter(x=>x.id!==w.id&&!h20Same(w,x)))];
+ const hv=(have||[]).map(noParen);
+ for(const p of pools)for(const x of p){const k=kn(x);if(noParen(k)!==k0&&!out.some(o=>noParen(o)===noParen(k))&&!hv.includes(noParen(k)))out.push(k);if(out.length>=n)return out}return out};
+/* the kanji in brackets is not read aloud (かぜ（風邪） is said かぜ) */
+{const _sl=spokenLines;spokenLines=function(t){return _sl(String(t==null?'':t).replace(/（[^）]*[\u4e00-\u9fff][^）]*）/g,''))}}
+/* learn screen and word list: おなじ おとの ことば. A word she has learned can be tapped: its sound and picture. */
+homoNote=function(w){if(!w)return '';const r=yomi(w);const items=[];
+ H20_ALL().forEach(o=>{if(!h20Same(w,o)||RETIRED.has(o.id))return;if(!HOMO[o.id]&&!HOMO[w.id]&&o.vi===w.vi)return;
+  const lab=HOMO[o.id]?homoRb(HOMO[o.id],r):esc(noParen(o.ja));const t=`${lab} = ${esc(o.vi)}`;
+  items.push(S.learned&&S.learned[o.id]?`<button type="button" class="homob" data-homo="${o.id}">${t}</button>`:`<span class="homos">${t}</span>`)});
+ (HEXTRA[w.id]||[]).forEach(([k,m])=>items.push(`<span class="homos">${homoRb(k,r)} = ${esc(m)}</span>`));
+ return items.length?`<div class="small homon">${L2('Cùng âm, khác nghĩa','おなじ おとの ことば')}：${items.join('、')}</div>`:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-homo]');if(!b)return;e.stopPropagation();e.preventDefault();
+ const o=wd(b.dataset.homo);if(!o||!(S.learned&&S.learned[o.id]))return;try{say(o.k,o.id)}catch(x){}
+ document.querySelectorAll('.homopop').forEach(x=>x.remove());const d=document.createElement('div');d.className='homopop';d.setAttribute('role','dialog');
+ d.innerHTML=`<div class="homopop-in">${o.img?`<div class="bigpic">${picH(o,'bp')}</div>`:''}<div style="font-size:34px;font-weight:800">${jaH(o)}</div><div style="font-size:20px">${esc(o.vi)}</div><button type="button" class="v2b" data-homox>${L2('Đóng','とじる')}</button></div>`;
+ d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-homox]'))d.remove()});document.body.appendChild(d)},true);
+
 /* ===== note 15-1 (2026-12-28): a "しつもん / Câu hỏi" group in all forms. タメぐち: just raise the end. けいご: add か.
    The keys q and qta (and their records) stay as they were; they only move into this group. A question row is made
    only when its base form exists for that word. Display only: the daily plan does not grow. ===== */
@@ -8232,7 +8351,7 @@ risu:[
 'data:audio/mpeg;base64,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bAPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7UsShg8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//tSxKGDwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=']});
 const CRY={neko:['ニャー','meo meo'],inu:['ワン！','gâu gâu'],hitsu:['メェー','be be'],risu:['コッコッ','chóc chóc']};
 
-let PRAC2;const ac=()=>{if(!PRAC2||PRAC2.state=='closed')PRAC2=new (window.AudioContext||window.webkitAudioContext)();try{const r=PRAC2.resume();r&&r.catch&&r.catch(()=>{})}catch(e){}return PRAC2};
+let PRAC2;/* note 20-1: the same sound part as the effects */const ac=()=>{PRAC2=audCtx()||PRAC2;return PRAC2};
 const tone=(at,d,ty,F,vol)=>{const o=PRAC2.createOscillator(),g=PRAC2.createGain();o.type=ty;F.forEach(([x,f],i)=>i?o.frequency.linearRampToValueAtTime(f,at+x*d):o.frequency.setValueAtTime(f,at));g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.012);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(PRAC2.destination);o.start(at);o.stop(at+d+.02)};
 function jin(X){const KEEP=PRAC2;try{if(X)PRAC2=X;else ac();const t=PRAC2.currentTime+.1;[.2,.42,.64,.86].forEach((x,i)=>tone(t+x,.09,'triangle',[[0,300+i*50],[1,360+i*50]],.14));const n=PRAC2.createBufferSource(),b=PRAC2.createBuffer(1,PRAC2.sampleRate*.3,PRAC2.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,5)*.35;n.buffer=b;n.connect(PRAC2.destination);n.start(t+1);[523,659,784,1047,1319].forEach((f,i)=>tone(t+1.08+i*.085,.5,'triangle',[[0,f],[1,f]],.16))}catch(e){}finally{if(X)PRAC2=KEEP}}
 
@@ -8324,10 +8443,10 @@ function prUse(id){const x=PRGI[id];if(!x)return;const g=x.g,u=S.pr.use;
 /* ---------- animals: cry, tap, long press ---------- */
 let PRAC=null,PRSB={},PRNOW=null;
 const prStudyBusy=()=>{try{return (typeof AU!=='undefined'&&!AU.paused)||(typeof PLAYING!=='undefined'&&PLAYING)||(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){return false}};
-async function prCry(k,i){if(S.sfx===false||prStudyBusy())return;if(i===undefined)i=(S.pr.use.voice||{})[k]||0;audOn();if(viaEl()&&i!==9){const L=PR.SND[k];elPlay(L[Math.min(i,L.length-1)]);return}try{if(!PRAC||PRAC.state==='closed')PRAC=new (window.AudioContext||window.webkitAudioContext)();try{const r=PRAC.resume();r&&r.catch&&r.catch(()=>{})}catch(e){}if(PRNOW){try{PRNOW.stop()}catch(e){}PRNOW=null}
+async function prCry(k,i){if(S.sfx===false||prStudyBusy())return;if(i===undefined)i=(S.pr.use.voice||{})[k]||0;audOn();if(viaEl()&&i!==9){const L=PR.SND[k];elPlay(L[Math.min(i,L.length-1)]);return}try{PRAC=audCtx();if(!PRAC)return;if(PRNOW){try{PRNOW.stop()}catch(e){}PRNOW=null}
  if(i===9){say({neko:'にゃー',inu:'わん！',hitsu:'めえー',risu:'こっこっ'}[k]);return}
  const L=PR.SND[k];const s0=L[Math.min(i,L.length-1)];if(!PRSB[s0]){const s=atob(s0.split(',')[1]),b=new Uint8Array(s.length);for(let n=0;n<s.length;n++)b[n]=s.charCodeAt(n);PRSB[s0]=await new Promise((y,n)=>PRAC.decodeAudioData(b.buffer,y,n))}
- const o=PRAC.createBufferSource();o.buffer=PRSB[s0];o.connect(PRAC.destination);o.start();PRNOW=o}catch(e){}}
+ const o=PRAC.createBufferSource();o.buffer=PRSB[s0];o.connect(PRAC.destination);o.start();PRNOW=o;audNote(PRAC);audCheck(PRAC,()=>elPlay(s0))}catch(e){AUDSTALE=true;try{const L=PR.SND[k];elPlay(L[Math.min(i,L.length-1)])}catch(e2){}}}
 function prPetTap(btn,k,keep){prCry(k);const w=S.pr.use.wear[k]||[];btn.querySelector('.pr-pv').innerHTML=PR.pet(k,0,w);btn.classList.remove('pr-joy');void btn.offsetWidth;btn.classList.add('pr-joy');
  const h=document.createElement('span');h.className='pr-ht';h.textContent='♥';btn.append(h);const q=document.createElement('span');q.className='pr-cryb';q.textContent=PR.CRY[k][0];btn.append(q);
  setTimeout(()=>{h.remove();q.remove();if(!keep&&btn.isConnected)prHomePets()},keep?1700:2600)}
@@ -8362,7 +8481,7 @@ if(!/jsdom/.test(navigator.userAgent))setInterval(()=>{if(view==='v2home'&&S.pr&
   if(lpk){lpk=0;return}prPetTap(b,b.dataset.prpet,!b.closest('#prpets'))},true)}
 /* ---------- when to look and when to show ---------- */
 {const _r=render;render=function(...a){const r=_r.apply(this,a);try{if(S.pr){prTheme();prHome()}}catch(e){}return r}}
-{const _h=V2VIEWS.v2home;V2VIEWS.v2home=function(){_h();setTimeout(()=>{if(!S.pr)return;prCheck();prShowNext()},400)}}
+{const _h=V2VIEWS.v2home;V2VIEWS.v2home=function(){_h();setTimeout(()=>{if(!S.pr)return;prCheck();prShowNext()},600)}}
 /* in the daily lesson a present waits for "つぎへ" (a [data-fl] button), never on the answer itself; elsewhere any tap */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.pr||b.closest('.pr-gift,.pr-ask'))return;
  const inFlow=view==='v2flow';if(inFlow&&!(b.dataset.fl!==undefined&&!/^(stampx)$/.test(b.dataset.fl)))return;
@@ -8510,6 +8629,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-prsavecert
 document.addEventListener('click',e=>{const b=e.target.closest('[data-prgo],[data-prnow]');if(!b)return;e.stopPropagation();e.preventDefault();const pet=e.target.closest('.pr-now [data-prpet]');
  if(pet){PRTAB='pet';PRED=pet.dataset.prpet}else PRTAB='bg';PRVIEW=null;view='v2pr';render();scrollTo(0,0)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.pr-nowfit')){e.preventDefault();e.target.click()}});
+/* ---------- note 20-9: presents come only after the day's study is over ----------
+   Not given and not shown before: on a day she stops halfway or only opens the app, they wait for the next day she finishes.
+   They show on the home after the day ("きょうは おわり！"), 0.6 s after it opens. The very first one is the month's present,
+   and on that first day it is the only one; the rest come from the next day. After the first one: "かえてみる" -> the background screen. */
+const prDayFin=()=>{try{return stampedToday()||!!(S.flow&&S.flow.d===today()&&S.flow.done)}catch(e){return false}};
+{const _c=prCheck;prCheck=function(cu){if(!prDayFin())return 0;return _c.apply(this,arguments)}}
+let PRFIRST=null;
+{const _n=prShowNext;prShowNext=function(){if(!S.pr||view!=='v2home'||!prDayFin())return;const p=S.pr;
+ if(p.firstDay&&p.firstDay===today()&&p.firstShown)return;/* the first day: one only */
+ if(!p.firstShown&&p.q.length){const i=p.q.findIndex(o=>{const x=PRGI[o.id];return x&&x.cat==='m'});if(i>0)p.q.unshift(p.q.splice(i,1)[0]);if(p.q[0])p.q[0].c=0;
+  PRFIRST=p.q[0]&&p.q[0].id;p.firstShown=1;p.firstDay=today();save()}
+ return _n.apply(this,arguments)}}
+{const _g=prGift;prGift=function(x,again){_g.apply(this,arguments);if(again||!x||x.id!==PRFIRST)return;PRFIRST=null;
+ const o=document.querySelector('.pr-gift:last-of-type .pr-card');if(!o)return;const u=o.querySelector('[data-pruse]'),l=o.querySelector('[data-prx]');
+ if(u){u.removeAttribute('data-pruse');u.dataset.prtry=x.id;u.innerHTML='かえてみる<small lang="vi">Thử đổi</small>'}
+ if(l)l.innerHTML='あとで<small lang="vi">Để sau</small>';
+ o.insertAdjacentHTML('beforeend','<p class="pr-tip2">いつでも みぎうえの せっていから かえられるよ<br><span lang="vi">Lúc nào cũng đổi được ở nút cài đặt góc trên bên phải</span></p>')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-prtry]');if(!b)return;e.stopPropagation();e.preventDefault();const id=b.dataset.prtry;
+ try{prUse(id)}catch(err){}document.querySelectorAll('.pr-gift').forEach(z=>z.remove());PRTAB='bg';PRVIEW=null;view='v2pr';render();scrollTo(0,0)},true);
+/* ---------- note 20-3: the animals never cover a button, a link or words ----------
+   - after the day's study: they sit in the page, on the top edge of the "きょうは おわり！" card (84px high, 4px over it), and move with the page
+   - before it: where they were (on the white board), 12px or more from the conversation; if there is no room they get smaller (64px);
+     if there is still no room, a place is made under the conversation and they sit there, in the page */
+function prPetsHit(P,gap){const rs=[P,...P.querySelectorAll('.pr-tip,.pr-nm')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>1);if(!rs.length)return false;
+ return rs.some(a=>prRectHit({l:a.left,r:a.right,t:a.top-gap,b:a.bottom},P))}
+function prRectHit(box,P){
+ const els=[...app.querySelectorAll('button,a,input,[data-v2say],.bub,h2,h3,p,.small,b,span,div')].filter(e=>!e.closest('#prpets,.panel,#prbg')&&e.childElementCount<=6);
+ return els.some(e=>{if(e.contains(P))return false;const own=[...e.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())||e.matches('button,a,input,.bub');if(!own)return false;
+  const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&Math.min(box.r,q.right)-Math.max(box.l,q.left)>1&&Math.min(box.b,q.bottom)-Math.max(box.t,q.top)>1})}
+function prPanelTop(){const p=document.querySelector('.panel');return p?p.getBoundingClientRect().top:innerHeight}
+function prPetsPlace(){const P=document.getElementById('prpets');if(!P||view!=='v2home')return;
+ const old=P.closest('.prpets-in');P.classList.remove('pr-in','pr-sm','pr-tipl');if(old){document.body.append(P);old.remove()}
+ const toIn=(before,after)=>{const c=document.createElement('div');c.className='prpets-in';if(before)before.before(c);else if(after)after.after(c);else return;c.append(P);P.classList.add('pr-in')};
+ if(prDayFin()){const card=(app.querySelector('.cslots')||{}).closest?app.querySelector('.cslots').closest('.v2card')||app.querySelector('.cslots'):app.querySelector('.v2card');
+  if(card&&card.parentElement){toIn(card,null);return}}
+ const ok=()=>{prFitBg();return !prPetsHit(P,12)&&P.getBoundingClientRect().bottom<=prPanelTop()+1};
+ if(ok())return;P.classList.add('pr-tipl');if(ok())return;P.classList.add('pr-sm');if(ok())return;P.classList.remove('pr-tipl');
+ P.classList.remove('pr-sm');const kids=[...app.children].filter(e=>!e.classList.contains('panel')&&e.id!=='prbg');const last=kids[kids.length-1];if(last)toIn(null,last)}
+{const _hp=prHomePets;prHomePets=function(){_hp.apply(this,arguments);try{prPetsPlace()}catch(e){}}}
+addEventListener('resize',()=>{if(view==='v2home')try{prPetsPlace()}catch(e){}});
 /* ---------- start ---------- */
 try{prInit();prTheme()}catch(e){errLog&&errLog(e,'present')}
 {const _ra=replaceAll;replaceAll=function(...a){const r=_ra.apply(this,a);try{prInit();prTheme()}catch(e){}return r}}
@@ -8656,6 +8815,78 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');i
 if(TRIALON()){const bar=document.createElement('div');bar.className='trial-bar';bar.innerHTML=`おためし中<span lang="vi"> · Đang dùng thử</span><button data-trial="0">おわる</button>`;document.body.append(bar);document.body.classList.add('trial')}
 /*TRIAL-END*/
 
+/* ===== note 20-7 / 20-8 (2026-12-28): two opening screens =====
+   20-7: the very first screen says "open this in Safari" (Android: Chrome), in Vietnamese AND Japanese because the language
+         is not chosen yet. Not shown when opened from the home-screen icon, nor when the opening is seen again from settings.
+         Safari found -> a green check and "Tiếp" only. Another app or browser -> 3 steps and "copy the link". Not sure -> both.
+   20-8: after the stamp screen, "the more you study, the more your page grows": a small home that changes by itself,
+         three short lines, and where to change it (the settings button at the top right). ===== */
+const OPSF=8,OPGROW=9;
+{const _st=opSteps;opSteps=function(){const a=_st().filter(x=>x!==OPSF&&x!==OPGROW);if(!isStandalone()&&!OPREPLAY)a.unshift(OPSF);
+ const i=a.indexOf(5);if(i>=0)a.splice(i+1,0,OPGROW);return a}}
+function opEnv(){const ua=navigator.userAgent||'';const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+ const inApp=inAppBrowser()||/; wv\)|GSA\//.test(ua);
+ if(ios){if(inApp||/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo/.test(ua))return {os:'ios',st:'other'};if(/Version\/[\d.]+.*Safari\//.test(ua))return {os:'ios',st:'ok'};return {os:'ios',st:'unknown'}}
+ if(and){if(inApp)return {os:'and',st:'other'};if(/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|Firefox|YaBrowser/.test(ua))return {os:'and',st:'ok'};return {os:'and',st:'other'}}
+ return {os:'pc',st:'unknown'}}
+/* a compass like the Safari icon, drawn here (not Apple's picture); Android: a plain globe */
+const opCompass=s=>`<svg viewBox="0 0 96 96" width="${s}" height="${s}" aria-hidden="true"><rect x="2" y="2" width="92" height="92" rx="22" fill="#fff" stroke="#d6dde8" stroke-width="2"/><circle cx="48" cy="48" r="36" fill="#2f8ef0"/><circle cx="48" cy="48" r="31" fill="none" stroke="#bfe0ff" stroke-width="2" stroke-dasharray="2 5"/><path d="M48 48L66 30L54 54Z" fill="#ff3b30"/><path d="M48 48L30 66L42 42Z" fill="#fff"/><circle cx="48" cy="48" r="3" fill="#fff"/></svg>`;
+const opGlobe=s=>`<svg viewBox="0 0 96 96" width="${s}" height="${s}" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#e8f2ff" stroke="#2f8ef0" stroke-width="4"/><ellipse cx="48" cy="48" rx="17" ry="40" fill="none" stroke="#2f8ef0" stroke-width="3"/><path d="M10 48h76M16 28h64M16 68h64" stroke="#2f8ef0" stroke-width="3" fill="none"/></svg>`;
+const BL=(vi,ja,big)=>`<div style="${big?'font-size:21px;font-weight:800;line-height:1.35':'font-size:14px;line-height:1.45'}"><div lang="vi">${vi}</div><div style="${big?'':'color:var(--mute,#5a6478)'}">${ja}</div></div>`;
+function opSafari(st,i){const e=opEnv(),and=e.os==='and',app=and?'Chrome':'Safari';
+ const head=`<div style="text-align:center;margin:2px 0 8px">${and?opGlobe(88):opCompass(96)}<div class="small" style="font-weight:700;margin-top:2px">${app}</div></div>
+  ${BL('Hãy mở trang này bằng '+app,'まず、この サイトは <b>'+app+'</b>で ひらいて ください',true)}
+  <div style="margin:8px 0 10px">${BL('Nếu mở trong LINE, Messenger, Zalo…, tiến độ có thể bị mất.','LINEや Messengerの なかで ひらくと、きろくが きえる ことが あります。')}</div>`;
+ const ok=`<div class="v2card" style="display:flex;align-items:center;gap:10px;border:2px solid #3aa655"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3aa655"/><path d="M6.5 12.5l3.5 3.5 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${BL('Bạn đang dùng '+app+' rồi','いま '+app+'で ひらいて いるよ')}</div>`;
+ const ic=(n,svg)=>`<div style="flex:1;text-align:center"><div style="width:52px;height:52px;margin:0 auto 4px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative">${svg}<b style="position:absolute;left:-6px;top:-6px;width:20px;height:20px;border-radius:10px;background:var(--navy);color:#fff;font-size:12px;line-height:20px">${n}</b></div>`;
+ const steps=`<div class="v2card" style="display:flex;gap:6px;padding:10px 8px">
+  ${ic(1,'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1c2340" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>')}${BL('Chép link','リンクを コピー')}</div>
+  ${ic(2,and?opGlobe(34):opCompass(34))}${BL('Mở '+app,(and?'ちきゅう':'コンパス')+'の アイコンを おす')}</div>
+  ${ic(3,'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1c2340" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h6"/></svg>')}${BL('Dán vào ô địa chỉ',(and?'うえ':'うえ（した）')+'の アドレスに はりつける')}</div></div>`;
+ const copyB=`<button class="v2b" data-op8copy>${BL('Chép đường link','リンクを コピーする')}</button><div id="op8msg" class="small" style="text-align:center;min-height:20px;margin-top:4px;font-weight:700;color:#3aa655"></div>`;
+ const goB=(big)=>big?`<button class="v2b" data-opn>Tiếp ／ つぎへ</button>`:`<div style="text-align:center"><button class="v2l" data-opn>Tiếp tục ở đây ／ このまま つづける</button></div>`;
+ const body=e.st==='ok'?ok:steps;
+ const btns=e.st==='ok'?goB(true):e.st==='other'?copyB+goB(false):copyB+goB(true);
+ return `${opDots(st,i)}${head}${body}${panel(btns)}`}
+/* ---- 20-8: the page grows ---- */
+let OPGT=null;
+function opGrowFrames(){const keepU=S.pr.use,keepO=prOwn;let out=[];
+ try{prOwn=()=>({sc:new Set(['umi']),pet:new Set(['neko','inu']),it:new Set(['hat']),th:new Set(['yoru','sakura']),bub:true});
+  const base={bg:null,t:'a',pets:[],wear:{},name:{},voice:{},bub:-1,th:'yoru'};
+  const F=[[null,'n',{}],[null,'n',{pets:['neko']}],['umi','d',{bg:'umi',pets:['neko']}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']}}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']},bub:1}]];
+  out=F.map(([sc,t,u])=>{S.pr.use=Object.assign({},base,u);return prPhone(sc,t,false)})}catch(e){out=[]}
+ finally{S.pr.use=keepU;prOwn=keepO}return out}
+function opGrow(st,i){const fr=opGrowFrames(),rm=typeof prRM==='function'&&prRM();
+ const ph=(h,k)=>`<div class="op9f${k===0?' on':''}"><div class="pr-nowin">${h}</div></div>`;
+ const pics=rm?`<div class="op9grid" aria-hidden="true" inert>${[0,1,2,4].filter(k=>fr[k]).map(k=>`<div class="op9s"><div class="pr-nowin">${fr[k]}</div></div>`).join('')}</div>`
+  :`<div class="op9stage" aria-hidden="true" inert>${fr.map(ph).join('')}</div>`;
+ const icon=p=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+ const row=(p,vi,ja)=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0">${icon(p)}${BL(vi,ja)}</div>`;
+ const box=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect x="5" y="16" width="30" height="20" rx="3" fill="#ff8fab"/><rect x="3" y="11" width="34" height="8" rx="3" fill="#f2647c"/><rect x="18" y="11" width="4" height="25" fill="#ffd84d"/><text x="20" y="33" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">?</text></svg>`;
+ const how=`<div class="v2card" style="display:flex;align-items:center;gap:12px"><div class="op9how" aria-hidden="true"><span class="op9gear">${IC.set||''}</span><svg class="op9hand" viewBox="0 0 24 24" width="28" height="28"><path d="M9 21v-9a1.5 1.5 0 0 1 3 0v-1a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-3-1.4L5.6 15a1.5 1.5 0 0 1 2.3-2L9 14.2V5a1.5 1.5 0 0 1 3 0v7" fill="#fde0c8" stroke="#4a3c35" stroke-width="1.4" stroke-linejoin="round"/></svg></div>${BL('Bấm nút cài đặt ở góc trên bên phải để thay đổi','みぎうえの せってい ボタンを おすと、かえられるよ')}</div>`;
+ const last=i===st.length-1;
+ const nb=last?`<button class="v2b" data-opday1>${opDay1L()}</button>`:`<button class="v2b" data-opn>${L2('Tiếp','つぎへ')}</button>`;
+ return `${opDots(st,i)}<h2 style="margin-bottom:4px">${BL('Càng học, trang của bạn càng vui!','べんきょうすると、どんどん ふえるよ！',true)}</h2>
+  <div style="display:flex;align-items:center;gap:10px">${pics}<div style="flex:1">
+  ${row('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/>','Hình nền mới','あたらしい はいけい')}
+  ${row('<circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><circle cx="5" cy="13" r="2"/><circle cx="19" cy="13" r="2"/><path d="M12 12c-3 0-5 3-5 5s2 3 5 3 5-1 5-3-2-5-5-5z"/>','Các bạn thú dễ thương','かわいい どうぶつ')}
+  ${row('<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>','Quần áo và màu sắc','ふくと いろ')}
+  <div style="display:flex;gap:6px;margin-top:4px">${box}${box}</div></div></div>${how}${panel(nb)}`}
+function opGrowRun(){clearInterval(OPGT);const f=[...document.querySelectorAll('.op9stage .op9f')];if(!f.length)return;let n=0;
+ OPGT=setInterval(()=>{if(!document.body.contains(f[0])){clearInterval(OPGT);return}f[n].classList.remove('on');n=(n+1)%f.length;f[n].classList.add('on')},1800)}
+{const _o=v2open;v2open=function(){clearInterval(OPGT);const st=opSteps(),i=Math.min(OPN,st.length-1),s=st[i];
+ if(s===1){A2FROM=Object.assign(A2FROM||{},{safariSeen:1})}/* "open in Safari" is asked on the first screen now */
+ if(s===OPSF){app.innerHTML=opSafari(st,i);return}
+ if(s===OPGROW){app.innerHTML=opGrow(st,i);addFuri(app);opGrowRun();return}
+ _o();
+ /* the stamp screen: only the stamp, the rest is on the next screen */
+ if(s===5){const c=app.querySelector('.v2card');if(c){const r=c.querySelector('.v2row');if(r)r.remove();const t=c.querySelector('.small');if(t)t.textContent=L2('Học mỗi ngày sẽ được đóng dấu. Nghỉ vài hôm, dấu vẫn không mất.','まいにち べんきょうすると スタンプが もらえるよ。やすんでも きえないよ。')}
+  if(i<st.length-1){const b=app.querySelector('[data-opday1]');if(b){b.removeAttribute('data-opday1');b.setAttribute('data-opn','');b.textContent=L2('Tiếp','つぎへ')}}}};
+ V2VIEWS.v2open=v2open}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-op8copy]');if(!b)return;e.stopPropagation();const u=location.href.split('#')[0].split('?')[0];
+ const ok=()=>{const m=document.getElementById('op8msg');if(m)m.textContent='Đã chép ／ コピーしたよ ✓'};
+ try{navigator.clipboard.writeText(u).then(ok,()=>{prompt('',u)})}catch(x){prompt('',u)}},true);
+
 /* ===== note 11-5 (2026-12-27): her own photo as an icon (hers and the partner's). Kept on the phone in its own key
    (PFX-icons: {me,you,t}), never in S. 256×256 JPEG of at most 40 KB, made on the phone; the original photo and its
    location data are never kept (a canvas has none). Logged in: users/{uid}/data/icons, so another phone shows it too. ===== */
@@ -8709,10 +8940,14 @@ if(np5())save();
 /* test page tool only (tools/trcheck.html): lets the overflow check drive this page when opened with ?trcheck= */
 if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 
+/* note 20-5: the new pictures are put on the words once more at the very end, when every word exists
+   (some words are made later than pic19.js runs: はる・けいじばん・きっぷうりば・南口・〜号車) */
+W.forEach(w=>{if(PIC19[w.id])w.img=PIC19[w.id]});if(typeof W_ALL!=='undefined'&&W_ALL)W_ALL.forEach(w=>{if(PIC19[w.id])w.img=PIC19[w.id]});
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227220848';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227231218';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
