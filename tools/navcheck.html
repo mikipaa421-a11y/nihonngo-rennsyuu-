@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>navcheck</title></head><body style="font:13px monospace">
+<p>もどった時の位置の確認（指示18-3。試す版用の道具。本番では使わない）</p><div id="out">running…</div><div id="fr"></div>
+<script>
+const out=document.getElementById('out'),res=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const f=document.createElement('iframe');f.width=390;f.height=844;f.src='../v2.html?trcheck=nav&t='+Date.now();document.getElementById('fr').appendChild(f);
+ await new Promise(r=>f.onload=r);await sleep(1500);const w=f.contentWindow,d=w.document,E=c=>w.__X(c),K=el=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+ const vis=(el,box)=>{if(!el||!el.isConnected)return 'gone';const r=el.getBoundingClientRect();const top=box?Math.max(0,box.getBoundingClientRect().top):0,bot=box?Math.min(w.innerHeight,box.getBoundingClientRect().bottom):w.innerHeight;return (r.bottom>top&&r.top<bot)?'ok':'out('+Math.round(r.top)+')'};
+ E("localStorage.setItem(PFX+'-intro-seen','1');S.lang='ja';CXF='all';CXP='v';CJ.q='';CJ.key=null;WT='c';WD=null;view='v2words';TAB='w';render()");await sleep(300);
+ // 1) conjugation table: the box (.cxw) scrolls inside
+ for(const pos of ['top','mid','bottom']){E("CJ.key=null;WT='c';v2words()");await sleep(200);const box=d.querySelector('.cxw'),rs=[...d.querySelectorAll('tr[data-cxk]')];const row=rs[pos==='top'?2:pos==='mid'?(rs.length>>1):rs.length-3];
+  row.scrollIntoView({block:'center'});await sleep(200);const key=row.dataset.cxk,bt=box.scrollTop,py=w.scrollY;K(row);await sleep(300);K(d.querySelector('[data-cxback]'));await sleep(400);
+  const r2=d.querySelector(`tr[data-cxk="${key}"]`),b2=d.querySelector('.cxw');res.push(`かつようの表 ${pos} ${key}: 箱 ${bt}→${b2.scrollTop} ページ ${py}→${w.scrollY} 見える:${vis(r2,b2)} 黄色:${r2&&r2.classList.contains('v2hl')}`)}
+ // 2) word list (filter: all words), the page scrolls
+ E("WF.f='all';WF.sc='all';WF.p='all';WF.l='all';WF.q='';WT='w';WD=null;v2words()");await sleep(300);
+ for(const pos of ['top','mid','bottom']){E("WT='w';WD=null;v2words()");await sleep(300);const rs=[...d.querySelectorAll('[data-wd]')];const row=rs[pos==='top'?2:pos==='mid'?(rs.length>>1):rs.length-3];
+  row.scrollIntoView({block:'center'});await sleep(200);const id=row.dataset.wd,py=w.scrollY;K(row.querySelector('b')||row);await sleep(300);K(d.querySelector('[data-wback]'));await sleep(400);
+  const r2=d.querySelector(`[data-wd="${id}"]`);res.push(`ことばの一覧 ${pos} ${id}: ページ ${py}→${w.scrollY} 見える:${vis(r2)} 黄色:${r2&&r2.classList.contains('v2hl')}`)}
+ // 3) table → word → usage page → back → back
+ E("CJ.key=null;WT='c';WD=null;CXF='all';CXP='v';v2words()");await sleep(300);{const box=d.querySelector('.cxw'),rs=[...d.querySelectorAll('tr[data-cxk]')],row=rs[rs.length>>1];row.scrollIntoView({block:'center'});await sleep(200);const key=row.dataset.cxk;K(row);await sleep(300);
+  const us=[...d.querySelectorAll('[data-usek]')];const u=us[us.length-2];u.scrollIntoView({block:'center'});await sleep(200);const uk=u.dataset.usek,uy=w.scrollY;K(u);await sleep(300);K(d.querySelector('[data-useback]'));await sleep(400);
+  const u2=d.querySelector(`[data-usek="${uk}"]`);res.push(`使い方→もどる ${key}/${uk}: ページ ${uy}→${w.scrollY} 見える:${vis(u2)} 黄色:${u2&&u2.classList.contains('v2hl')}`);
+  K(d.querySelector('[data-cxback]'));await sleep(400);const r2=d.querySelector(`tr[data-cxk="${key}"]`);res.push(`→もう一度もどる ${key}: 見える:${vis(r2,d.querySelector('.cxw'))} 黄色:${r2&&r2.classList.contains('v2hl')}`)}
+ out.textContent='DONE\n'+res.join('\n')})().catch(e=>out.textContent='ERR '+e.message+' '+e.stack);
+</script></body></html>
