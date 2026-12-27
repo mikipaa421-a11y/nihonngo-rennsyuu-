@@ -299,6 +299,10 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .trx .tr-sc button{white-space:normal}
 .trgd0{flex:none;width:14px;height:14px;border-radius:50%;background:#ff8a00;animation:trxgd 1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.trgd0{animation:none;background:#fff;box-shadow:0 0 0 4px #ff8a00}}
+/* note 17: password eye */
+.pwbox{position:relative}
+.pweye{position:absolute;right:4px;top:calc(6px + 5px);width:44px;height:44px;border:0;background:none;color:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:12px;padding:0}
+.pweye:focus-visible{outline:3px solid var(--org)}
 
 </style>
 </head>
@@ -6734,7 +6738,7 @@ const AUTHERR={'auth/invalid-email':['Địa chỉ email chưa đúng.','メー�
  'auth/too-many-requests':['Thử nhiều lần quá. Hãy đợi một lát.','なんども ためしたので、すこし まってね。'],'auth/network-request-failed':['Không có mạng. Hãy thử lại sau.','でんぱが ないよ。あとで もういちど してね。'],
  'auth/operation-not-allowed':['Hiện không đăng ký mới được.','いまは あたらしい とうろくが できないよ。'],'auth/admin-restricted-operation':['Hiện không đăng ký mới được.','いまは あたらしい とうろくが できないよ。']};
 const authMsg=e=>{const t=AUTHERR[e&&e.code]||['Chưa được. Hãy thử lại.','うまく いかなかったよ。もういちど してね。'];return L2(t[0],t[1])};
-function v2login(){const inp=(id,type,ph,ac)=>`<input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" style="width:100%;box-sizing:border-box;min-height:54px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:19px;padding:0 14px;margin-top:6px">`;
+function v2login(){const inp=(id,type,ph,ac)=>type==='password'?pwInp(id,ac):`<input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" style="width:100%;box-sizing:border-box;min-height:54px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:19px;padding:0 14px;margin-top:6px">`;
  const title=LGM==='signup'?L2('Giữ tiến độ của bạn','きろくを まもる'):LGM==='reset'?L2('Quên mật khẩu','パスワードを わすれた'):L2('Đăng nhập','ログイン');
  app.innerHTML=`<div class="topq"><button class="icb" data-lgback aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><h2 style="margin:0">${title}</h2></div>
  ${LGM==='signup'?`<p>${L2('Đăng ký thì đổi điện thoại hay xoá ứng dụng, tiến độ vẫn còn.','とうろく すると、スマホを かえても、アプリを けしても、きろくが のこるよ。')}</p>`:''}
@@ -6789,6 +6793,21 @@ function syShow(){const el=document.getElementById('syline');if(el)el.textConten
 /* home again after studying: start what waited */
 {const _r=render;render=function(){_r();if(FBU&&SYDEFER&&SAFEV())setTimeout(syStart,300);if(FBU&&view==='v2home'&&S.flow&&S.flow.done&&S.flow.d===today()&&syGet().pend)syPush()}}
 V2VIEWS.v2login=v2login;
+
+/* note 17 (2026-12-28): an eye button at the right end of every password box. It only switches the box's type between
+   password and text (the box is never rebuilt, so the typed letters, the cursor and the keyboard stay). Hidden again on
+   submit, on leaving the screen and when the app goes to the background. The password is never logged or saved. */
+const PWEYE={off:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c5.5 0 9 5.5 9.6 7-.3.7-1.2 2.2-2.6 3.6M6.4 6.4C4.3 7.8 2.9 10 2.4 12c.6 1.5 4.1 7 9.6 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+ on:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 12C3 10.5 6.5 5 12 5s9 5.5 9.6 7c-.6 1.5-4.1 7-9.6 7s-9-5.5-9.6-7z"/><circle cx="12" cy="12" r="3"/></svg>'};
+const pwLab=on=>on?L2('Ẩn mật khẩu','パスワードを かくす'):L2('Hiện mật khẩu','パスワードを みる');
+function pwInp(id,ac){return `<div class="pwbox"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;min-height:54px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:19px;padding:0 60px 0 14px;margin-top:6px"><button type="button" class="pweye" data-pweye="${id}" aria-label="${pwLab(0)}" aria-pressed="false">${PWEYE.off}</button></div>`}
+function pwSet(b,on){const i=document.getElementById(b.dataset.pweye);if(!i)return;i.type=on?'text':'password';b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',pwLab(on));b.innerHTML=on?PWEYE.on:PWEYE.off}
+function pwHideAll(){document.querySelectorAll('[data-pweye]').forEach(b=>pwSet(b,0))}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pweye]'))e.preventDefault()},true);
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-pweye]'))e.preventDefault()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pweye]');if(b){e.preventDefault();e.stopPropagation();pwSet(b,b.getAttribute('aria-pressed')!=='true');return}
+ if(e.target.closest('[data-lgdo],[data-lgback],[data-lgmode]'))pwHideAll()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pwHideAll()});addEventListener('pagehide',pwHideAll);
 
 
 function trainMount(A,O){O=O||{};A.addEventListener('click',e=>{const b=e.target.closest('button,[data-tp],[data-tg]');if(!b||!A.contains(b))return;const dc=A._dc||0,d=b.dataset,kind=(b.id==='n'||b.id==='bk'||d.ttab!==undefined||d.tb!==undefined)?'top':'tap';setTimeout(()=>{if((A._dc||0)!==dc)trAfter(A,O,kind)},0)},true);setTimeout(()=>trAfter(A,O,'init'),0);A.classList.add('trx');A.classList.toggle('tr-free',!!O.free);A.classList.toggle('tr-jaonly',O.lang==='ja');const ST=O.steps||[0,1,2,3,4,5,6,7,8,9,10];let P=O.memo?1:0,S=O.start!=null&&ST.includes(O.start)?O.start:ST[0],ok=0,fin=0,m='top',bal=280,on=0,sel=null,done=0,msg='',tk1=null,car=0,N=1,C=3,Q=['5A'],VN=O.free?0:1,MT0='';
@@ -7430,10 +7449,13 @@ async function icPull(){try{if(typeof FB==='undefined'||!FB||!FBU)return;const r
  if((R.t||0)>(L.t||0)){icPut(R);render()}else if((L.t||0)>(R.t||0))await icPush();icApply()}catch(e){}}
 {const _ss=syStart0;syStart0=async function(){await _ss();await icPull()}}
 
+/* test page tool only (tools/trcheck.html): lets the overflow check drive this page when opened with ?trcheck= */
+if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227171123';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227171256';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
