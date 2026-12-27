@@ -271,6 +271,7 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 .trx.jaonly>:not(.memo) .vi{display:none}
 .trx .memo .vi{display:block}
 .trx img{max-width:100%}
+.trx{text-align:left;font-family:inherit}
 
 </style>
 </head>
@@ -6874,15 +6875,18 @@ draw()});draw();return {go,draw}}
 /* ===== note 13 (2026-12-27): train, alone from Matsusaka to Osaka-Namba. The practice screens are the designer's sample (train_core). ===== */
 /* furigana for the kanji of the practice (only inside the practice); never inside pictures (svg) or the real-screen mode */
 const TRF={近畿日本鉄道:'きんきにっぽんてつどう',下車前途無効:'げしゃぜんとむこう',近鉄丹波橋:'きんてつたんばばし',橿原神宮前:'かしはらじんぐうまえ',大和西大寺:'やまとさいだいじ',大和八木:'やまとやぎ',発着時刻:'はっちゃくじこく',現在時刻:'げんざいじこく',伊賀神戸:'いがかんべ',阿部野橋:'あべのばし',駅名検索:'えきめいけんさく',履歴確認:'りれきかくにん',選択人数:'せんたくにんずう',乗車日時:'じょうしゃにちじ',発売金額:'はつばいきんがく',近鉄奈良:'きんてつなら',選択座席:'せんたくざせき',使用可:'しようか',精算機:'せいさんき',区間:'くかん',着時刻:'ちゃくじこく',通路側:'つうろがわ',当日限:'とうじつかぎ',選択中:'せんたくちゅう',下市口:'しもいちぐち',領収書:'りょうしゅうしょ',確認:'かくにん',階段:'かいだん',本物:'ほんもの',名張:'なばり',車両:'しゃりょう',指定:'してい',呼出:'よびだし',見本:'みほん',布施:'ふせ',黄色:'きいろ',見方:'みかた',表示:'ひょうじ',配置:'はいち',奈良:'なら',古市:'ふるいち',練習:'れんしゅう',選択:'せんたく',名前:'なまえ',鶴橋:'つるはし',内容:'ないよう',客様:'きゃくさま',窓口:'まどぐち',硬貨:'こうか',乗換:'のりかえ',機械:'きかい',有効:'ゆうこう',四角:'しかく',実物:'じつぶつ',今日:'きょう',写真:'しゃしん',英語:'えいご',現金:'げんきん',吉野:'よしの',地図:'ちず',数字:'すうじ',履歴:'りれき',看板:'かんばん',動画:'どうが',回数:'かいすう',窓側:'まどがわ',着駅:'ちゃくえき',京都:'きょうと',紙幣:'しへい',通路:'つうろ',電車:'でんしゃ',駅名:'えきめい',
- 中:'なか',乗:'の',持:'も',含:'ふく',松:'まつ',高:'たか',離:'はな',列:'れつ',閉:'し',赤:'あか',緑:'みどり',近:'ちか',読:'よ',席:'せき',前:'まえ',着:'ちゃく',使:'つか',券:'けん',回:'かい',来:'く',横:'よこ',付:'つ',方:'かた',右:'みぎ',僅:'わず',数:'かず',左:'ひだり',書:'か',早:'はや',買:'か',同:'おな',降:'お',進:'すす',外:'そと',阪:'さか',所:'ところ',黒:'くろ',字:'じ',多:'おお'};
+ 中:'なか',日:'ひ',月:'がつ',乗:'の',持:'も',含:'ふく',松:'まつ',高:'たか',離:'はな',列:'れつ',閉:'し',赤:'あか',緑:'みどり',近:'ちか',読:'よ',席:'せき',前:'まえ',着:'ちゃく',使:'つか',券:'けん',回:'かい',来:'く',横:'よこ',付:'つ',方:'かた',右:'みぎ',僅:'わず',数:'かず',左:'ひだり',書:'か',早:'はや',買:'か',同:'おな',降:'お',進:'すす',外:'そと',阪:'さか',所:'ところ',黒:'くろ',字:'じ',多:'おお'};
 /* new words of note 13 get furigana everywhere */
 {const add={近鉄:'きんてつ',残額:'ざんがく',号車:'ごうしゃ',南口:'みなみぐち',発:'はつ'};for(const k in add)if(!FURI[k]){FURI[k]=add[k];FKEYS.push(k)}FKEYS.sort((a,b)=>b.length-a.length)}
 const TRK=[...new Set([...FKEYS,...Object.keys(TRF)])].sort((a,b)=>b.length-a.length);
-function furiRun2(run,next){let out='',i=0;while(i<run.length){const k=TRK.find(x=>run.startsWith(x,i));if(!k){out+=run[i];i++;continue}
- let r=FURI[k]||TRF[k];if(k==='行')r=run[i+1]===undefined&&next==='き'?'ゆ':'ゆき';out+=`<ruby>${k}<rt>${r}</rt></ruby>`;i+=k.length}return out}
+function furiRun2(run,next,prev){let out='',i=0;while(i<run.length){const k=TRK.find(x=>run.startsWith(x,i));if(!k){out+=run[i];i++;continue}
+ let r=TRF[k]||FURI[k];const nx=i+k.length<run.length?run[i+k.length]:next,pv=i>0?run[i-1]:prev;
+ if(k==='行')r=nx==='き'?'ゆ':/[くかっこけ]/.test(nx||'')?'い':'ゆき';
+ if(k==='日'&&/\d/.test(pv||''))r=/10$/.test(prev||'')?'とおか':'にち';
+ out+=`<ruby>${k}<rt>${r}</rt></ruby>`;i+=k.length}return out}
 addFuri=function(root){if(!root||!root.ownerDocument)return;if(root.closest&&root.closest('svg,.nofuri'))return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[\u4e00-\u9fff々]/.test(n.nodeValue)&&!n.parentNode.closest('ruby,rt,script,style,option,select,textarea,title,svg,.nofuri')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  const list=[];while(tw.nextNode())list.push(tw.currentNode);
- list.forEach(n=>{const t=n.nodeValue,inT=n.parentNode.closest('.trx');const html=esc(t).replace(/[\u4e00-\u9fff々]+/g,(m,off,str)=>(inT?furiRun2:furiRun)(m,str[off+m.length]));if(html===esc(t))return;const sp=document.createElement('span');sp.innerHTML=html;n.replaceWith(...sp.childNodes)})};
+ list.forEach(n=>{const t=n.nodeValue,inT=n.parentNode.closest('.trx');const html=esc(t).replace(/[\u4e00-\u9fff々]+/g,(m,off,str)=>(inT?(a,b)=>furiRun2(a,b,str.slice(Math.max(0,off-2),off)):furiRun)(m,str[off+m.length]));if(html===esc(t))return;const sp=document.createElement('span');sp.innerHTML=html;n.replaceWith(...sp.childNodes)})};
 /* which screens of the sample on which plan day (note 13-1); day 14 runs them all, with nothing lit */
 const TRAIN_DAY={8:[1],9:[2],10:[6],11:[0,3,4],12:[5,8,9],13:[7,10]};
 const G_TRAIN_STEP='train',G_PRAC_STEP='trainall';
@@ -6900,7 +6904,7 @@ function flTrainAll(){const f=fl();if(f.tmemo){app.innerHTML=`${topQ()}${trMemoC
 {const _f=v2flow;v2flow=function(){const f=fl();const s=f&&f.steps[f.i];if(s==='train'){flTrain();return}if(s==='trainall'){flTrainAll();return}return _f()};V2VIEWS.v2flow=v2flow}
 /* any time: the practice (lit) and the station note, from home and from the scene list */
 function v2train(){const t=trLoad();app.innerHTML=`<div class="topq"><button class="icb" data-tab="m" aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><b style="flex:1">${L2('Luyện đi tàu','でんしゃの れんしゅう')}</b></div>${t.memo?trMemoCard():''}<div id="trbox"></div>
- <div style="text-align:center;margin-top:8px"><button class="v2l" data-v2go="oldprac">${L2('Bài luyện khác (đi đến ga Tsu, vé 490円)','ほかの れんしゅう（津へ 行く・きっぷ 490円）')}</button></div>`;
+ <div style="text-align:center;margin-top:8px"><button class="v2l" data-v2go="oldprac">${L2('Bài luyện khác (đi đến ga Tsu, vé 490円)','ほかの れんしゅう（津へ いく・きっぷ 490円）')}</button></div>`;
  trMount(document.getElementById('trbox'),{memo:TRMEMO,start:t.s,onStep:n=>trSave({s:n,memo:0}),onDone:()=>{trSave({s:0,memo:1,full:today()});TRMEMO=0;v2train();window.scrollTo(0,0)}});TRMEMO=0}
 let TRMEMO=0;V2VIEWS.v2train=v2train;
 {const _h=v2home;v2home=function(){_h();const st=app.querySelector('[data-v2go="cards"]');if(st)st.insertAdjacentHTML('afterend',`<div class="v2row" style="justify-content:center;gap:8px;margin:2px 0 4px"><button class="v2l onbg" style="background:#fff;border-radius:20px;padding:0 14px;min-height:40px;text-decoration:none" data-v2go="train">${L2('Luyện đi tàu','でんしゃの れんしゅう')}</button><button class="v2l onbg" style="background:#fff;border-radius:20px;padding:0 14px;min-height:40px;text-decoration:none" data-v2go="trmemo">${L2('Ghi chú ở ga','駅で 見る メモ')}</button></div>`)}}
@@ -7279,11 +7283,33 @@ if(S.autoNext){S.autoNext=null}
  if(f&&f.gv===GV&&f.gn&&gLast(f.gn)){const c=app.querySelector('.v2card');if(c)c.insertAdjacentHTML('beforebegin',`<div class="v2card" style="text-align:center;padding:12px;margin-top:10px"><div style="font-size:22px;font-weight:800">${L2('Chủ đề này đã xong hết rồi!','この ばめんは ぜんぶ おわったよ！')}</div><div class="small">${esc(scName(f.sc))}</div></div>`)}}}
 /* the numbers 1 to 10 are not counted as words to learn */
 {const _sc=sceneCounts;sceneCounts=function(sc){const out=[];for(let i=W.length-1;i>=0;i--)if(NUM10.has(W[i].id))out.push(...W.splice(i,1));try{return _sc(sc)}finally{W.push(...out.reverse())}}}
+/* ===== note 11-2: a screen that says what comes next. One at the start of the day (the whole list), and one before each part
+   (not right after the day's list, not before the stamp, not counted in the progress line). Saved in S.flow (di, ivd). ===== */
+const INTRO={rev:['Ôn tập','ふくしゅう','Nhớ lại những từ đã học trước đây.','まえに ならった ことばを おもいだそう'],
+ new:['Từ hôm nay','きょうの ことば','Học các từ mới của hôm nay.','きょうの ことばを おぼえよう'],
+ card:['Thẻ từ','カード','Kiểm tra xem bạn đã nhớ chưa.','おぼえたか たしかめよう'],
+ conj:['Dạng của từ hôm nay','きょうの かたち','Học cách đổi dạng của từ.','ことばの かたちを おぼえよう'],
+ quiz:['Câu đố','もんだい','Trả lời bằng các từ hôm nay.','きょうの ことばで こたえよう'],
+ speak:['Nói','はなす','Nói thành tiếng để trả lời.','こえに だして へんじしよう'],
+ train:['Luyện ở nhà ga','でんしゃの れんしゅう','Thử làm từng bước ở nhà ga.','えきで やって みよう'],
+ trainall:['Đi thử từ đầu đến cuối','とおしで れんしゅう','Tự làm một mình đến cuối, không có gợi ý sáng.','ひとりで さいごまで いって みよう']};
+function introN(f,s){if(s==='rev')return L2((f.rq||[]).length+' câu',(f.rq||[]).length+'もん');if(s==='new'||s==='card')return L2((f.words||[]).length+' từ',(f.words||[]).length+'こ');if(s==='conj')return L2((f.ckeys||[]).length+' dạng',(f.ckeys||[]).length+'こ');if(s==='quiz')return L2((f.q||[]).length+' câu',(f.q||[]).length+'もん');return ''}
+function introDay(f){const list=f.steps.filter(s=>INTRO[s]);app.innerHTML=`${topQ()}<h2 style="margin:4px 0">${L2('Bài học hôm nay','きょうの べんきょう')}</h2>${f.sc&&SC[f.sc]?`<div class="small" style="font-weight:700;margin-bottom:8px">${L2('Chủ đề: ','ばめん：')}${esc(scName(f.sc))}${f.gn?' · '+L2('Ngày '+f.gn,'ぜんぶで '+f.gn+'にちめ'):''}</div>`:''}
+ <div class="v2card"><ol style="margin:0;padding-left:1.4em;font-size:19px;line-height:1.9">${list.map(s=>`<li><b>${L2(INTRO[s][0],INTRO[s][1])}</b> <span class="small mute">${introN(f,s)}</span></li>`).join('')}</ol></div>${panel(`<button class="v2b" data-fl="introgo">${L2('Bắt đầu','はじめる')}</button>`)}`}
+function introStep(f,s){const t=INTRO[s];let body='';
+ if(s==='new')body=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px">${(f.words||[]).map(wd).filter(Boolean).map(w=>`<div class="v2card" style="margin:0;padding:8px;text-align:center">${w.img?`<div style="height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden">${picH(w,'sp')}</div>`:''}<b style="font-size:18px">${jaH(w)}</b><div class="small" lang="vi">${esc(w.vi)}</div></div>`).join('')}</div>`;
+ if(s==='conj'){const k=(f.ckeys||[])[0];if(k){const [d,fk]=k.split('|'),ci=conjInfo(k,false),fm=(isAdjKey(k)?AFV:VFV)[fk]||'';body=`<div class="v2card" style="text-align:center"><div style="font-size:26px;font-weight:800">${esc(ci.name[1])}</div><div lang="vi">${esc(ci.name[0])}</div><div class="small mute" style="margin-top:4px" lang="vi">${esc(fm.replace(/\{x\}/g,'…'))}</div></div>`}}
+ app.innerHTML=`${topQ()}<div style="text-align:center;margin:18px 0 10px"><div style="font-size:30px;font-weight:800">${L2(t[0],t[1])}</div>${introN(f,s)?`<div style="font-size:20px;font-weight:700;color:var(--org)">${introN(f,s)}</div>`:''}<div style="font-size:18px;margin-top:6px">${L2(t[2],t[3])}</div></div>${body}${panel(`<button class="v2b" data-fl="introgo">${L2('Bắt đầu','はじめる')}</button>`)}`}
+{const _f=v2flow;v2flow=function(){const f=fl();if(f&&!FLX&&!window.NOINTRO&&f===S.flow&&f.gv===GV&&f.i<f.steps.length&&REV==null&&PEEK==null){const s=f.steps[f.i];
+  if(!f.di&&f.i===0&&f.qi===0){introDay(f);return}
+  if(INTRO[s]&&f.ivd!==f.i&&f.qi===0&&!(f.ts!=null&&(s==='train'||s==='trainall'))){introStep(f,s);return}}
+ return _f()};V2VIEWS.v2flow=v2flow}
+{const _h=flHandle;flHandle=function(d,b){if(d.fl==='introgo'){const f=fl();if(!f.di){f.di=1;f.ivd=f.i}else f.ivd=f.i;flSave();v2flow();window.scrollTo(0,0);return}return _h(d,b)}}
 
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227155022';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227155446';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
