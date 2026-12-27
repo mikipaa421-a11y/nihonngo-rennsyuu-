@@ -6730,7 +6730,7 @@ async function lgDo(){const em=(document.getElementById('lgm')||{}).value||'',pw
  catch(e){LGBUSY=0;LGMSG={t:authMsg(e)};v2login();const a=document.getElementById('lgm');if(a)a.value=em}}
 async function lgOut(){if(!FB)return;try{if(syGet().pend)await syPush()}catch(e){}try{await FB.m.signOut(FB.auth)}catch(e){}FBU=null;SYST={st:'off',t:0};/* the record stays on this phone */render()}
 function lgHandle(d){
- if(d.lgback!==undefined){LGMSG='';if(LGM!=='login'&&LGFROM!=='openend'&&LGM==='reset'){LGM='login';v2login();return true}view=LGFROM==='set'?'v2set':'v2open';render();return true}
+ if(d.lgback!==undefined){LGMSG='';if(LGM!=='login'&&LGFROM!=='openend'&&LGM==='reset'){LGM='login';v2login();return true}view=LGFROM==='set'?'v2set':LGFROM==='home'?'v2home':'v2open';render();return true}
  if(d.lgmode){LGM=d.lgmode;LGMSG='';v2login();return true}
  if(d.lgdo!==undefined){lgDo();return true}
  if(d.lglater!==undefined){lgDone();return true}
@@ -7305,11 +7305,22 @@ function introStep(f,s){const t=INTRO[s];let body='';
   if(INTRO[s]&&f.ivd!==f.i&&f.qi===0&&!(f.ts!=null&&(s==='train'||s==='trainall'))){introStep(f,s);return}}
  return _f()};V2VIEWS.v2flow=v2flow}
 {const _h=flHandle;flHandle=function(d,b){if(d.fl==='introgo'){const f=fl();if(!f.di){f.di=1;f.ivd=f.i}else f.ivd=f.i;flSave();v2flow();window.scrollTo(0,0);return}return _h(d,b)}}
+/* ===== note 11-6: where the record is kept. A small note on home when the page is not opened from the home-screen icon
+   and she is not logged in (closed: not shown for 3 days); "いまの きろく" in settings ===== */
+const LOCBK=PFX+'-locnote';
+
+const loggedIn=()=>typeof FBU!=='undefined'&&!!(FBU&&FBU.uid);
+function locNoteDue(){if(isStandalone()||loggedIn())return false;let d='';try{d=localStorage.getItem(LOCBK)||''}catch(e){}return !d||addDays(-3)>=d}
+{const _h=v2home;v2home=function(){_h();if(!locNoteDue())return;const top=app.firstElementChild;const h=`<div class="v2card v2row" style="gap:8px;padding:10px 12px;margin:0 0 8px;align-items:flex-start"><button class="v2l" style="flex:1;text-align:left;text-decoration:none;font-size:15px;line-height:1.4;min-height:0;padding:0" data-lgopen="login" data-lgfrom="home">${L2('Dữ liệu học chỉ lưu trên màn hình này. Đăng nhập thì mở ở đâu cũng học tiếp được.','きろくは この がめんだけに あります。ログインすると、どこで ひらいても つづきから できます')}</button><button class="icb" data-locx aria-label="${L2('Đóng','とじる')}">${IC.x}</button></div>`;if(top)top.insertAdjacentHTML('afterend',h);else app.insertAdjacentHTML('afterbegin',h)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-locx]');if(!b)return;e.stopPropagation();try{localStorage.setItem(LOCBK,today())}catch(x){}render()},true);
+function recNow(){const n=(S.stamps||[]).length+(S.cards||[]).length*7,days=Object.keys(S.sdays||{}).sort(),last=days[days.length-1];
+ return `<div class="v2card"><b>${L2('Dữ liệu hiện tại','いまの きろく')}</b><div class="small" style="margin-top:6px;line-height:1.8">${L2('Số dấu: ','スタンプ：')}<b>${n}</b><br>${L2('Ngày học gần nhất: ','さいごに べんきょうした 日：')}<b>${last?fmtD(last)+' '+last.slice(0,4):'—'}</b><br>${L2('Nơi lưu: ','ほぞん先：')}<b>${loggedIn()?L2('Trực tuyến (đã đăng nhập)','オンライン（ログイン中）'):L2('Chỉ trên màn hình này','この がめんだけ')}</b></div>${loggedIn()?'':`<div class="small mute" style="margin-top:4px">${L2('Mở trong ứng dụng khác, Safari, hay biểu tượng ở màn hình chính thì dữ liệu có thể khác nhau.','アプリの 中・Safari・ホームの アイコンで ひらくと、きろくが べつべつに なる ことが あります。')}</div>`}</div>`}
+{const _s=v2set;v2set=function(){_s();const e=app.querySelector('[data-erropen]');const card=e&&e.closest('.v2card,details');const h=recNow();if(card)card.insertAdjacentHTML('beforebegin',h);else{const p=app.querySelector('.panel');if(p)p.insertAdjacentHTML('beforebegin',h);else app.insertAdjacentHTML('beforeend',h)}};V2VIEWS.v2set=v2set}
 
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227155446';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227155647';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
