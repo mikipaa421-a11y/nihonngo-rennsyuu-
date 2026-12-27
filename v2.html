@@ -5657,7 +5657,7 @@ function wForms(w){const base=[kn(w),String(w.ja||'').replace(/（.*?）/g,'').r
  const d=kn(w),v=w.p==='v'||vbInfo(d)?vbInfo(d):null;if(v){const c=conj(d,v[2]);[c.i+'ます',c.i+'たい',c.i+'に',c.i+'ました',c.i+'ません',c.nai,c.te,c.ta,c.vol,c.te+'る'].forEach(x=>{if(x&&x.length>1)f.add(x)})}
  if(w.p==='ia'&&d.endsWith('い')&&d.length>2)[d.slice(0,-1)+'くない',d.slice(0,-1)+'かった',d.slice(0,-1)+'くて'].forEach(x=>f.add(x));
  return [...f].sort((a,b)=>b.length-a.length)}
-const todayIds=()=>dayWords(Math.min(curDay(),courseDays().length-1))||[];
+function todayIds(){return dayWords(Math.min(curDay(),courseDays().length-1))||[]}
 let FORMOWN=null;function formOwners(){if(FORMOWN)return FORMOWN;FORMOWN={};(W_ALL||W).forEach(w=>{const b=kn(w);wForms(w).forEach(f=>{(FORMOWN[f]=FORMOWN[f]||new Set()).add(b)})});return FORMOWN}
 function msgHits(t){const out=[],own=formOwners();todayIds().map(wd).filter(Boolean).forEach(w=>{for(const f of wForms(w)){if(own[f]&&own[f].size>1)continue;const i=t.indexOf(f);if(i>=0){out.push([i,i+f.length]);break}}});return out}
 function todayMsg(){if(allDone())return {ja:L2('Từ mới đã hết! Cùng ôn lại nhé.','あたらしい ことばは ぜんぶ おわり！ ふくしゅうしよう'),vi:'',w:'sys'};
@@ -6130,7 +6130,7 @@ function cardsHtml(){const sel=CSEL&&(()=>{const [c,i]=CSEL.split('|');const car
 function v2cards(){app.innerHTML=`<div class="topq"><button class="icb" data-tab="m" aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><h2 style="margin:0">${L2('Thẻ dấu','スタンプカード')}</h2></div>${cardsHtml()}${panel(tabs3())}`}
 /* memories */
 let VOICES=null;
-function v2mem(){TAB='k';const n=W.length;let l=0,k=0;W.forEach(w=>{const x=wSt(w.id);if(x!=='n')l++;if(x==='k')k++});const days=Object.keys(S.sdays||{}).length;
+function v2mem(){TAB='k';const WL=W.filter(w=>!(typeof NUM10!=='undefined'&&NUM10.has(w.id)));const n=WL.length;let l=0,k=0;WL.forEach(w=>{const x=wSt(w.id);if(x!=='n')l++;if(x==='k')k++});const days=Object.keys(S.sdays||{}).length;
  app.innerHTML=`<h2>${L2('Kỷ niệm','おもいで')}</h2>
  ${S.stamps.length||S.cards.length?'':`<div class="v2card">${L2('Học xong một ngày thì sẽ có dấu ở đây.','べんきょうが おわると、ここに スタンプが ふえるよ。')}</div>`}${cardsHtml()}
  <div class="v2card" id="voices"><b>${L2('Giọng của bạn','じぶんの こえ')}</b><div class="small mute">…</div></div>
@@ -6602,7 +6602,9 @@ const boxBetter=(a,b)=>!a?b:!b?a:((b.box||0)>(a.box||0)||((b.box||0)===(a.box||0
 function mapPick(a,b,pick){const o={...(a||{})};for(const k in (b||{}))o[k]=k in o?pick(o[k],b[k]):b[k];return o}
 function mergeS(L,R){const o={...R,...L};/* settings, names and the current scene follow this phone */
  o.words=mapPick(L.words,R.words,boxBetter);o.conj=mapPick(L.conj,R.conj,boxBetter);
- o.learned=mapPick(L.learned,R.learned,(x,y)=>x||y);o.fin=mapPick(L.fin,R.fin,(x,y)=>x||y);
+ o.learned=mapPick(L.learned,R.learned,(x,y)=>x||y);o.gpr=mapPick(L.gpr,R.gpr,(x,y)=>x||y);/* note 12: practice days done, conjugation plan (the one further on) */
+ if(L.gcj||R.gcj){const a=L.gcj||{i:-1,n:0},b=R.gcj||{i:-1,n:0};o.gcj=(b.i>a.i||(b.i===a.i&&(b.n||0)>(a.n||0)))?b:a}
+o.fin=mapPick(L.fin,R.fin,(x,y)=>x||y);
  o.lastD=mapPick(L.lastD,R.lastD,(x,y)=>String(y)>String(x)?y:x);o.sdays=mapPick(L.sdays,R.sdays,(x,y)=>x||y);
  o.days=mapPick(L.days,R.days,(x,y)=>((y&&y.n)||0)>((x&&x.n)||0)?y:x);o.qlog=mapPick(L.qlog,R.qlog,(x,y)=>((y&&y.n)||0)>((x&&x.n)||0)?y:x);
  /* stamps: put both phones' stamps together by date, keep all, then fill cards of 7 in date order */
@@ -6752,10 +6754,375 @@ function syShow(){const el=document.getElementById('syline');if(el)el.textConten
 {const _r=render;render=function(){_r();if(FBU&&SYDEFER&&SAFEV())setTimeout(syStart,300);if(FBU&&view==='v2home'&&S.flow&&S.flow.done&&S.flow.d===today()&&syGet().pend)syPush()}}
 V2VIEWS.v2login=v2login;
 
+/* ===== note 12 (2026-12-27): one fixed order of 282 days across the scenes =====
+   A day = one scene, its words and its conversation. Today = the first day in this order that still has a word
+   she has not learned (or the train practice day, not done yet). Records (S.learned, S.words, S.conj) and word ids
+   are not changed. New keys: S.gpick (a scene she picked for today), S.gpr (practice days done), S.gcj (conjugation plan). */
+const GPLAN=`date|d_hima,d_eiga,d_miru,d_iku,d_au|date1,dd1b
+reply|r_un,r_hai,r_uun,r_iie,r_wakatta|reply1
+kaiwa|k_kyou,k_ashita,k_kinou,k_nani,k_nanji|kaiwa1
+kihon|kh_koko,kh_soko,kh_asoko,kh_kono,kh_sono|NEW
+cafe|c_menu,c_mizu,c_coffee,c_ocha,c_futari|cafe1
+date|d_matsu,d_taberu,d_nomu,d_kau,d_kaeru|dd0,dd0b
+hito|hi_watashi,hi_anata,hi_namae,hi_hito,hi_san|NEW
+train|densha,eki,t_kintetsu,t_jr,t_uriba|NEW
+train|t_icoca,kenbaiki,charge,t_zangaku,otsuri|NEW
+train|kippu,joshaken,otona,kaisatsu,iriguchi|NEW
+train|futsu,kyuko,tokkyu,tokkyuken,yuki|NEW
+train|t_hatsu,t_gousha,noru,oriru,norikae|NEW
+train|bansen,t_hoomu,t_keijiban,t_minami,deguchi|NEW
+train||PRACTICE
+ie|ie_uchi,ie_toire,ie_doa,ie_mado,ie_kagi|NEW
+yousu|ys_ii,ys_warui,ys_atarashii,ys_furui,ys_totemo|NEW
+reply|r_wakarimashita,r_iiyo,r_chotto,r_arigatou,r_gomenne|reply-d1
+kihon|kh_ano,kh_are,kh_dore,kh_dono,kh_docchi|NEW
+kazu|kz_ji,kz_han,kz_gozen,kz_gogo,kz_fun|NEW
+machi|mc_ue,mc_shita,mc_naka,mc_soto,mc_tonari|NEW
+feelings|m_ureshii,m_tanoshii,m_kanashii,m_sabishii,m_kowai|feelings-d0
+tenki|tk_hare,tk_kumori,tk_furu,tk_atatakai,tk_suzushii|NEW
+shop|s_ikura,s_kore,s_sore,s_kudasai,s_fukuro|shop1
+norimono|nr_basu,nr_takushii,nr_chikatetsu,nr_jitensha,nr_michi|NEW
+hito|hi_okaasan,hi_otousan,hi_kazoku,hi_kyoudai,hi_kodomo|NEW
+work|w_ohayou,w_otsukare,w_osakini,w_yoroshiku,w_kashikomari|work-d0
+kazu|kz_getsuyoubi,kz_kayoubi,kz_suiyoubi,kz_mokuyoubi,kz_kinyoubi|NEW
+date|d_mise,d_issho,d_date,d_doko,d_itsu|dd2,dd2b
+gakkou|gk_sensei,gk_gakusei,gk_gakkou,gk_hon,gk_pen|NEW
+date|d_mattete,d_shashin,d_kawaii,d_kirei,d_present|dd3,dd3b
+cafe|c_oishii,c_chuumon,c_okaikei,c_tennai,c_mochikaeri|cafe-d1
+reply|r_sumimasen,r_soudane,r_tashikani,r_naruhodo,r_tabun|reply-d2
+yousu|ys_takusan,ys_sukoshi,ys_ooi,ys_sukunai,ys_motto|NEW
+feel|f_atama,f_onaka,f_te,f_ashi,f_me|feel1
+feelings|m_yatta,m_sugoi,m_yokatta,m_bikkuri,m_hazukashii|feelings-d1
+reply|r_sokka,r_hontou,r_iine,r_sounanda,r_hee|reply-d3
+kaiwa|k_gohan,k_shigoto,k_neru,k_okiru,k_tsukareta|kaiwa2
+kihon|kh_doushite,kh_nan,kh_dareka,kh_jaa,kh_demo|NEW
+shop|s_reji,s_okane,s_kaado,s_genkin,s_yasui|shop-d1
+kaiwa|k_daijoubu,k_oyasumi,k_asa,k_hiru,k_yoru|kaiwa-d2
+feel|f_itai,f_atsui,f_samui,f_nemui,f_suita|feel-d1
+kaiwa|k_ima,k_ie,k_heya,k_ofuro,k_sentaku|kaiwa-d3
+kazu|kz_doyoubi,kz_nichiyoubi,kz_konshuu,kz_raishuu,kz_senshuu|NEW
+ie|ie_isu,ie_teeburu,ie_beddo,ie_denki,ie_reizouko|NEW
+shop|s_takai,s_aru,s_iranai,s_receipt,s_point|shop-d2
+machi|mc_chikai,mc_tooi,mc_chikaku,mc_tokoro,mc_machi|NEW
+cafe|c_hashi,c_osusume,c_hitotsu,c_hot,c_ice|cafe-d2
+hito|hi_haha,hi_chichi,hi_ani,hi_ane,hi_jibun|NEW
+work|w_moushiwake,w_shoushou,w_yasumi,w_chikoku,w_shift|work-d1
+date|d_tanjoubi,d_asobu,d_kondo,d_aitai,d_daisuki|dd4,dd4b
+feelings|m_suki,m_okoru,m_iya,m_omoshiroi,m_kirai|feelings-d2
+kaiwa|k_souji,k_kaimono,k_benkyou,k_nihongo,k_muzukashii|kaiwa-d4
+reply|r_aa,r_ee,r_kekkou,r_saa,r_douzo|reply-d4
+kazu|kz_futatsu,kz_mittsu,kz_yottsu,kz_itsutsu,kz_ikutsu|NEW
+tenki|tk_natsu,tk_fuyu,tk_aki,tk_kisetsu,tk_haru_s|NEW
+kihon|kh_kocchi,kh_socchi,kh_acchi,kh_hoka,kh_mata|NEW
+yousu|ys_nagai,ys_mijikai,ys_hiroi,ys_semai,ys_amari|NEW
+kaiwa|k_kantan,k_isogashii,k_dekakeru,k_ittekimasu,k_itterasshai|kaiwa-d5
+feel|f_nodo,f_byouin,f_kusuri,f_isha,f_kao|feel-d2
+gakkou|gk_hiragana,gk_katakana,gk_kanji,gk_kotoba,gk_imi|NEW
+reply|r_doumo,r_hontouni,r_dame,r_shitsurei,r_orei|reply-d5
+norimono|nr_chizu,nr_massugu,nr_kousaten,nr_tsuku,nr_chuui|NEW
+date|d_tanoshimi,d_machiawase,d_mae,d_okureru,d_tsuita|dd5,dd5b
+kazu|kz_konban,kz_maiasa,kz_maiban,kz_kesa,kz_ban|NEW
+reply|r_mochiron,r_aisatsu,r_ojama,r_a,r_hisashiburi,r_iya|reply-d6,reply-d7
+cafe|c_amai,c_karai,c_niku,c_sakana,c_yasai|cafe-d3
+hito|hi_imouto,hi_otouto,hi_oniisan,hi_oneesan,hi_ryoushin|NEW
+shop|s_atatameru,s_doko,s_hoshii,s_size,s_iro|shop-d3
+machi|mc_migi,mc_hidari,mc_ushiro,mc_soba,mc_mukou|NEW
+ie|ie_abiru,ie_shawaa,ie_sekken,ie_futon,ie_yu|NEW
+kihon|kh_soushite,kh_sorekara,kh_dakara,kh_dewa,kh_mono,kh_soredewa|NEW
+kaiwa|k_tadaima,k_okaeri,k_ohayou,k_otsukare,k_dou|kaiwa-d6
+kazu|kz_hyaku,kz_man,kz_zero,kz_zenbu,kz_bangou|NEW
+date|d_tsukiau,d_kareshi,d_kanojo,d_tomodachi,d_kouen|dd6,dd6b
+yousu|ys_akarui,ys_kurai,ys_shizuka,ys_urusai,ys_ichiban|NEW
+feelings|m_komaru,m_tsumaranai,m_shinpai,m_ki,m_zannen|feelings-d3
+date|d_sanpo,d_eigakan,d_suizokukan,d_umi,d_yama|dd7,dd7b
+gakkou|gk_shitsumon,gk_kotaeru,gk_kotae,gk_oboeru,gk_narau|NEW
+feelings|m_ganbaru,m_kibun,m_odoroku,m_kokoro,m_tanoshimu|feelings-d4
+kaiwa|k_nande,k_dare,k_mou,k_mada,k_onakaippai|kaiwa-d7
+shop|s_ookii,s_chiisai,s_conveni,s_super,s_ao|shop-d4
+tenki|tk_inu,tk_neko,tk_petto,tk_doubutsu,tk_kotori|NEW
+date|d_kuruma,d_omiyage,d_ryokou,d_yotei,d_shuumatsu|dd8,dd8b
+feel|f_karada,f_kuchi,f_koe,f_shinu,f_sei|feel-d3
+work|w_joushi,w_renraku,w_kaisha,w_kata,w_kopii|work-d2
+kazu|kz_tsuitachi,kz_futsuka,kz_mikka,kz_yokka,kz_itsuka|NEW
+cafe|c_itadakimasu,c_shokken,c_yoyaku,c_asagohan,c_okashi|cafe-d4
+kihon|kh_kochira,kh_sochira,kh_achira,kh_donata,kh_ikaga|NEW
+hito|hi_otoko,hi_onna,hi_otokonoko,hi_onnanoko,hi_chan|NEW
+machi|mc_ginkou,mc_yuubinkyoku,mc_kouban,mc_omawarisan,mc_kado|NEW
+kazu|kz_muika,kz_nanoka,kz_youka,kz_kokonoka,kz_tooka|NEW
+date|d_yasumi,d_niau,d_kakkoii,d_yasashii,d_tewotsunagu|dd9,dd9b
+yousu|ys_benri,ys_fuben,ys_jouzu,ys_heta,ys_yukkuri|NEW
+norimono|nr_norimono,nr_jidousha,nr_unten,nr_untenshu,nr_chuushajou|NEW
+kaiwa|k_terebi,k_sumaho,k_genki,k_kaze,k_akeru|kaiwa-d8
+ie|ie_apaato,ie_genkan,ie_kaidan,ie_niwa,ie_otearai|NEW
+feelings|m_yorokobu,m_kimochi,m_anshin|feelings-d5
+feel|f_tsukareru,f_ha,f_hana,f_byouki,f_migaku|feel-d4
+kaiwa|k_shimeru,k_arau,k_iru,k_ireru,k_kaku|kaiwa-d9
+shop|s_aoi,s_aka,s_akai,s_uru,s_uwagi|shop-d5
+gakkou|gk_renshuu,gk_shukudai,gk_jugyou,gk_kyoushitsu,gk_kurasu|NEW
+kazu|kz_gatsu,kz_nichi,kz_kongetsu,kz_raigetsu,kz_sengetsu|NEW
+work|w_tsutomeru,w_moshimoshi,w_iken,w_kai,w_ukagau|work-d3
+kihon|kh_dake,kh_kurai,kh_nado,kh_hodo,kh_bakari|NEW
+cafe|c_osake,c_osara,c_obentou,c_kappu,c_karee|cafe-d5
+date|d_denwa,d_line,d_henji,d_ganbatte,d_kiwotsukete|dd10,dd10b
+hito|hi_hitori,hi_nin,hi_minna,hi_oozei,hi_kun|NEW
+tenki|tk_hareru,tk_kumoru,tk_yamu,tk_tenkiyohou,tk_taifuu|NEW
+kaiwa|k_kesu,k_sawaru,k_suteru,k_sumu,k_suru|kaiwa-d10
+date|d_matane,d_mukae,d_okuru,d_tsugi,d_hayaku|dd11,dd11b
+yousu|ys_omoi,ys_karui,ys_hayai2,ys_tsumetai,ys_nurui|NEW
+kazu|kz_kotoshi,kz_rainen,kz_kyonen,kz_nen,kz_toshi|NEW
+machi|mc_erebeetaa,mc_esukareetaa,mc_tatemono,mc_biru,mc_okujou|NEW
+work|w_otaku,w_gozaimasu,w_kisoku,w_irassharu,w_kachou|work-d4
+kihon|kh_yappari,kh_moshi,kh_tatoeba,kh_tashika,kh_mazu|NEW
+cafe|c_kissaten,c_gyuuniku,c_gyuunyuu,c_kudamono,c_koucha|cafe-d6
+kaiwa|k_tsukau,k_tsukeru,k_nugu,k_hataraku,k_yasumu|kaiwa-d11
+shop|s_en,s_kaban,s_kaburu,s_kiiro,s_kiiroi|shop-d6
+feel|f_mimi,f_undou,f_chikara,f_yaseru,f_haisha|feel-d5
+gakkou|gk_tesuto,gk_mondai,gk_shiken,gk_ten,gk_ukeru|NEW
+date|d_osoi,d_tenki,d_ame,d_kasa,d_ryouri|dd12,dd12b
+kazu|kz_sai,kz_hatachi,kz_hatsuka,kz_karendaa,kz_natsuyasumi|NEW
+feel|f_naoru,f_netsu,f_kega,f_nodo2,f_chi|feel-d6
+ie|ie_gomi,ie_hako,ie_tana,ie_katazukeru,ie_sumi|NEW
+norimono|nr_hikouki,nr_kuukou,nr_nimotsu,nr_suutsukeesu,nr_shuppatsu|NEW
+news|nw_nyuusu,nw_shinbun,nw_bangumi,nw_sekai,nw_gaikoku|NEW
+hito|hi_ojiisan,hi_obaasan,hi_ojisan,hi_obasan,hi_umareru|NEW
+date|d_tsukuru,d_oishisou,d_aruku,d_utau,d_oyogu|dd13,dd13b
+yousu|ys_abunai,ys_anzen,ys_kiken,ys_kanarazu,ys_taihen|NEW
+shop|s_kutsu,s_kutsushita,s_kuro,s_kuroi,s_kooto|shop-d7
+kazu|kz_muttsu,kz_nanatsu,kz_yattsu,kz_kokonotsu,kz_too|NEW
+cafe|c_koppu,c_satou,c_shio,c_shouyu,c_shokudou|cafe-d7
+tenki|tk_hana,tk_saku,tk_ki,tk_ha,tk_ueru|NEW
+kihon|kh_konna,kh_sonna,kh_anna,kh_kou,kh_sonnani|NEW
+kaiwa|k_yomu,k_osu,k_norikaeru,k_wakaru,k_aku|kaiwa-d12
+date|d_kiru,d_warau,d_hanasu,d_morau,d_ageru|dd14,dd14b
+machi|mc_hagaki,mc_kitte,mc_fuutou,mc_posuto|NEW
+kaiwa|k_oku,k_owaru,k_kakaru,k_kakeru,k_kieru|kaiwa-d13
+kazu|kz_itsumo,kz_tokidoki,kz_taitei,kz_tamani,kz_yoku|NEW
+gakkou|gk_nooto,gk_enpitsu,gk_keshigomu,gk_kami,gk_boorupen|NEW
+hito|hi_jin,hi_gaikokujin,hi_shoukai,hi_boku,hi_kimi|NEW
+date|d_iu,d_oshieru,d_toru,d_tetsudau,d_naku|dd15,dd15b
+kaiwa|k_sasu,k_shimaru,k_shiru,k_suu,k_dasu|kaiwa-d14
+work|w_arubaito,w_itasu,w_moushiageru,w_shachou,w_teinei|work-d5
+yousu|ys_onaji,ys_iroiro,ys_marui,ys_katachi,ys_daitai|NEW
+feel|f_ke,f_guai,f_kami,f_ude,f_omimai|feel-d7
+ie|ie_daidokoro,ie_suidou,ie_gasu,ie_wakasu,ie_hi|NEW
+cafe|c_supuun,c_tabako,c_tabemono,c_tamago,c_chawan|cafe-d8
+kihon|kh_naze,kh_riyuu,kh_gen_in,kh_tame,kh_sorede|NEW
+shop|s_saifu,s_zasshi,s_shatsu,s_shiro,s_shiroi|shop-d8
+kazu|kz_ototoi,kz_asatte,kz_ototoshi,kz_sarainen,kz_yuube|NEW
+date|d_kariru,d_kaesu,d_hashiru,d_suwaru,d_tatsu|dd16,dd16b
+norimono|nr_maniau,nr_komu,nr_tochuu,nr_kaeri,nr_wasuremono|NEW
+machi|mc_kita,mc_minami,mc_higashi,mc_nishi,mc_gawa|NEW
+kaiwa|k_chigau,k_tegami,k_dekiru,k_tobu,k_nai|kaiwa-d15
+feel|f_taiin,f_futoru,f_chuusha,f_senaka,f_kubi|feel-d8
+tenki|tk_sora,tk_tsuki,tk_hoshi,tk_hi,tk_kumo|NEW
+kazu|kz_jikan,kz_ichinichi,kz_hitotsuki,kz_shuukan,kz_kagetsu|NEW
+hito|hi_kekkon,hi_okusan,hi_goshujin,hi_otto,hi_tsuma|NEW
+news|nw_jiko,nw_kaji,nw_dorobou,nw_suri,nw_shuukan|NEW
+gakkou|gk_jisho,gk_shiraberu,gk_hatsuon,gk_kaiwa,gk_go|NEW
+yousu|ys_tsuyoi,ys_yowai,ys_futoi,ys_hosoi,ys_hikui|NEW
+date|d_narabu,d_hairu,d_miseru,d_motsu,d_harau|dd17,dd17b
+kihon|kh_koto,kh_hitsuyou,kh_muri,kh_narubeku,kh_dekirudake|NEW
+kaiwa|k_nakusu,k_naraberu,k_naru,k_hajimaru,k_hanashi|kaiwa-d16
+shop|s_sukaato,s_zubon,s_seetaa,s_chairo,s_teepu|shop-d9
+work|w_kaigishitsu,w_youji,w_okonau,w_jimusho,w_kyaku|work-d6
+kazu|kz_ko,kz_mai,kz_hon,kz_satsu,kz_hiki|NEW
+cafe|c_toriniku,c_naifu,c_nomimono,c_haizara,c_bataa|cafe-d9
+ie|ie_reibou,ie_danbou,ie_sutoobu,ie_kaaten,ie_dentou|NEW
+kaiwa|k_haru,k_magaru,k_yaru,k_watasu,k_wataru|kaiwa-d17
+date|d_wasureru,d_yobu,d_kiku,d_kuru,d_deru|dd18,dd18b
+feel|f_hige,f_nyuuin,f_kangoshi,f_nemuru,f_yubi|feel-d9
+hito|hi_akachan,hi_oya,hi_musuko,hi_musume,hi_sodateru|NEW
+machi|mc_nigiyaka,mc_basho,mc_hen,mc_kinjo,mc_mawari|NEW
+kazu|kz_dai,kz_ken,kz_kai2,kz_ban2,kz_do|NEW
+kihon|kh_shikashi,kh_keredo,kh_soreni,kh_suruto,kh_matawa|NEW
+date|d_uta,d_e,d_ongaku,d_kasu,d_kamera|dd19,dd19b
+yousu|ys_taisetsu,ys_daiji,ys_tokuni,ys_tokubetsu,ys_kitto|NEW
+cafe|c_pan,c_bangohan,c_hirugohan,c_fooku,c_butaniku|cafe-d10
+gakkou|gk_toshokan,gk_tsukue,gk_peeji,gk_tekisuto,gk_eigo|NEW
+shop|s_depaato,s_tokei,s_nekutai,s_haku,s_hankachi|shop-d10
+norimono|nr_annai,nr_toori,nr_koutsuu,nr_sen,nr_mukau|NEW
+tenki|tk_kawa,tk_ike,tk_mizuumi,tk_shima,tk_kaigan|NEW
+kaiwa|k_fumu,k_nusumu,k_ikiru,k_oru,k_kikoeru|kaiwa-d18
+work|w_nasaru,w_in,w_itadaku,w_uketsuke,w_you|work-d7
+date|d_gitaa,d_supootsu,d_tanomu,d_noboru,d_paatii|dd20,dd20b
+kazu|kz_ato,kz_saki,kz_suguni,kz_sorosoro,kz_mousugu|NEW
+kaiwa|k_kowasu,k_hirou,k_tsumori,k_isshoukenmei,k_tateru|kaiwa-d19
+kihon|kh_tachi,kh_garu,kh_shiki,kh_igai,kh_ryouhou|NEW
+shop|s_fuku,s_boushi,s_poketto,s_botan,s_midori|shop-d11
+hito|hi_papa,hi_katei,hi_ko,hi_kare,hi_senpai|NEW
+news|nw_shakai,nw_bunka,nw_jidai,nw_jinkou,nw_sakan|NEW
+kazu|kz_maishuu,kz_maitsuki,kz_maitoshi,kz_juu2,kz_chuu|NEW
+ie|ie_hikkosu,ie_utsuru,ie_tatami,ie_oshiire,ie_kabe|NEW
+yousu|ys_shinsetsu,ys_majime,ys_nesshin,ys_kibishii,ys_shikkari|NEW
+machi|mc_keisatsu,mc_keikan,mc_taishikan,mc_kuni|NEW
+cafe|c_mazui,c_yuuhan,c_resutoran,c_nigai,c_yaku|cafe-d11
+date|d_hiku,d_firumu,d_puuru,d_hoteru,d_rekoodo|dd21,dd21b
+gakkou|gk_daigaku,gk_daigakusei,gk_ryuugakusei,gk_seito,gk_nyuugaku|NEW
+kazu|kz_hayai,kz_goro,kz_choudo,kz_sugi,kz_yuugata|NEW
+date|d_manga,d_kuraberu,d_okurimono,d_uso,d_shousetsu|dd22,dd22b
+kaiwa|k_tooru,k_sugiru,k_yameru,k_kowareru,k_yureru|kaiwa-d20
+tenki|tk_kaze,tk_hieru,tk_kureru,tk_hikari,tk_jishin|NEW
+kihon|kh_betsu,kh_kawari,kh_aida,kh_mama,kh_hazu|NEW
+shop|s_megane,s_ya,s_yaoya,s_youfuku,s_waishatsu|shop-d12
+work|w_koumuin,w_gijutsu,w_mousu,w_goranninaru,w_yoroshii|work-d8
+norimono|nr_ootobai,nr_gasorin,nr_gasorinsutando,nr_sagaru|NEW
+hito|hi_sofu,hi_sobo,hi_sewa,hi_okosan,hi_ojousan|NEW
+kaiwa|k_ochiru,k_inoru,k_okosu,k_omou,k_tsukamaeru|kaiwa-d21
+date|d_mukaeru,d_doubutsuen,d_tsutsumu,d_kazaru,d_kenka|dd23,dd23b
+yousu|ys_zenzen,ys_hotondo,ys_dandan,ys_dondon,ys_ippai|NEW
+kazu|kz_hajime,kz_owari,kz_saisho,kz_saigo,kz_hajimete|NEW
+cafe|c_kamu,c_sandoicchi,c_budou,c_sarada,c_suteeki|cafe-d12
+machi|mc_jinja,mc_tera,mc_kyoukai,mc_mon,mc_saka|NEW
+gakkou|gk_yoshuu,gk_fukushuu,gk_bunpou,gk_setsumei,gk_ji|NEW
+ie|ie_kagami,ie_kabin,ie_garasu,ie_rajio,ie_to|NEW
+date|d_machigaeru,d_kimeru,d_juudou,d_shiai,d_bijutsukan|dd24,dd24b
+kihon|kh_baai,kh_shikata,kh_kikai,kh_riyou,kh_jiyuu|NEW
+kazu|kz_hanbun,kz_guramu,kz_kiro,kz_meetoru,kz_zutsu|NEW
+kaiwa|k_kimaru,k_hiraku,k_nigeru,k_tomeru,k_nageru|kaiwa-d22
+shop|s_uriba,s_sei,s_kinu,s_shinamono,s_ningyou|shop-d13
+hito|hi_dansei,hi_josei,hi_karera,hi_ka,hi_kanemochi|NEW
+cafe|c_miso,c_jamu,c_aji,c_gochisou,c_kome|cafe-d13
+date|d_omatsuri,d_kureru,d_sukuriin,d_erabu,d_todokeru|dd25,dd25b
+yousu|ys_ookina,ys_chiisana,ys_usui,ys_joubu,ys_kitanai|NEW
+news|nw_ajia,nw_amerika,nw_afurika,nw_seiyou,nw_kokusai|NEW
+kaiwa|k_koshou,k_tariru,k_nakunaru,k_junbi,k_nebou|kaiwa-d23
+kazu|kz_konya,kz_asu,kz_hiruma,kz_saraishuu,kz_saraigetsu|NEW
+tenki|tk_mori,tk_hayashi,tk_eda,tk_kusa,tk_mushi|NEW
+work|w_chekku,w_enryo,w_sashiageru,w_pasokon,w_buchou|work-d9
+machi|mc_inaka,mc_mura,mc_kougai,mc_minato,mc_tooku|NEW
+date|d_keshiki,d_omoidasu,d_odoru,d_sagasu,d_ryokan|dd26,dd26b
+gakkou|gk_shougakkou,gk_chuugakkou,gk_koukou,gk_koukousei,gk_sotsugyou|NEW
+norimono|nr_fune,nr_hikoujou,nr_kisha|NEW
+kaiwa|k_hikaru,k_shiraseru,k_hajimeru,k_nioi,k_nokoru|kaiwa-d24
+shop|s_shokuryouhin,s_tenin,s_tebukuro,s_kimono,s_omocha|shop-d14
+kazu|kz_saikin,kz_konogoro,kz_konoaida,kz_sakki,kz_korekara|NEW
+ie|ie_beru,ie_rusu,ie_rouka,ie_date,ie_geshuku|NEW
+hito|hi_minasan,hi_sama,hi_mina,hi_watakushi,hi_akanbou,hi_kanai|NEW
+cafe|c_umai,c_hanbaagu,c_seki,c_keeki,c_shokuji,c_arukooru|cafe-d14,cafe-d15
+yousu|ys_yawarakai,ys_katai,ys_fukai,ys_asai,ys_komakai|NEW
+date|d_oiwai,d_tsureru,d_shoutai,d_tomaru,d_odori|dd27,dd27b
+kazu|kz_mukashi,kz_shourai,kz_shougatsu,kz_ichido,kz_shibaraku|NEW
+kaiwa|k_fueru,k_kawaku,k_nuru,k_youi,k_kayou|kaiwa-d25
+work|w_keikaku,w_oideninaru,w_tsutaeru,w_hiruyasumi,w_shouchi|work-d10
+tenki|tk_kuuki,tk_ishi,tk_suna|NEW
+shop|s_sandaru,s_shitagi,s_suutsu,s_nedan,s_kakkou,s_akusesarii,s_momen|shop-d15,shop-d16
+date|d_kyoumi,d_tsugou,d_tsuru,d_yume,d_zehi|dd28,dd28b
+gakkou|gk_sakubun,gk_bunshou,gk_repooto,gk_wake,gk_honyaku|NEW
+kaiwa|k_susumu,k_utsusu,k_tasu,k_utsu,k_ayamaru|kaiwa-d26
+kazu|kz_yatto,kz_toutou,kz_wariai,kz_bai,kz_inai|NEW
+machi|mc_omote,mc_ura,mc_yoko,mc_mannaka,mc_tokoya|NEW
+yousu|ys_wakai,ys_yuumei,ys_utsukushii,ys_subarashii,ys_rippa|NEW
+date|d_asobi,d_makeru,d_yubiwa,d_mitsukeru,d_tenrankai|dd29,dd29b
+news|nw_seiji,nw_houritsu,nw_hantai,nw_sensou,nw_shimin|NEW
+kaiwa|k_shikaru,k_kawaru,k_shitaku,k_mieru,k_oto|kaiwa-d27
+kazu|kz_rei,kz_oki,kz_dai2|NEW
+ie|ie_hondana,ie_hikidashi,ie_dougu,ie_waku,ie_ito,ie_macchi|NEW
+date|d_yakusoku,d_konsaato,d_suiei,d_katsu,d_isogu|dd30,dd30b
+work|w_kudasaru,w_kaijou,w_gozonji,w_meshiagaru,w_haiken|work-d11
+kaiwa|k_oreru,k_suberu,k_sawagu,k_tazuneru,k_nikki|kaiwa-d28
+gakkou|gk_shusseki,gk_koudou,gk_kouchou,gk_kyouiku,gk_jiten|NEW
+machi|mc_juusho,mc_ku,mc_shi,mc_chou|NEW
+yousu|ys_okashii,ys_mezurashii,ys_hidoi,ys_fukuzatsu,ys_tadashii|NEW
+date|d_hanami,d_wakareru,d_kenbutsu,d_tenisu,d_kyousou|dd31,dd31b
+kaiwa|k_niru,k_nareru,k_hakobu,k_homeru,k_suku|kaiwa-d29
+work|w_ossharu,w_koujou,w_konpyuutaa,w_mairu,w_soudan,w_kaigi|work-d12,work-d13
+date|d_piano,d_taipu,d_shumi|dd32,dd32b
+kaiwa|k_mitsukaru,k_atsumeru,k_naosu,k_tsuzuku,k_yakeru|kaiwa-d30
+gakkou|gk_senmon,gk_gakubu,gk_kenkyuu,gk_kenkyuushitsu,gk_kougi|NEW
+yousu|ys_nakanaka,ys_zuibun,ys_daibu,ys_hijouni,ys_juubun|NEW
+news|nw_keizai,nw_boueki,nw_yunyuu,nw_yushutsu,nw_kankei|NEW
+kaiwa|k_kamau,k_tsuzukeru,k_otosu,k_wareru,k_ijimeru|kaiwa-d31
+yousu|ys_hakkiri,ys_sukkari,ys_sutto,ys_chittomo,ys_kesshite|NEW
+gakkou|gk_suugaku,gk_kagaku,gk_rekishi,gk_chiri,gk_bungaku|NEW
+kaiwa|k_mawaru,k_nureru,k_taoreru,k_kangaeru,k_shippai|kaiwa-d32
+yousu|ys_ijou,ys_ika,ys_mottomo,ys_sorehodo,ys_tate,ys_tekitou|NEW
+news|nw_sangyou,nw_kougyou,nw_seisan,nw_housou,nw_anaunsaa,nw_shinbunsha|NEW
+kaiwa|k_ugoku,k_yogoreru,k_keiken,k_torikaeru,k_yakunitatsu|kaiwa-d33
+gakkou|gk_igaku,gk_jibiki,gk_mannenhitsu|NEW
+kaiwa|k_modoru,k_sageru,k_agaru,k_okage,k_atsumaru,k_seikatsu|kaiwa-d34,kaiwa-d35`.split('\n').map((l,i)=>{const [sc,ids,cv]=l.split('|');return {n:i+1,sc,ids:ids?ids.split(','):[],cv}});
+/* note 12-5: words she already knows (1 to 10) are not studied; their data and records stay */
+const NUM10=new Set(['kz_ichi','kz_ni','kz_san','kz_shi','kz_go','kz_roku','kz_shichi','kz_hachi','kz_kyuu','kz_juu','kz_ku']);
+/* note 12-5 and note 13: new words, at the end of their scenes */
+{const add=(w,q)=>{if(W.some(x=>x.id===w.id))return;W.push(w);if(W_ALL&&W_ALL!==W)W_ALL.push(w);if(q){q.w=w.id;q.r=q.c[0];Q.push(q)}};
+ add({id:'tk_haru_s',p:'n',ja:'はる',k:'はる',vi:'mùa xuân',sc:'tenki'},{s:'＿＿＿に なると、さくらが さきます。',c:['はる','ばる','なつ','ふゆ'],tr:['ばる'],vi:'Khi mùa xuân đến, hoa anh đào nở.'});
+ const T=[['t_kintetsu','近鉄','きんてつ','Kintetsu (công ty đường sắt; tàu đi Osaka-Namba)','＿＿＿の でんしゃで おおさかなんばに いきます。',['近鉄','近铁','JR','バス'],'Đi tàu Kintetsu đến Osaka-Namba.',1],
+  ['t_jr','JR','じぇいあーる','JR (công ty đường sắt khác)','＿＿＿の きっぷうりばは ひだりです。',['JR','JL','近鉄','バス'],'Quầy bán vé JR ở bên trái.'],
+  ['t_uriba','きっぷうりば','きっぷうりば','chỗ bán vé','みなみぐちを はいって、みぎが ＿＿＿です。',['きっぷうりば','きっぷうりぱ','かいさつ','ホーム'],'Vào cửa Nam, bên phải là chỗ bán vé.'],
+  ['t_icoca','イコカ','いこか','thẻ ICOCA (thẻ IC để đi tàu)','＿＿＿に 2000えん チャージします。',['イコカ','イコガ','きっぷ','おつり'],'Nạp 2000 yên vào thẻ ICOCA.'],
+  ['t_zangaku','残額','ざんがく','số dư (tiền còn lại trong thẻ)','イコカの ＿＿＿は 2280えんです。',['残額','残顔','おつり','きっぷ'],'Số dư trong thẻ ICOCA là 2280 yên.',1],
+  ['t_hatsu','〜発','〜はつ','khởi hành lúc ~ (10:05発 = tàu chạy lúc 10:05)','10じ5ふん＿＿＿の とっきゅうに のります。',['発','着','行き','番線'],'Đi tàu 特急 chạy lúc 10:05.',1,'sfx'],
+  ['t_gousha','〜号車','〜ごうしゃ','toa số ~ (3号車 = toa số 3)','わたしの せきは 3＿＿＿の 5Aです。',['号車','号者','番線','番'],'Ghế của tôi là toa số 3, ghế 5A.',1,'sfx'],
+  ['t_hoomu','ホーム','ほーむ','sân ga (chỗ đứng chờ tàu)','6ばんせんの ＿＿＿で まちます。',['ホーム','ホーメ','かいさつ','うりば'],'Đợi ở sân ga số 6.'],
+  ['t_keijiban','けいじばん','けいじばん','bảng giờ tàu (bảng điện tử ở ga)','＿＿＿で じかんと いきさきを みます。',['けいじばん','けいしばん','きっぷ','おつり'],'Xem giờ và nơi đến trên bảng giờ tàu.'],
+  ['t_minami','南口','みなみぐち','cửa phía Nam (của nhà ga)','まつさかえきの ＿＿＿から はいります。',['南口','北口','出口','改札'],'Vào từ cửa phía Nam của ga Matsusaka.',1]];
+ T.forEach(([id,ja,k,vi,s,c,svi,sign,p])=>add({id,p:p||'n',ja,k,vi,sc:'train',...(sign?{sign:1}:{})},{s,c,tr:[c[1]],vi:svi}))}
+const gConvIds=r=>r.cv==='NEW'?(typeof GNEW!=='undefined'&&GNEW[r.n]?[GNEW[r.n]]:[]):r.cv==='PRACTICE'?[]:r.cv.split(',').filter(id=>KWC.some(c=>c.id===id));
+const gUn=r=>r.ids.filter(id=>wd(id)&&!isLearned(id)&&!NUM10.has(id));
+const gPrac=r=>r.cv==='PRACTICE';
+function gRowIdx(pick){return GPLAN.findIndex(r=>(!pick||r.sc===pick)&&(gPrac(r)?!pick&&!(S.gpr&&S.gpr[r.n]):gUn(r).length))}
+/* today's plan (computed; the running flow keeps its own copy in S.flow) */
+function gToday(){const pick=S.gpick&&S.gpick.d===today()&&SC[S.gpick.sc]?S.gpick.sc:null;let i=pick?gRowIdx(pick):-1;if(i<0)i=gRowIdx(null);if(i<0)return null;
+ const r=GPLAN[i];if(gPrac(r))return {i,n:r.n,sc:r.sc,ids:[],conv:[],prac:1};
+ const N=S.newPerDay||5;let ids=gUn(r);
+ if(N!==5){ids=[];for(let j=i;j<GPLAN.length&&ids.length<N;j++){const rr=GPLAN[j];if(gPrac(rr)||(pick&&rr.sc!==pick))continue;for(const id of gUn(rr))if(ids.length<N)ids.push(id)}}
+ /* the conversation of a day comes on the day its words are all learned */
+ const got=new Set(ids);let conv=[];for(let j=i;j<GPLAN.length;j++){const rr=GPLAN[j];if(gPrac(rr))continue;const un=gUn(rr);if(!un.length)continue;if(un.every(id=>got.has(id))){conv=gConvIds(rr);break}if(un.some(id=>got.has(id)))continue;break}
+ return {i,n:r.n,sc:r.sc,ids,conv}}
+const gLast=n=>{const r=GPLAN[n-1];return r&&!GPLAN.slice(n).some(x=>x.sc===r.sc)};
+/* ---- note 12-3: conjugation as one line for all scenes (CSEQ order, 2 days per form, only learned verbs) ---- */
+function gConjKeys(newIds){S.gcj=S.gcj||null;if(S.gcj&&S.gcj.d===today())return S.gcj.k||[];
+ if(!S.gcj){let i=CSEQ.findIndex(f=>!Object.keys(S.conj||{}).some(k=>k.endsWith('|'+f)));S.gcj={i:i<0?0:i,n:0}}
+ const f=CSEQ[S.gcj.i%CSEQ.length],todayV=(newIds||[]).map(wd).filter(w=>w&&w.p==='v'&&vbInfo(w.ja)).map(w=>w.ja);
+ const oldV=[...new Set(Object.keys(S.learned||{}).map(wd).filter(w=>w&&w.p==='v'&&vbInfo(w.ja)).map(w=>w.ja))];
+ const ok=v=>!(typeof CX_PLAN_OFF==='function'&&CX_PLAN_OFF(v+'|'+f));
+ const vs=[...new Set([...todayV,...shuffle(oldV.filter(v=>!todayV.includes(v)))])].filter(ok);
+ const fresh=vs.filter(v=>!(S.conj||{})[v+'|'+f]),pick=[...fresh,...vs.filter(v=>!fresh.includes(v))].slice(0,S.conjN||0);
+ S.gcj.d=today();S.gcj.k=pick.map(v=>v+'|'+f);return S.gcj.k}
+function gConjDone(){const g=S.gcj;if(!g||!g.k||!g.k.length||g.done===today())return;g.done=today();g.n=(g.n||0)+1;if(g.n>=2){g.i=(g.i+1)%CSEQ.length;g.n=0}}
+/* ---- the daily flow, from the plan ---- */
+const GV=2;
+startFlow=function(){const g=gToday();
+ if(S.flow&&S.flow.d===today()&&!S.flow.done&&S.flow.gv===GV&&(!g||S.flow.gi===g.i)){if(S.flow.sc&&SC[S.flow.sc])CUR=S.flow.sc;flGo();return}
+ snReset();if(g){CUR=g.sc;S.cur=g.sc}
+ const steps=[],f={d:today(),sc:CUR,gv:GV,gi:g?g.i:-1,gn:g?g.n:0,k:0,steps,i:0,qi:0,q:[],st:{}};
+ const rev=revItems();if(rev.length){steps.push('rev');f.rq=rev.map(itemQ)}
+ if(g&&g.prac){f.words=[];f.prac=1;if(typeof G_PRAC_STEP==='string')steps.push(G_PRAC_STEP)}
+ else if(g&&g.ids.length){f.words=g.ids.slice();steps.push('new','card');f.ckeys=Object.keys(S.learned||{}).length?gConjKeys(g.ids):[];if(f.ckeys.length)steps.push('conj');steps.push('quiz');
+  if(g.sc==='train'&&typeof G_TRAIN_STEP==='string')steps.push(G_TRAIN_STEP)}
+ else{f.words=[];steps.push('quiz')}
+ if(g&&g.conv.length){const c=KWC.find(x=>x.id===g.conv[0]);if(c){regConv(c);f.conv=c.id;steps.push('speak')}f.conv2=g.conv.slice(1)}
+ steps.push('stamp');S.flow=f;flSave();flGo()};
+dayFinish=function(){const f=fl();if(f.fin)return;f.fin=1;(f.words||[]).forEach(id=>S.learned[id]=1);if(f.prac){S.gpr=S.gpr||{};S.gpr[f.gn]=today()}
+ if(f.gv===GV)gConjDone();S.lastD[CUR]=today();S.sdays[today()]=1;if(S.gpick&&S.gpick.d===today())S.gpick=null;
+ const c=f.conv&&KWC.find(x=>x.id===f.conv);if(c){const l=c.l.filter(x=>x.w==='n'&&x.c).pop();if(l)S.lastReply=l.c[0]}save()};
+/* review leaves out today's new words and the numbers 1 to 10 */
+revItems=function(){const g=gToday(),todays=new Set(g?g.ids:[]);const its=[];
+ dueIds().filter(id=>wd(id)&&!todays.has(id)&&!RETIRED.has(id)&&!NUM10.has(id)).forEach(id=>its.push({t:'w',id,due:S.words[id].due}));
+ dueConj().filter(key=>!(typeof CX_PLAN_OFF==='function'&&CX_PLAN_OFF(key))).forEach(key=>its.push({t:'c',key,due:S.conj[key].due}));
+ kwDue().forEach(key=>its.push({t:'kr',key,due:KWS.t[key].due}));
+ its.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);return its.slice(0,FL_REV_MAX)};
+todayConv=function(){const f=S.flow;if(f&&f.d===today()&&f.gv===GV&&f.conv)return KWC.find(x=>x.id===f.conv)||null;const g=gToday();return g&&g.conv.length?KWC.find(x=>x.id===g.conv[0])||null:null};
+todayIds=function(){const f=S.flow;if(f&&f.d===today()&&f.gv===GV&&!f.done)return f.words||[];const g=gToday();return g?g.ids:[]};
+allDone=function(){return !gToday()};
+/* the second conversation of the day */
+kwFor2=function(){const f=S.flow;const id=f&&f.gv===GV&&f.conv2&&f.conv2[0];return id?KWC.find(x=>x.id===id)||null:null};
+/* a scene she picks is studied today only; tomorrow the order goes on */
+{const _wh=wHandle;wHandle=function(d){if(d.scpick&&SC[d.scpick]){S.gpick={sc:d.scpick,d:today()};S.curPicked=1;setScene(d.scpick);SCOPEN=null;view='v2home';render();return true}return _wh(d)}}
+/* home: today's scene and the day number */
+{const _h=v2home;v2home=function(){if(S.flow&&S.flow.d===today()&&S.flow.gv===GV&&!S.flow.done&&S.flow.sc)CUR=S.flow.sc;else{const g=gToday();if(g&&SC[g.sc])CUR=g.sc}_h();const g=gToday(),f=S.flow&&S.flow.d===today()&&S.flow.gv===GV?S.flow:null;const n=f?f.gn:g?g.n:0,sc=f?f.sc:g?g.sc:null;
+ if(sc&&n){const at=app.querySelector('.panel .in');if(at)at.insertAdjacentHTML('afterbegin',`<div class="small" style="font-weight:700;margin-bottom:4px">${L2('Chủ đề hôm nay: ','きょうの ばめん：')}${esc(scName(sc))} · ${L2('Ngày '+n+' (tổng cộng)','ぜんぶで '+n+'にちめ')}</div>`)}}}
+/* after the day: no "next scene" card; on a scene's last day, a word of praise */
+if(S.autoNext){S.autoNext=null}
+{const _a=v2after;v2after=function(){const f=S.flow;const sd=scDone;scDone=()=>false;try{_a()}finally{scDone=sd}
+ app.querySelectorAll('[data-nextsc]').forEach(b=>b.remove());
+ if(f&&f.gv===GV&&f.gn&&gLast(f.gn)){const c=app.querySelector('.v2card');if(c)c.insertAdjacentHTML('beforebegin',`<div class="v2card" style="text-align:center;padding:12px;margin-top:10px"><div style="font-size:22px;font-weight:800">${L2('Chủ đề này đã xong hết rồi!','この ばめんは ぜんぶ おわったよ！')}</div><div class="small">${esc(scName(f.sc))}</div></div>`)}}}
+/* the numbers 1 to 10 are not counted as words to learn */
+{const _sc=sceneCounts;sceneCounts=function(sc){const out=[];for(let i=W.length-1;i>=0;i--)if(NUM10.has(W[i].id))out.push(...W.splice(i,1));try{return _sc(sc)}finally{W.push(...out.reverse())}}}
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227153534';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227154236';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
