@@ -7405,6 +7405,43 @@ function recNow(){const n=(S.stamps||[]).length+(S.cards||[]).length*7,days=Obje
  return `<div class="v2card"><b>${L2('Dữ liệu hiện tại','いまの きろく')}</b><div class="small" style="margin-top:6px;line-height:1.8">${L2('Số dấu: ','スタンプ：')}<b>${n}</b><br>${L2('Ngày học gần nhất: ','さいごに べんきょうした 日：')}<b>${last?fmtD(last)+' '+last.slice(0,4):'—'}</b><br>${L2('Nơi lưu: ','ほぞん先：')}<b>${loggedIn()?L2('Trực tuyến (đã đăng nhập)','オンライン（ログイン中）'):L2('Chỉ trên màn hình này','この がめんだけ')}</b></div>${loggedIn()?'':`<div class="small mute" style="margin-top:4px">${L2('Mở trong ứng dụng khác, Safari, hay biểu tượng ở màn hình chính thì dữ liệu có thể khác nhau.','アプリの 中・Safari・ホームの アイコンで ひらくと、きろくが べつべつに なる ことが あります。')}</div>`}</div>`}
 {const _s=v2set;v2set=function(){_s();const e=app.querySelector('[data-erropen]');const card=e&&e.closest('.v2card,details');const h=recNow();if(card)card.insertAdjacentHTML('beforebegin',h);else{const p=app.querySelector('.panel');if(p)p.insertAdjacentHTML('beforebegin',h);else app.insertAdjacentHTML('beforeend',h)}};V2VIEWS.v2set=v2set}
 
+/* ===== note 15-1 (2026-12-28): a "しつもん / Câu hỏi" group in all forms. タメぐち: just raise the end. けいご: add か.
+   The keys q and qta (and their records) stay as they were; they only move into this group. A question row is made
+   only when its base form exists for that word. Display only: the daily plan does not grow. ===== */
+const QBASE={q:'masu',qta:'ta',qnakatta:'nakatta',qtai:'tai',qtakatta:'takatta',qpot:'pot',qpotta:'potta',qteiru:'teiru',qmiru:'miru',qkoto:'koto'};
+Object.assign(CX2,{
+ q:['Bây giờ · sắp tới','いま・これから',c=>c.d+'？↗',c=>c.i+'ますか？','{x} không?'],
+ qta:['Đã làm?','した？',c=>c.ta+'？↗',c=>c.i+'ましたか？','đã {x} chưa?'],
+ qnakatta:['Đã không làm?','しなかった？',c=>r1(c.nai)+'かった？↗',c=>c.i+'ませんでしたか？','đã không {x} à?'],
+ qtai:['Muốn làm?','したい？',c=>c.i+'たい？↗',c=>c.i+'たいですか？','muốn {x} không?'],
+ qtakatta:['Đã muốn?','したかった？',c=>c.i+'たかった？↗',c=>c.i+'たかったですか？','(lúc đó) đã muốn {x} à?'],
+ qpot:['Làm được?','できる？',c=>c.pot+'？↗',c=>r1(c.pot)+'ますか？','{x} được không?'],
+ qpotta:['Đã làm được?','できた？',c=>r1(c.pot)+'た？↗',c=>r1(c.pot)+'ましたか？','đã {x} được chưa?'],
+ qteiru:['Đang làm?','している？',c=>c.te+'る？↗',c=>c.te+' いますか？','đang {x} à?'],
+ qmiru:['Thử làm?','してみる？',c=>c.te+' みる？↗',c=>c.te+' みますか？','thử {x} không?'],
+ qkoto:['Đã từng làm?','したことが ある？',c=>c.ta+' ことが ある？↗',c=>c.ta+' ことが ありますか？','đã từng {x} chưa?']});
+{const e=CX2G.find(g=>g[0]==='etc');e[4]=e[4].filter(k=>k!=='q'&&k!=='qta');
+ CX2G.splice(CX2G.findIndex(g=>g[0]==='etc'),0,['ques','Câu hỏi','しつもん',0,Object.keys(QBASE)])}
+const QNOTE=()=>L2('Thân mật: chỉ cần lên giọng ở cuối. Lịch sự: thêm か.','タメぐちは さいごを あげる だけ。けいごは「か」を つける。');
+const QTAI=()=>L2('Không dùng với người trên','めうえの ひとには つかわない');
+{const _s=cxSkip2;cxSkip2=function(d,k){if(QBASE[k]){const b=QBASE[k];if(b!=='masu'&&_s(d,b))return true;if(b==='tai'||b==='takatta'){if(_s(d,'tai'))return true}}return _s(d,k)}}
+{const _g=cxGroups;cxGroups=function(e){const gs=_g(e);const g=gs.find(x=>x.id==='ques');if(g){g.note=QNOTE();g.rows.forEach(r=>{if(r[4]==='qtai')r[5]=QTAI()})}return gs}}
+/* adjectives: たかい？／たかくない？／たかかった？ as their own small group */
+{const _r=cxRows;cxRows=function(e){const rows=_r(e);if(e.kind==='v')return rows;const a=e.key;if(CX_FIX.includes(a)||a==='ない')return rows;
+ const c=aconj(a,e.p),x=cxGloss(e);const keep=rows.filter(r=>r[4]!=='q'&&r[4]!=='qta');
+ const q=[[L2('Bây giờ','いま'),c.q,c.pq,x+' không? ↗','q'],[L2('Không …?','〜ない？'),c.nai+'？↗',(c.pnai||c.nai+'です')+'か？','không '+x+' à? ↗','qnai'],[L2('Quá khứ','〜た？'),c.qta,c.pqta,'(lúc đó) '+x+' không? ↗','qta']];
+ rows.QROWS=q;keep.QROWS=q;return keep}}
+{const _o=wConjOne;wConjOne=function(){_o();const e=cxOf(CJ.key);if(!e)return;
+ if(e.kind==='v'){app.querySelectorAll('details.cxg').forEach(d=>{const s=d.querySelector('summary b');if(s&&s.textContent===L2('Câu hỏi','しつもん')&&!d.querySelector('.qnote'))d.querySelector('summary').insertAdjacentHTML('afterend',`<div class="small qnote" style="margin:4px 0 6px">${esc(QNOTE())}</div>`)});return}
+ const rows=cxRows(e);if(!rows.QROWS)return;const card=app.querySelector('.v2card[style*="padding:4px 14px"]');if(!card)return;
+ card.insertAdjacentHTML('afterend',`<details class="v2card cxg" open><summary><b>${L2('Câu hỏi','しつもん')}</b> <span class="small mute">${rows.QROWS.length}</span></summary><div class="small qnote" style="margin:4px 0 6px">${esc(QNOTE())}</div>${cxRowsHtml(rows.QROWS)}</details>`);addFuri(card.nextElementSibling)}}
+/* the daily one-card: one more line when the form can be a question (no extra study) */
+const QOF={masu:'q',tai:'qtai',ta:'qta',teiru:'qteiru',pot:'qpot'};
+{const _c=flConj;flConj=function(){_c();const f=fl(),k=(f.ckeys||[])[f.qi];if(!k||isAdjKey(k))return;const [d,fk]=k.split('|'),qk=QOF[fk];if(!qk)return;
+ const e=cxOf(d);if(!e||cxSkip2(d,qk))return;const c=cxConj(d,e.g);const F=CX2[qk];const a=F[2](c),b=F[3](c);
+ const tk=app.querySelector('.tkg');if(!tk)return;tk.insertAdjacentHTML('afterend',`<div class="v2card small" style="font-size:17px"><b>${L2('Câu hỏi','しつもん')}：</b><span data-v2say="${esc(a)}">${esc(a)}</span> ／ <span data-v2say="${esc(b)}">${esc(b)}</span>${qk==='qtai'?`<div class="small mute">${esc(QTAI())}</div>`:''}</div>`);addFuri(tk.nextElementSibling)};
+}
+
 /* ===== note 11-5 (2026-12-27): her own photo as an icon (hers and the partner's). Kept on the phone in its own key
    (PFX-icons: {me,you,t}), never in S. 256×256 JPEG of at most 40 KB, made on the phone; the original photo and its
    location data are never kept (a canvas has none). Logged in: users/{uid}/data/icons, so another phone shows it too. ===== */
@@ -7455,7 +7492,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227171256';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227171418';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
