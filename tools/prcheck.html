@@ -14,6 +14,6 @@ f.onload=async()=>{await sleep(1200);const w=f.contentWindow,X=w.__X;try{
  if(s==='mem'){X(`(view='v2mem',render(),scrollTo(0,document.getElementById('prcerts')?document.getElementById('prcerts').offsetTop-300:0))`);await sleep(500)}
  if(s==='set'){X(`(view='v2set',render(),scrollTo(0,99999))`);await sleep(500)}
  if(s==='cert'){X(`prGift(PRGI['ct-w500'])`);await sleep(2600)}
- if(s==='scenes'){f.height=1;const t=q.get('t')||'d';document.getElementById('g').innerHTML=X(`Object.keys(PR.SC).filter(k=>k.startsWith('scn-')).map(k=>'<div><svg viewBox="0 0 390 520">'+PR.scene(k,'${t}').replace(/^<svg[^>]*>|<\\/svg>$/g,'')+'</svg>'+k.slice(4)+' / '+SCENES.find(z=>'scn-'+z.id===k)?.ja+'</div>').join('')`)}
+ if(s==='scenes'){f.height=1;document.getElementById('g').style.gridTemplateColumns='repeat('+(q.get('c')||5)+',1fr)';const t=q.get('t')||'d';document.getElementById('g').innerHTML=X(`Object.keys(PR.SC).filter(k=>k.startsWith('scn-')).map(k=>'<div><svg viewBox="0 0 390 520">'+PR.scene(k,'${t}').replace(/^<svg[^>]*>|<\\/svg>$/g,'')+'</svg>'+k.slice(4)+' / '+SCENES.find(z=>'scn-'+z.id===k)?.ja+'</div>').join('')`)}
  out.textContent=s+' ok '+X(`JSON.stringify({view,bal:prBal(),own:prOwn().pet.size,err:(window.ERRS||[]).length})`)}catch(e){out.textContent='ERR '+e}}
 </script></body></html>
