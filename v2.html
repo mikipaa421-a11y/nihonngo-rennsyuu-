@@ -8559,7 +8559,7 @@ function calPts(d){let p=0;if(S.sdays&&S.sdays[d])p+=10;if(S.pop&&S.pop.done&&S.
 /* anniversaries: automatic ones and her own */
 function calAnnAuto(){const out={},add=(d,j,v)=>{(out[d]=out[d]||[]).push([j,v])};const ds=[...CALDAYS()].sort();
  if(ds[0])add(ds[0],'はじめて べんきょうした ひ','Ngày đầu tiên học');[30,50,100,200,300].forEach(n=>{if(ds[n-1])add(ds[n-1],`べんきょう ${n}にちめ`,`Ngày học thứ ${n}`)});
- if(S.pr)Object.keys(S.pr.got).forEach(id=>{const x=PRGI[id];if(!x)return;if(x.cat==='sc'){const s=SCENES.find(z=>'scn-'+z.id===x.g[2]);add(S.pr.got[id],`「${s?s.ja:''}」 ぜんぶ できた`,`Xong chủ đề ${s?s.vi:''}`)}if(x.cat==='ct')add(S.pr.got[id],'しょうじょうを もらった','Nhận giấy khen')});return out}
+ if(S.pr)Object.keys(S.pr.got).forEach(id=>{const x=PRGI[id];if(!x)return;if(x.cat==='sc'){const s=SCENES.find(z=>'scn-'+z.id===x.g[2]);add(S.pr.got[id],`「${s?s.ja:''}」 ぜんぶ できた`,`Xong chủ đề ${s?s.vi:''}`)}if(x.cat==='ct')add(S.pr.got[id],`しょうじょう「${prNameJ(x).replace(/^しょうじょう「?|」$/g,'')}」を もらった`,'Nhận giấy khen')});return out}
 function calAnnMine(d){return (S.anniv||[]).filter(a=>!a.del&&(a.d===d||(a.y&&a.d.slice(5)===d.slice(5)&&a.d<=d)))}
 function calAnn(d){return [...(calAnnAuto()[d]||[]),...calAnnMine(d).map(a=>[a.n,a.n])]}
 /* ---------- the month ---------- */
@@ -8712,7 +8712,7 @@ if(/[?&]trcheck=/.test(location.search))window.__X=c=>eval(c);
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261227220559';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261227220848';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
