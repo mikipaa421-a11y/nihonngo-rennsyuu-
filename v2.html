@@ -9587,14 +9587,16 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
    The list is made from one table. A row with off:1 (7-kisekae, comes later) is not shown at all.
    Opening the list loads only the jpg pictures; an mp4 is loaded only when its row is pressed (preload="none"). */
 const GVL=[
- {f:'1-ichinichi',s:42,vi:'Một ngày học như thế nào?',ja:'<ruby>1日<rt>いちにち</rt></ruby>の べんきょうの ながれ',wv:'Mới bắt đầu',wj:'はじめに'},
- {f:'2-nukiuchi',s:34,vi:'Kiểm tra bất ngờ',ja:'ぬきうちテスト',wv:'Khi tự nhiên có bài kiểm tra',wj:'きゅうに テストが <ruby>出<rt>で</rt></ruby>たら'},
+ {f:'1-ichinichi',s:50,vi:'Một ngày học như thế nào?',ja:'<ruby>1日<rt>いちにち</rt></ruby>の べんきょうの ながれ',wv:'Mới bắt đầu',wj:'はじめに'},
+ {f:'2-nukiuchi',s:36,vi:'Kiểm tra bất ngờ',ja:'ぬきうちテスト',wv:'Khi tự nhiên có bài kiểm tra',wj:'きゅうに テストが <ruby>出<rt>で</rt></ruby>たら'},
  {f:'3-katsuyou',s:34,vi:'Cách học chia động từ',ja:'かつようの べんきょう',wv:'Từ ngày 2',wj:'<ruby>2日目<rt>ふつかめ</rt></ruby>から'},
  {f:'4-katsuyouhyou',s:25,vi:'Cách dùng bảng chia từ',ja:'かつようひょうの つかいかた',wv:'Khi nhắn tin mà quên cách chia',wj:'かたちを わすれた とき'},
- {f:'5-kotoba',s:34,vi:'Ôn từ lúc rảnh',ja:'ことばと カード',wv:'Lúc chờ xe, trước khi ngủ',wj:'まちじかん、ねる まえ'},
+ {f:'5-kotoba',s:37,vi:'Ôn từ lúc rảnh',ja:'ことばと カード',wv:'Lúc chờ xe, trước khi ngủ',wj:'まちじかん、ねる まえ'},
  {f:'6-eki',s:22,vi:'Dùng ở nhà ga',ja:'えきで つかう',wv:'Trước khi đi tàu',wj:'でんしゃに のる まえ'},
- {f:'7-kisekae',s:0,vi:'Đổi hình nền và thú cưng',ja:'はいけいと きせかえ',wv:'Khi nhận được quà',wj:'プレゼントを もらったら',off:1}];
+ {f:'7-kisekae',s:40,vi:'Đổi hình nền và thú cưng',ja:'はいけいと きせかえ',wv:'Khi nhận được quà',wj:'プレゼントを もらったら'}];
 const GVDIR='video/';
+/* note 32: the version of the video set. It is added to every video and picture address, so a phone that kept an old file takes the new one. Change it when the videos change. */
+const GVV='?v=20261230';
 const gvOn=()=>GVL.filter(v=>!v.off);
 const gvTxt=h=>String(h).replace(/<rt>[^<]*<\/rt>/g,'').replace(/<[^>]+>/g,'');
 const gvSec=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
@@ -9608,7 +9610,7 @@ function gvMini(n,lab){if(!gvOn()[n-1])return '';return `<button type="button" c
 const gvMiniRow=(n,lab)=>{const b=gvMini(n,lab);return b?`<div class="gv-mr">${b}</div>`:''};
 /* the list at the top of つかいかた (27-1, 27-2) */
 function gvListH(){const vi=vi2();return `<section class="gv-list" aria-label="${L2('Xem video hướng dẫn','どうがで みる')}"><h3 class="gv-h">${GVPLAY}<span>${L2('Xem video hướng dẫn','どうがで みる')}</span></h3>
- ${gvOn().map((v,i)=>`<button type="button" class="gv-row" data-gvo="${i+1}"><span class="gv-po"><img src="${GVDIR}${v.f}.jpg" alt="" loading="lazy" decoding="async" width="66" height="117"><i>${GVPLAY}</i><b>${gvSec(v.s)}</b></span><span class="gv-tx"><b>${vi?esc(v.vi):v.ja}</b><span class="gv-t2">${vi?v.ja:esc(v.vi)}</span><span class="gv-wh">${vi?esc(v.wv):v.wj}</span></span></button>`).join('')}</section>`}
+ ${gvOn().map((v,i)=>`<button type="button" class="gv-row" data-gvo="${i+1}"><span class="gv-po"><img src="${GVDIR}${v.f}.jpg${GVV}" alt="" loading="lazy" decoding="async" width="66" height="117"><i>${GVPLAY}</i><b>${gvSec(v.s)}</b></span><span class="gv-tx"><b>${vi?esc(v.vi):v.ja}</b><span class="gv-t2">${vi?v.ja:esc(v.vi)}</span><span class="gv-wh">${vi?esc(v.wv):v.wj}</span></span></button>`).join('')}</section>`}
 /* sound on/off is kept on this phone only (not in the learning record) */
 const GVSK=PFX+'-gvsnd';
 const gvSnd=()=>{try{return localStorage.getItem(GVSK)!=='0'}catch(e){return true}};
@@ -9625,7 +9627,7 @@ function gvOpen(n,from,intro){const v=gvOn()[n-1];if(!v)return;
  gvClose(true);gvHush();const y=window.scrollY;
  const o=document.createElement('div');o.id='gvp';o.className='gvp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',vi2()?v.vi:gvTxt(v.ja));
  o.innerHTML=`<div class="gvp-top"><button type="button" class="gvp-x" data-gvx aria-label="${L2('Đóng','とじる')}">${GVX}</button><div class="gvp-ti"><b>${vi2()?esc(v.vi):v.ja}</b><span>${vi2()?v.ja:esc(v.vi)}</span></div><button type="button" class="gvp-snd" data-gvsnd aria-pressed="false"></button></div>
- <div class="gvp-st"><video playsinline webkit-playsinline preload="none" poster="${GVDIR}${v.f}.jpg" src="${GVDIR}${v.f}.mp4"></video>
+ <div class="gvp-st"><video playsinline webkit-playsinline preload="none" poster="${GVDIR}${v.f}.jpg${GVV}" src="${GVDIR}${v.f}.mp4${GVV}"></video>
  <div class="gvp-end" hidden>${intro?'':`<button type="button" class="v2b" data-gvagain>${GVAGAIN}<span>${L2('Xem lại','もう <ruby>一度<rt>いちど</rt></ruby>')}</span></button>`}${intro?`<button type="button" class="v2b" data-gvintro>${L2('Tiếp','つぎへ')}</button>`:gvOn()[n]?`<button type="button" class="v2b" data-gvnext>${L2('Video tiếp theo','つぎの どうが')}</button>`:''}</div>
  <div class="gvp-err" hidden><p>${L2('Không mở được video. Hãy kiểm tra mạng.','どうがを ひらけなかった。<ruby>電波<rt>でんぱ</rt></ruby>を <ruby>見<rt>み</rt></ruby>てね。')}</p>${intro?'':`<button type="button" class="v2b" data-gvretry>${L2('Thử lại','もう <ruby>一度<rt>いちど</rt></ruby>')}</button>`}${intro?`<button type="button" class="v2b" data-gvintro>${L2('Tiếp','つぎへ')}</button>`:''}</div></div>
  <div class="gvp-bot"><button type="button" class="gvp-b" data-gvpp aria-label="${L2('Phát','さいせい')}">${GVPLAY}</button><button type="button" class="gvp-b" data-gvrs aria-label="${L2('Xem lại từ đầu','はじめから')}">${GVAGAIN}</button>
@@ -9668,7 +9670,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gvo],[data
  if(d.gvsnd!==undefined){const on=!(!vd.muted&&gvSnd());gvSndSet(on);vd.muted=!on;GVP.lit=0;if(on){gvSes();if(vd.paused&&!vd.ended&&vd.currentTime>0){}}gvSndB();return}
  if(d.gvpp!==undefined){gvToggle();return}
  if(d.gvrs!==undefined||d.gvagain!==undefined){try{vd.currentTime=0}catch(e){}gvPlay();return}
- if(d.gvretry!==undefined){const src=vd.getAttribute('src')||'';try{vd.removeAttribute('src');vd.load()}catch(e){}vd.setAttribute('src',src||(GVDIR+gvOn()[GVP.n-1].f+'.mp4'));gvPlay();return}
+ if(d.gvretry!==undefined){const src=vd.getAttribute('src')||'';try{vd.removeAttribute('src');vd.load()}catch(e){}vd.setAttribute('src',src||(GVDIR+gvOn()[GVP.n-1].f+'.mp4'+GVV));gvPlay();return}
  if(d.gvnext!==undefined){const n=GVP.n+1,from=GVP.from,y=GVP.y;gvOpen(n,from);if(GVP)GVP.y=y;return}},true);
 document.addEventListener('keydown',e=>{if(GVP&&e.key==='Escape'){e.preventDefault();gvClose()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&GVP)try{GVP.vd.pause()}catch(e){}});
@@ -9879,7 +9881,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 /* note 29 (test page only)
    29-2: つかいかた (the videos) is the first card in settings, above "いまの ホーム"; the old button lower down is gone.
    29-3: in the opening, after the two names and just before "1日の ながれ", one screen asks whether to watch video 1. */
-const gvTopCard=()=>{const v=gvOn()[0];if(!v)return '';return `<button type="button" class="gv-topc" data-v2go="guide2"><span class="gv-po gv-po-s"><img src="${GVDIR}${v.f}.jpg" alt="" width="48" height="85" decoding="async"><i>${GVPLAY}</i></span><span class="gv-tx"><b>${L2('Xem video hướng dẫn','つかいかたを どうがで みる')}</b><span class="gv-t2">${L2('つかいかたを どうがで みる','Xem video hướng dẫn')}</span></span><span class="gv-chev" aria-hidden="true">›</span></button>`};
+const gvTopCard=()=>{const v=gvOn()[0];if(!v)return '';return `<button type="button" class="gv-topc" data-v2go="guide2"><span class="gv-po gv-po-s"><img src="${GVDIR}${v.f}.jpg${GVV}" alt="" width="48" height="85" decoding="async"><i>${GVPLAY}</i></span><span class="gv-tx"><b>${L2('Xem video hướng dẫn','つかいかたを どうがで みる')}</b><span class="gv-t2">${L2('つかいかたを どうがで みる','Xem video hướng dẫn')}</span></span><span class="gv-chev" aria-hidden="true">›</span></button>`};
 {const _s=v2set;v2set=function(){_s();if(typeof NAMEED!=='undefined'&&NAMEED)return;app.querySelectorAll('[data-v2go="guide2"]').forEach(g=>{const r=g.closest('.v2row');g.remove();if(r&&!r.querySelector('button,a,input,select'))r.remove()});
  const t=app.querySelector('.topq');if(t&&!app.querySelector('.gv-topc'))t.insertAdjacentHTML('afterend',gvTopCard())};V2VIEWS.v2set=v2set}
 const OPVID=10;
@@ -9887,7 +9889,7 @@ const OPVID=10;
 function opVid(st,i){const v=gvOn()[0],sec=v.s;
  const mini=`<span class="op29set" aria-hidden="true"><span class="op9gear">${IC.set||''}</span><span class="op29card"><i></i><b></b><b></b></span></span>`;
  return `${opDots(st,i)}<h2 style="margin-bottom:10px">${L2('Bạn muốn xem video hướng dẫn không?','つかいかたの どうがを みる？')}</h2>
- <button type="button" class="op29po" data-opvid aria-label="${L2('Xem video','どうがを みる')}"><img src="${GVDIR}${v.f}.jpg" alt="" width="150" height="267" decoding="async"><i>${GVPLAY}</i><b>${L2(sec+' giây',sec+'びょう')}</b></button>
+ <button type="button" class="op29po" data-opvid aria-label="${L2('Xem video','どうがを みる')}"><img src="${GVDIR}${v.f}.jpg${GVV}" alt="" width="150" height="267" decoding="async"><i>${GVPLAY}</i><b>${L2(sec+' giây',sec+'びょう')}</b></button>
  <div class="op29t">${vi2()?esc(v.vi):v.ja}</div>
  <div class="v2card op29how">${mini}<div class="small" style="font-size:15px;line-height:1.5">${L2('Lúc nào cũng xem lại được: mở Cài đặt, ở ngay trên cùng.','あとで せっていの いちばん うえでも みられるよ。')}</div></div>
  ${panel(`<button class="v2b" data-opvid>${GVPLAY}<span>${L2('Xem video','どうがを みる')}</span></button><div style="text-align:center"><button class="v2l" data-opn>${L2('Để sau','あとで みる')}</button></div>`)}`}
@@ -9985,10 +9987,22 @@ new MutationObserver(()=>{try{const h=app.querySelector('.fxh[data-fx="ng"]');if
 /* found while checking 31: 10もん kept the last answer of another question when both were the first question (FQ was not cleared) */
 {const _s=startPrac;startPrac=function(){FQ=null;return _s.apply(this,arguments)}}
 
+/* note 32 (test page only): the 7th video (backgrounds and animals). Its small "▶ つかいかた" goes at the top right of the
+   "はいけいと どうぶつ" screen. Not on the first-present screen, and hidden while the preview is the small one. */
+{const _p=V2VIEWS.v2pr;V2VIEWS.v2pr=function(){const r=_p.apply(this,arguments);try{const t=app.querySelector('.topq');if(t&&!t.querySelector('[data-gvo]')){const b=gvMini(7);if(b)t.insertAdjacentHTML('beforeend',`<span class="gv32">${b}</span>`)}}catch(e){}return r}}
+(()=>{const st=document.createElement('style');st.textContent=`
+.topq>b{flex:1}
+.gv32{margin-left:auto;flex:none}
+.gv32 .gv-mini{padding:0 0 0 6px;gap:3px}
+.topq:has(.gv32){gap:8px}
+@media (max-width:389px){.topq:has(.gv32)>b{font-size:.9em;letter-spacing:-.02em}.topq:has(.gv32)>b small{font-size:11px!important}.gv32 .gv-mini{font-size:13px}}
+#app:has(.pr-top.pr-mini) .gv32,#app:has(.pr-top.pr-full) .gv32{display:none}
+`;document.head.appendChild(st)})();
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261229222913';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229230526';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
