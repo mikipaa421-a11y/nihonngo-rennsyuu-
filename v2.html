@@ -8873,25 +8873,49 @@ function c24mk(k,d,pol,typed){const f=F24[k],r=f24(k,d,vg(d),pol),wr=c24wrong(k,
 function a24mk(fk,d,p,typed){const k='a:'+fk,r=a24(d,p,fk,false),wr=a24wrong(fk,d,p,false).slice(0,2);
  const why={};wr.forEach(o=>why[o.s]=a24why(fk,d,p,o,false));
  return {t:'a',k,d,p,r,c:shuffle([r,...wr.map(o=>o.s)]),why,ty:typed?1:0,un:!c24learned().has(d)}}
-/* まとめ ②: situations — [form, word, situation vi, situation ja] (only one form fits) */
+/* まとめ ②: situations (note 25). k = answer, ch = the other choices (forms that cannot be said in this scene; たら・てから・ば never together),
+   ja = the scene only (never the answer), fr = the sentence shown with the answer after answering. 'conj' = other groups' ways (て days, ＋めいし) */
 const SIT24={
- A:[['tai','たべる','Bạn đói. Nói với người yêu: "Em muốn ăn."','おなかが すいた。こいびとに「たべたい」と いう'],['vol','たべる','Rủ người yêu: "Cùng ăn đi!"','こいびとを さそう：「いっしょに たべよう」'],['nai','たべる','Bạn không ăn rau mùi. Nói: "Em không ăn."','パクチーは たべない、と いう']],
- B:[['te1','まつ','Nhờ người yêu: "Đợi em một chút."','こいびとに「ちょっと まって」と たのむ'],['te2','よむ','Nhờ người yêu: "Đọc cái này giúp em."','「これ よんで」と たのむ'],['te3','かく','Nhờ: "Viết tên ở đây."','「ここに なまえを かいて」と たのむ']],
- C:[['ta','たべる','Hôm qua bạn đã ăn sushi.','きのう すしを たべた'],['teiru','たべる','Bây giờ bạn đang ăn. Người yêu gọi điện.','いま ごはんを たべて いる ときに でんわが きた'],['teinai','たべる','Đã 2 giờ chiều mà bạn vẫn chưa ăn trưa.','ごご 2じ。まだ ひるごはんを たべて いない']],
- D:[['a:nai','たかい','Ở cửa hàng: món này KHÔNG đắt.','おみせで：これは たかくない'],['a:ta','たかい','Hôm qua đã mua: lúc đó đắt.','きのう かった。たかかった'],['a:nakatta','たかい','Chuyến đi tuần trước: lúc đó không đắt.','せんしゅうの りょこうは たかくなかった']],
- E:[['temoii','たべる','Ở cửa hàng, hỏi nhân viên: "Tôi ăn ở đây được không?"','おみせで「ここで たべても いいですか」と きく'],['dame','たべる','Nói với con: "Không được ăn kẹo trước bữa cơm!"','こどもに「ごはんの まえに おかしを たべちゃ だめ」'],['qta','たべる','Hỏi người yêu: "Ăn chưa?"','こいびとに「たべた？↗」と きく']],
- F:[['naide','たべる','Nhờ người yêu: "Đừng ăn bánh của em nhé."','「わたしの ケーキ たべないで」と たのむ'],['nakya','たべる','Sắp đi làm: "Em phải ăn sáng."','しごとの まえ。あさごはんを たべなきゃ'],['potnai','たべる','Bạn không ăn được đồ cay.','からい ものは たべられない']],
- G:[['a:q','たかい','Hỏi người yêu: "Đắt không?"','こいびとに「たかい？↗」と きく'],['a:naru','たかい','Năm nay giá trở nên đắt.','ことしは やさいが たかく なった'],['a:te','たかい','Đắt và ngon: nối hai câu.','たかくて おいしい']],
- H:[['tara','たべる','"Ăn xong thì đi nhé" (khi ăn xong).','「たべたら いこう」'],['nagara','たべる','Vừa ăn vừa xem TV.','たべながら テレビを みる'],['tekara','たべる','Đánh răng SAU KHI ăn.','たべてから はを みがく']],
- I:[['a:sugi','たかい','Ở cửa hàng: đắt quá, không mua.','たかすぎる から かわない'],['a:sou','たかい','Nhìn chiếc túi: trông có vẻ đắt.','この かばん、たかそう'],['a:noun','たかい','Nói về chiếc túi đắt (đứng trước danh từ).','たかい かばん']],
- J:[['miru','たべる','Món mới ở nhà hàng: "Thử ăn xem."','あたらしい メニュー。たべて みる'],['koto','たべる','Hỏi: bạn đã từng ăn sushi chưa? Trả lời: "Đã từng ăn."','すしを たべた ことが ある'],['chatta','たべる','Bạn lỡ ăn hết bánh của người yêu.','こいびとの ケーキを たべちゃった']]};
-function c24sit(s,bl){const [k,d,sv,sj]=s,isA=c24isA(k),ks=bl==='B'?null:C24B(bl);
- if(bl==='B'){const q=c24mk(k,d,false,false);q.sit=[sv,sj];return q}
- const form=x=>isA?a24(d,adjInfo(d).p,x.slice(2),false):f24(x,d,vg(d),x==='masu');
- const r=form(k),others=ks.filter(x=>x!==k).map(x=>({x,s:form(x)})).filter(o=>n24(o.s)!==n24(r));
- const pick=others.sort((a,b)=>c24h(a.x+d)-c24h(b.x+d)).slice(0,2),why={};
+ A:[{k:'tai',d:'たべる',ch:['masu','nai'],vi:'Bạn đói. Nói với người yêu: "Em muốn ăn."',ja:'おなかが すいた。すしが いい。こいびとに いう。',fr:'すしが ＿＿＿'},
+  {k:'vol',d:'たべる',ch:['masu','nai'],vi:'Rủ người yêu: "Cùng ăn đi!"',ja:'こいびとと いっしょに ごはん。さそう。',fr:'いっしょに ＿＿＿'},
+  {k:'nai',d:'たべる',ch:['masu','tai'],vi:'Bạn không ăn rau mùi. Nói: "Em không ăn."',ja:'パクチーは きらい。「パクチーは ＿＿＿」'}],
+ B:[{k:'te1',d:'まつ',ch:'conj',vi:'Nhờ người yêu: "Đợi em một chút."',ja:'じゅんびが まだ。こいびとに「ちょっと ＿＿＿」'},
+  {k:'te2',d:'よむ',ch:'conj',vi:'Nhờ người yêu: "Đọc cái này giúp em."',ja:'かんじが わからない。こいびとに「これ ＿＿＿」'},
+  {k:'te3',d:'かく',ch:'conj',vi:'Nhờ: "Viết tên ở đây."',ja:'なまえが いる。ともだちに「ここに なまえを ＿＿＿」'}],
+ C:[{k:'ta',d:'たべる',ch:['teiru','teinai'],vi:'Hôm qua bạn đã ăn sushi.',ja:'きのうの ばんごはんは すし。「きのう すしを ＿＿＿」'},
+  {k:'teiru',d:'たべる',ch:['ta','teinai'],vi:'Bây giờ bạn đang ăn. Người yêu gọi điện.',ja:'いま ごはんの とちゅう。でんわが きた。「いま ＿＿＿」'},
+  {k:'teinai',d:'たべる',ch:['ta','teiru'],vi:'Đã 2 giờ chiều mà bạn vẫn chưa ăn trưa.',ja:'ごご 2じ。ひるごはんは まだ。「まだ ＿＿＿」'}],
+ D:[{k:'a:nai',d:'たかい',ch:['a:ta','a:nakatta'],vi:'Ở cửa hàng: món này KHÔNG đắt.',ja:'この みせは 100えん。やすい。「この みせは ＿＿＿」'},
+  {k:'a:ta',d:'たかい',ch:['a:nai','a:nakatta'],vi:'Hôm qua đã mua: lúc đó đắt.',ja:'きのう 5まんえんの くつを かった。「きのうの くつは ＿＿＿」'},
+  {k:'a:nakatta',d:'たかい',ch:['a:d','a:ta'],vi:'Chuyến đi tuần trước: lúc đó không đắt.',ja:'せんしゅうの りょこうは やすかった。「りょこうは ＿＿＿」'}],
+ E:[{k:'temoii',d:'たべる',ch:['q','qta'],vi:'Ở cửa hàng, hỏi nhân viên: "Tôi ăn ở đây được không?"',ja:'おみせで、ここは せきが ない。てんいんに きく。「ここで ＿＿＿」'},
+  {k:'dame',d:'たべる',ch:['temoii','qta'],vi:'Nói với con: "Không được ăn kẹo trước bữa cơm!"',ja:'ごはんの まえ。こどもが おかしを もって いる。とめる。',fr:'ごはんの まえに おかしを ＿＿＿'},
+  {k:'qta',d:'たべる',ch:['temoii','dame'],vi:'Hỏi người yêu đã ăn trưa chưa.',ja:'もう 1じ。こいびとの ひるごはんが きに なる。きく。',fr:'ひるごはん、＿＿＿'}],
+ F:[{k:'naide',d:'たべる',ch:['nakya','potta'],vi:'Nhờ người yêu: "Đừng ăn bánh của em nhé."',ja:'わたしの ケーキが れいぞうこに ある。こいびとに たのむ。「ケーキ、＿＿＿」'},
+  {k:'nakya',d:'たべる',ch:['naide','potnai'],vi:'Sắp đi làm: "Em phải ăn sáng."',ja:'しごとの まえ。おなかが すくと たいへん。「あさごはんを ＿＿＿」'},
+  {k:'potnai',d:'たべる',ch:['pot','nakya'],vi:'Bạn không ăn được đồ cay.',ja:'からい ものは むり。「からい ものは ＿＿＿」'}],
+ G:[{k:'a:q',d:'たかい',ch:['a:naru','a:te'],vi:'Hỏi người yêu: "Đắt không?"',ja:'こいびとが あたらしい かばんを みて いる。ねだんを きく。',fr:'その かばん、＿＿＿'},
+  {k:'a:naru',d:'たかい',ch:['a:q','a:te'],vi:'Năm nay giá trở nên đắt.',ja:'やさいが、きょねんは 100えん、ことしは 200えん。「やさいが ＿＿＿」'},
+  {k:'a:te',d:'たかい',ch:['a:q','a:naru'],vi:'Đắt và ngon: nối hai câu.',ja:'ねだんは たかい。あじは おいしい。1つの ぶんに する。「＿＿＿ おいしい」'}],
+ H:[{k:'tara',d:'たべる',ch:['nagara','vol'],vi:'Nhờ: "Ăn xong thì gọi cho anh/em nhé."',ja:'「ごはんが おわる。その あと でんわ して」と たのむ。「＿＿＿ でんわ してね」'},
+  {k:'nagara',d:'たべる',ch:['tara','ba'],vi:'Vừa ăn vừa xem TV.',ja:'ごはんと テレビ。おなじ ときに する。「＿＿＿ テレビを みる」'},
+  {k:'tekara',d:'たべる',ch:['nagara','vol'],vi:'Đánh răng SAU KHI ăn.',ja:'1ばん ごはん、2ばん はみがき。「＿＿＿ はを みがく」'}],
+ I:[{k:'a:sugi',d:'たかい',ch:['a:nai','a:noun'],vi:'Ở cửa hàng: đắt quá, không mua.',ja:'1つ 5まんえんの コップ。むり。かわない。「この コップは ＿＿＿」'},
+  {k:'a:sou',d:'たかい',ch:['a:sugi','a:noun'],vi:'Nhìn chiếc đồng hồ: trông có vẻ đắt.',ja:'ねだんは まだ みて いない。きんいろの とけい。「この とけい、＿＿＿」'},
+  {k:'a:noun',d:'たかい',ch:'conj',vi:'Nói về chiếc túi đắt (đứng trước danh từ).',ja:'10まんえんの かばんを もって いる ひと。「あれは ＿＿＿」'}],
+ J:[{k:'miru',d:'たべる',ch:['koto','chatta'],vi:'Món mới ở nhà hàng: "Thử ăn xem."',ja:'はじめての りょうり。ちょっとだけ ためす。「＿＿＿」'},
+  {k:'koto',d:'たべる',ch:['miru','hou'],vi:'Hỏi: bạn đã từng ăn sushi chưa? Trả lời: "Đã từng ăn."',ja:'「すしは はじめて？」と きかれた。はじめて では ない。「まえに ＿＿＿」'},
+  {k:'chatta',d:'たべる',ch:['miru','koto'],vi:'Bạn lỡ ăn hết bánh của người yêu.',ja:'こいびとの ケーキ。もう ない。わるい ことを した。「ごめん、＿＿＿」'}]};
+/* a form as the scene needs it: 〜なる in the past (たかく なった), ＋めいし with かばん */
+function c24sitForm(x,d){if(!c24isA(x))return f24(x,d,vg(d),x==='masu');const fk=x.slice(2),p=adjInfo(d).p;
+ if(fk==='naru')return p==='ia'?(d==='いい'?'よ':d.slice(0,-1))+'く なった':d+'に なった';if(fk==='noun')return (p==='na'?d+'な ':d+' ')+'かばん';return a24(d,p,fk,false)}
+function c24sit(s,bl){const {k,d,ch,vi:sv,ja:sj}=s,isA=c24isA(k);const fr=s.fr||((sj.match(/「([^」]*＿＿＿[^」]*)」/)||[])[1])||'＿＿＿';
+ if(ch==='conj'){const q=isA?a24mk(k.slice(2),d,adjInfo(d).p,false):c24mk(k,d,false,false);
+  if(isA&&k==='a:noun'){const fix=x=>x.replace(c24noun(d),'かばん');q.r=fix(q.r);q.c=q.c.map(fix);const w={};Object.keys(q.why).forEach(o=>w[fix(o)]=q.why[o].map(fix));q.why=w}
+  q.sit=[sv,sj];q.fr=fr;return q}
+ const r=c24sitForm(k,d),pick=ch.map(x=>({x,s:c24sitForm(x,d)})).filter(o=>n24(o.s)!==n24(r)),why={};
  pick.forEach(o=>{const nm=c24name(o.x);why[o.s]=[`「${o.s}」 là dạng "${nm[0]}". Tình huống này cần dạng "${c24name(k)[0]}".`,`「${o.s}」は「${nm[1]}」の かたち。この ばめんは「${c24name(k)[1]}」。`]});
- return {t:isA?'a':'v',k,d,p:isA?adjInfo(d).p:null,r,c:shuffle([r,...pick.map(o=>o.s)]),why,sit:[sv,sj],ty:0,un:!c24learned().has(d)}}
+ return {t:isA?'a':'v',k,d,p:isA?adjInfo(d).p:null,r,c:shuffle([r,...pick.map(o=>o.s)]),why,sit:[sv,sj],fr,ty:0,un:!c24learned().has(d)}}
 /* ---------- state ---------- */
 function c24st(){S.cj24=S.cj24||{n:0,m:{},u:{}};S.cj24.m=S.cj24.m||{};S.cj24.u=S.cj24.u||{};return S.cj24}
 function c24cur(){const s=c24st();if(!s.cur||s.cur.n!==s.n+1)s.cur=c24plan(s.n+1);return s.cur}
@@ -8959,7 +8983,8 @@ function c24fb(q){const vi=vi2();let h='';
  const wr=q.ans&&n24(q.ans)!==n24(q.r)&&q.why[q.ans]?q.why[q.ans]:null;
  const typedWrong=q.ty&&!q.ok&&q.ans&&!wr?[`Đúng là 「${q.r}」.`,`ただしくは「${q.r}」。`]:null;
  const e=wr||typedWrong;
- return `<div class="c">${h}${e?`<div style="font-size:16px;line-height:1.6;margin-top:6px">${esc(L2(e[0],e[1]))}</div>`:q.ok?`<div class="small" style="color:#2E8B57;font-weight:700;margin-top:4px">${L2('Đúng rồi!','せいかい！')}</div>`:''}</div>`}
+ const full=q.fr?q.fr.replace('＿＿＿',q.r).replace(/↗/g,'').trim():'';const frH=full?`<div style="display:flex;gap:10px;align-items:center;margin-top:8px">${spkB(full)}<div style="font-size:19px;font-weight:700">${(()=>{const [x,y]=q.fr.split('＿＿＿');return esc(x)+fW(q.r.replace(/↗/g,'').trim(),'')+esc((y||''))})()}</div></div>`:'';
+ return `<div class="c">${h}${frH}${e?`<div style="font-size:16px;line-height:1.6;margin-top:6px">${esc(L2(e[0],e[1]))}</div>`:q.ok?`<div class="small" style="color:#2E8B57;font-weight:700;margin-top:4px">${L2('Đúng rồi!','せいかい！')}</div>`:''}</div>`}
 function c24introH(P){const k=P.k,isA=c24isA(k),nm=c24name(k),qs=P.qs,vi=vi2();
  let cards='';
  if(isA){const fk=k.slice(2),seen=new Set();qs.forEach(q=>{const key=q.d==='いい'?'ii':['きれい','きらい'].includes(q.d)?'tr':q.p;if(seen.has(key)||key==='tr')return;seen.add(key);
@@ -9401,7 +9426,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261229180658';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229193238';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
