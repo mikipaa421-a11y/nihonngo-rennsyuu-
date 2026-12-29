@@ -2526,7 +2526,7 @@ const CF=[
 const cfOf=k=>CF.find(f=>f[0]===k);
 const CSEQ=['masu','vol','te','tai','nai','ta','teiru','naide','dame','temoii','nakya','pot'];
 const GRP={1:['Nhóm 1 (động từ う)','1グループ（う どうし）'],2:['Nhóm 2 (động từ る)','2グループ（る どうし）'],3:['Nhóm 3 (する・くる)','3グループ（する・くる）']};
-const grpTag=d=>{const v=vbInfo(d);if(!v)return'';const vi=S.lang==='vi';return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:6px;white-space:nowrap">${GRP[v[2]][vi?0:1]}${EXC.includes(d)?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
+const grpTag=d=>{const v=vbInfo(d);if(!v)return'';const vi=S.lang==='vi';return `<span class="small" data-c24grp role="button" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:6px;white-space:nowrap">${GRP[v[2]][vi?0:1]}${EXC.includes(d)?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
 const grpWhy=d=>{const v=vbInfo(d),vi=S.lang==='vi';if(!v)return'';
  if(v[2]===3)return vi?'Nhóm 3 là động từ bất quy tắc: する, くる và 〜する (べんきょうする…). Phải nhớ riêng.':'3グループは「する」「くる」と「〜する」。かたちを そのまま おぼえる。';
  if(v[2]===2)return vi?'Nhóm 2: đuôi い+る hoặc え+る. Chỉ cần bỏ る rồi thêm đuôi: '+v[0]+' → '+v[0].slice(0,-1)+'ます, '+v[0].slice(0,-1)+'ない, '+v[0].slice(0,-1)+'て.':'2グループ：「る」を とって つける。';
@@ -2582,7 +2582,7 @@ function vbDraw(){const vi=S.lang==='vi',o=vbOptions();if(o.list.length&&!o.list
 function vtable(){const vi=S.lang==='vi',L=learnedVerbs(),pol=VTreg==='p';
  const fs=CF;const hn=f=>f[0]==='masu'?(pol?(vi?'Lịch sự 〜ます':'〜ます'):(vi?'Dạng gốc':'もとの かたち')):(vi?f[1]:f[2]);const head=`<tr><th class="stick">${vi?'Động từ':'どうし'}</th>${fs.map(f=>`<th>${hn(f)}</th>`).join('')}</tr>`;
  const rows=[1,2,3].filter(g=>!VTgrp||VTgrp===g).map(g=>{const vs=VB.filter(v=>v[2]===g).sort((a,b)=>(L.has(b[0])?1:0)-(L.has(a[0])?1:0));
-  return `<tr class="grp"><td colspan="${fs.length+1}"><span style="position:sticky;left:6px">${GRP[g][vi?0:1]}：${g===1?(vi?'Đổi âm cuối (のむ→のみます)':'さいごの おとが かわる'):g===2?(vi?'Bỏ る (たべる→たべます)':'「る」を とる'):(vi?'Bất quy tắc: する・くる':'する・くる は とくべつ')}</span></td></tr>`+
+  return `<tr class="grp"><td colspan="${fs.length+1}"><span data-c24grp role="button" style="position:sticky;left:6px">${GRP[g][vi?0:1]}：${g===1?(vi?'Đổi âm cuối (のむ→のみます)':'さいごの おとが かわる'):g===2?(vi?'Bỏ る (たべる→たべます)':'「る」を とる'):(vi?'Bất quy tắc: する・くる':'する・くる は とくべつ')}</span></td></tr>`+
   vs.map(v=>{const c=conj(v[0],v[2]);return `<tr><td class="stick"><b>${L.has(v[0])?'✓ ':''}${v[0]}</b><div class="small mute">${v[1]}${EXC.includes(v[0])?(vi?' · ngoại lệ':' · れいがい'):''}</div></td>${fs.map(f=>`<td>${sc(f[pol?4:3](c))}${fvi(VFV[f[0]],v[1])}</td>`).join('')}</tr>`}).join('')}).join('');
  const btn=(k,v,l)=>`<button data-${k}="${v}" class="small ${(k==='vtr'?VTreg:VTgrp)==v?'on':''}" style="min-height:38px">${l}</button>`;
  app.innerHTML=`<h2>${t('vtable')}</h2>${vbSearchH()}
@@ -6675,7 +6675,7 @@ function v2set(){const nb=(k,o)=>`<div style="flex:1"><div class="small" style="
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Âm báo đúng / sai','こうかおん')}</div>${pills([['1',L2('Bật','オン')],['0',L2('Tắt','オフ')]],S.sfx?1:0,'data-setsfx')}
  <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Phát tiếng cả khi im lặng','マナーモードでも ならす')}</div>${pills([['1',L2('Có','はい')],['0',L2('Không','いいえ')]],S.silentPlay===false?0:1,'data-setsilent')}<div class="small mute" style="margin-top:4px">${L2('Trên tàu hãy dùng tai nghe hoặc chọn "Không"','でんしゃの <ruby>中<rt>なか</rt></ruby>では イヤホンか「いいえ」に してね')}</div>
  <!-- note 18-4: new words per day is fixed at 5 -->
- <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Dạng chia từ mới mỗi ngày','1にちの あたらしい かつよう')}</div>${pills([[0,'0'],[1,'1'],[2,'2'],[3,'3']],S.conjN,'data-setconj')}
+ <div class="small" style="font-weight:700;margin:14px 0 6px">${L2('Học chia từ mỗi ngày (1 dạng / ngày)','まいにちの かつよう（1日に 1つの かたち）')}</div>${pills([[3,L2('Có','する')],[0,L2('Không','しない')]],(S.conjN==null?3:S.conjN)>0?3:0,'data-setconj')}
  ${typeof syCard==='function'?syCard():''}
  <div class="v2card" style="margin-top:14px"><b>${L2('Giữ tiến độ của bạn','きろくを のこす')}</b><div class="small">${typeof FBU!=='undefined'&&FBU?L2('Tiến độ có trong điện thoại này và trên mạng. Sao chép chỉ để dự phòng.','きろくは この スマホと オンラインに あるよ。コピーは よびの ため。'):L2('Tiến độ chỉ lưu trong điện thoại này. Đổi máy thì sao chép rồi dán.','きろくは この スマホの なかに あるよ。スマホを かえる ときは コピーして はりつけてね。')}</div>
  <textarea id="bk" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:12px;border:2px solid var(--line);font-size:13px"></textarea>
@@ -6887,7 +6887,7 @@ function cxFour(e){if(e.kind==='v'){const c=cxConj(e.key,e.g);return [c.i+'ま�
  const a=e.key;if(CX_FIX.includes(a))return null;if(a==='ない')return ['ありません','なくて','ない','なかった'];
  const c=aconj(a,e.p);return [c.pd,c.te,a==='いろいろ'?'—':c.nai,c.ta]}
 const cxGrpTag=e=>{if(e.kind!=='v'){return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${e.p==='ia'?L2('Tính từ い','いけいようし'):L2('Tính từ な','なけいようし')}</span>`}
- const vi=vi2(),ex=EXC.includes(e.key)||CX_G1.includes(e.key)&&e.g===1&&/[いきしちにひみりぎじびえけせてねへめれげぜべ]る$/.test(e.key);return `<span class="small" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${GRP[e.g][vi?0:1]}${ex?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
+ const vi=vi2(),ex=EXC.includes(e.key)||CX_G1.includes(e.key)&&e.g===1&&/[いきしちにひみりぎじびえけせてねへめれげぜべ]る$/.test(e.key);return `<span class="small" data-c24grp role="button" style="border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap">${GRP[e.g][vi?0:1]}${ex?(vi?' · ngoại lệ':' · れいがい'):''}</span>`};
 function cxWhy(e){if(vbInfo(e.key))return grpWhy(e.key);const d=e.key,vi=vi2();
  if(e.g===3)return vi?'Nhóm 3: 〜する. Đổi する: '+conj(d,3).i+'ます, '+conj(d,3).nai+', '+conj(d,3).te+'.':'3グループ：「する」の ところが かわる。';
  if(e.g===2)return vi?'Nhóm 2: đuôi い+る hoặc え+る. Bỏ る rồi thêm đuôi: '+d.slice(0,-1)+'ます, '+d.slice(0,-1)+'ない, '+d.slice(0,-1)+'て.':'2グループ：「る」を とって つける。';
@@ -8687,6 +8687,430 @@ try{prInit();prTheme()}catch(e){errLog&&errLog(e,'present')}
  const got=J('got');for(const k in (y.got||{}))if(x.got&&x.got[k]&&y.got[k]<x.got[k])got[k]=y.got[k];
  o.pr={...y,...x,v:1,got,pe:J('pe'),ps:J('ps'),seen:J('seen'),hint:J('hint'),q:x.q||y.q||[],cq:x.cq||y.cq||{d:'',n:0},use:x.use||y.use}}return o}}
 
+/* ===== note 24 (2026-12-28): conjugation = ONE form a day, compared across groups 1・2・3 =====
+   - order R24 (51 sessions a cycle); progress S.cj24.n = sessions finished (not the date). Train days and day 1: none.
+   - the old records S.conj stay and are graded with the same keys (word|form); review keeps using them.
+   - screens: (group explainer on the very first day) → きょうの かたち → じぶんで かえてみよう ×4 (+ misses once more) → つかってみよう.
+     cycle 2: practice first, table after; cycles 3–5: 2 of the 4 typed; after 255 sessions: the forms she missed most.
+   - wrong choices are other groups' ways of changing the word (never random forms), checked against every sayable form. */
+const R24=[['masu','A'],['tai','A'],['nai','A'],['vol','A'],['M','A'],['te1','B'],['te2','B'],['te3','B'],['te4','B'],['M','B'],
+ ['ta','C'],['teiru','C'],['teinai','C'],['teita','C'],['M','C'],['a:d','D'],['a:nai','D'],['a:ta','D'],['a:nakatta','D'],['M','D'],
+ ['q','E'],['qta','E'],['temoii','E'],['dame','E'],['M','E'],['naide','F'],['nakya','F'],['pot','F'],['potnai','F'],['potta','F'],['M','F'],
+ ['a:q','G'],['a:qta','G'],['a:te','G'],['a:naru','G'],['M','G'],['tara','H'],['ba','H'],['tekara','H'],['nagara','H'],['M','H'],
+ ['a:sugi','I'],['a:sou','I'],['a:noun','I'],['M','I'],['miru','J'],['chatta','J'],['koto','J'],['hou','J'],['imp','J'],['M','J']];
+const R24N=51,R24CY=5,R24ALL=274;
+const C24B=b=>R24.filter(x=>x[1]===b&&x[0]!=='M').map(x=>x[0]);
+const DAN='あいうえお',DANV=['あ (a)','い (i)','う (u)','え (e)','お (o)'];
+const cha=t=>t.replace(/て$/,'ちゃ').replace(/で$/,'じゃ');
+
+/* verb forms. t/k = タメぐち／けいご, a = which one is practised, r/s = group 1: row (dan) + what is added, s2 = group 2: added after taking る,
+   b = made from another form (te, ta, nai, pot, i), q = question forms, vm = Vietnamese meaning ({x} = the verb) */
+const F24={
+ masu:{ck:'masu',nm:['Lịch sự (〜ます)','〜ます'],t:c=>c.d,k:c=>c.i+'ます',a:'k',r:1,s:'ます',s2:'ます',q:[c=>c.d+'？↗',c=>c.i+'ますか？'],vm:'{x} (lịch sự)'},
+ tai:{ck:'tai',nm:['muốn ~','〜たい'],t:c=>c.i+'たい',k:c=>c.i+'たいです',a:'t',r:1,s:'たい',s2:'たい',q:[c=>c.i+'たい？↗',c=>c.i+'たいですか？'],vm:'muốn {x}'},
+ nai:{ck:'nai',nm:['không ~','〜ない'],t:c=>c.nai,k:c=>c.i+'ません',a:'t',r:0,s:'ない',s2:'ない',q:[c=>c.nai+'？↗',c=>c.i+'ませんか？'],vm:'không {x}'},
+ vol:{ck:'vol',nm:['cùng ~ nhé (rủ)','〜よう'],t:c=>c.vol,k:c=>c.i+'ましょう',a:'t',r:4,s:'う',s2:'よう',q:[c=>c.vol+'か？',c=>c.i+'ましょうか？'],vm:'cùng {x} nhé'},
+ te1:{ck:'te',te:['う','つ','る'],nm:['thể て (nhờ: hãy ~)','〜て ①'],t:c=>c.te,k:c=>c.te+' ください',a:'t',q:[c=>c.te+' くれる？',c=>c.te+' くれますか？'],vm:'hãy {x}'},
+ te2:{ck:'te',te:['む','ぶ','ぬ'],nm:['thể て (nhờ: hãy ~)','〜て ②'],t:c=>c.te,k:c=>c.te+' ください',a:'t',q:[c=>c.te+' くれる？',c=>c.te+' くれますか？'],vm:'hãy {x}'},
+ te3:{ck:'te',te:['く','ぐ','す'],nm:['thể て (nhờ: hãy ~)','〜て ③'],t:c=>c.te,k:c=>c.te+' ください',a:'t',q:[c=>c.te+' くれる？',c=>c.te+' くれますか？'],vm:'hãy {x}'},
+ te4:{ck:'te',nm:['thể て (nhờ: hãy ~)','〜て ④'],t:c=>c.te,k:c=>c.te+' ください',a:'t',s2:'て',q:[c=>c.te+' くれる？',c=>c.te+' くれますか？'],vm:'hãy {x}'},
+ ta:{ck:'ta',nm:['đã ~ (quá khứ)','〜た'],t:c=>c.ta,k:c=>c.i+'ました',a:'t',b:'te',add:'て → た',q:[c=>c.ta+'？↗',c=>c.i+'ましたか？'],vm:'đã {x}'},
+ teiru:{ck:'teiru',nm:['đang ~','〜て いる'],t:c=>c.te+' いる',k:c=>c.te+' います',a:'t',b:'te',add:' いる',q:[c=>c.te+' いる？↗',c=>c.te+' いますか？'],vm:'đang {x}'},
+ teinai:{ck:'teinai',nm:['không đang ~ / chưa ~','〜て いない'],t:c=>c.te+' いない',k:c=>c.te+' いません',a:'t',b:'te',add:' いない',vm:'chưa {x}'},
+ teita:{ck:'teita',nm:['lúc đó đang ~','〜て いた'],t:c=>c.te+' いた',k:c=>c.te+' いました',a:'t',b:'te',add:' いた',vm:'lúc đó đang {x}'},
+ q:{ck:'q',nm:['câu hỏi (bây giờ)','しつもん（いま）'],t:c=>c.d+'？↗',k:c=>c.i+'ますか？',a:'k',r:1,s:'ますか？',s2:'ますか？',vm:'{x} không?'},
+ qta:{ck:'qta',nm:['câu hỏi (quá khứ)','しつもん（かこ）'],t:c=>c.ta+'？↗',k:c=>c.i+'ましたか？',a:'t',b:'ta',add:'？↗',vm:'đã {x} chưa?'},
+ temoii:{ck:'temoii',nm:['~ được không? (xin phép)','〜ても いい？'],t:c=>c.te+'も いい？',k:c=>c.te+'も いいですか？',a:'t',b:'te',add:'も いい？',vm:'{x} được không?'},
+ dame:{ck:'dame',nm:['không được ~ (cấm)','〜ちゃ だめ'],t:c=>cha(c.te)+' だめ',k:c=>c.te+'は いけません',a:'t',b:'te',add:'ちゃ だめ',vm:'không được {x}'},
+ naide:{ck:'naide',nm:['đừng ~','〜ないで'],t:c=>c.nai+'で',k:c=>c.nai+'で ください',a:'t',b:'nai',add:'で',vm:'đừng {x}'},
+ nakya:{ck:'nakya',nm:['phải ~','〜なきゃ'],t:c=>c.nai.slice(0,-1)+'きゃ',k:c=>c.nai.slice(0,-1)+'ければ なりません',a:'t',b:'nai',add:'い → きゃ',vm:'phải {x}'},
+ pot:{ck:'pot',nm:['có thể ~','〜られる（できる）'],t:c=>c.pot,k:c=>c.pot.slice(0,-1)+'ます',a:'t',r:3,s:'る',s2:'られる',q:[c=>c.pot+'？↗',c=>c.pot.slice(0,-1)+'ますか？'],vm:'có thể {x}'},
+ potnai:{ck:'potnai',nm:['không thể ~','〜られない'],t:c=>c.pot.slice(0,-1)+'ない',k:c=>c.pot.slice(0,-1)+'ません',a:'t',b:'pot',add:'る → ない',vm:'không thể {x}'},
+ potta:{ck:'potta',nm:['đã ~ được','〜られた'],t:c=>c.pot.slice(0,-1)+'た',k:c=>c.pot.slice(0,-1)+'ました',a:'t',b:'pot',add:'る → た',q:[c=>c.pot.slice(0,-1)+'た？↗',c=>c.pot.slice(0,-1)+'ましたか？'],vm:'đã {x} được'},
+ tara:{ck:'tara',nm:['nếu / khi ~ thì','〜たら'],t:c=>c.ta+'ら',k:c=>c.ta+'ら',a:'t',b:'ta',add:'ら',vm:'nếu {x} thì…'},
+ ba:{ck:'ba',nm:['nếu ~ thì','〜ば'],t:c=>cxBa(c.d,c.g),k:c=>cxBa(c.d,c.g),a:'t',r:3,s:'ば',s2:'れば',vm:'nếu {x} thì…'},
+ tekara:{ck:'tekara',nm:['sau khi ~','〜てから'],t:c=>c.te+'から',k:c=>c.te+'から',a:'t',b:'te',add:'から',vm:'sau khi {x} thì…'},
+ nagara:{ck:'nagara',nm:['vừa ~ vừa…','〜ながら'],t:c=>c.i+'ながら',k:c=>c.i+'ながら',a:'t',b:'i',add:'ながら',vm:'vừa {x} vừa…'},
+ miru:{ck:'miru',nm:['thử ~','〜て みる'],t:c=>c.te+' みる',k:c=>c.te+' みます',a:'t',b:'te',add:' みる',q:[c=>c.te+' みる？',c=>c.te+' みますか？'],vm:'thử {x}'},
+ chatta:{ck:'chatta',nm:['lỡ ~ mất rồi','〜ちゃった'],t:c=>c.te.replace(/て$/,'ちゃった').replace(/で$/,'じゃった'),k:c=>c.te+' しまいました',a:'t',b:'te',add:'て → ちゃった',vm:'lỡ {x} mất rồi'},
+ koto:{ck:'koto',nm:['đã từng ~','〜た ことが ある'],t:c=>c.ta+' ことが ある',k:c=>c.ta+' ことが あります',a:'t',b:'ta',add:' ことが ある',q:[c=>c.ta+' ことが ある？↗',c=>c.ta+' ことが ありますか？'],vm:'đã từng {x}'},
+ hou:{ck:'hou',nm:['nên ~','〜た ほうが いい'],t:c=>c.ta+' ほうが いい',k:c=>c.ta+' ほうが いいです',a:'t',b:'ta',add:' ほうが いい',vm:'nên {x}'},
+ imp:{ck:'imp',nm:['ra lệnh (rất mạnh)','めいれい'],t:c=>c.imp,k:c=>c.i+'なさい',a:'t',r:3,s:'',s2:'ろ',vm:'{x} đi! (ra lệnh)'}};
+/* adjective forms: い and な compared */
+const A24={d:['bây giờ','いま','{x}'],nai:['không ~','〜ない','không {x}'],ta:['(quá khứ)','〜かった／だった','{x} (quá khứ)'],nakatta:['không ~ (quá khứ)','〜なかった','không {x} (quá khứ)'],
+ q:['câu hỏi','しつもん','{x} không? ↗'],qta:['câu hỏi (quá khứ)','しつもん（かこ）','(lúc đó) {x} không? ↗'],te:['~ và… (nối câu)','〜て','{x}, và…'],naru:['trở nên ~','〜なる','trở nên {x}'],
+ sugi:['~ quá','〜すぎる','{x} quá'],sou:['trông có vẻ ~','〜そう','trông có vẻ {x}'],noun:['+ danh từ','＋めいし','(danh từ) {x}']};
+const c24isA=k=>k.startsWith('a:');
+const c24name=k=>k==='M'?[L2('Tổng kết','まとめ'),'まとめ']:c24isA(k)?[A24[k.slice(2)][0],A24[k.slice(2)][1]]:F24[k].nm;
+/* nouns for ＋めいし */
+const c24noun=d=>(typeof ASUBJ!=='undefined'&&ASUBJ[d]&&ASUBJ[d].n)||'もの';
+/* the adjective form a day practises (タメぐち unless said) */
+function a24(d,p,fk,pol){const c=aconj(d,p);if(fk==='noun')return p==='na'?d+'な '+c24noun(d):d+' '+c24noun(d);if(fk==='q')return pol?c.pq:(p==='na'?d+'？↗':d+'？↗');return pol?(c['p'+fk]||c[fk]):c[fk]}
+/* ---------- making a form; c.g is the group whose way of changing is used ---------- */
+const c24c=(d,g)=>{const c=conj(d,g);c.g=g;return c};
+const vg=d=>(vbInfo(d)||[])[2];
+function f24(k,d,g,pol){const f=F24[k],c=c24c(d,g==null?vg(d):g);return (pol==null?f.a==='k':pol)?f.k(c):f.t(c)}
+const n24=s=>String(s).replace(/[ 　？?↗！!。]/g,'');
+/* everything that can really be said with this word (any form, both styles, and common spoken ones) */
+function c24say(d){const out=new Set();const add=x=>{if(x)out.add(n24(x))};
+ if(adjInfo(d)&&!vbInfo(d)){const a=adjInfo(d),c=aconj(d,a.p);Object.values(c).forEach(x=>{if(!/＋/.test(x))add(x)});add(d);if(a.p==='ia')add(d+'な');add(d+'ね');add(d+'よ');add(d+'じゃない');add(d+'じゃん');add(d+'でしょう');add(d+'じゃないですか');
+  /* な-adjectives: 「きれいな」 only before a noun, never at the end of a sentence */
+  if(a.p==='na'){add(d+'に');add(d+'じゃ ありません');add(d+'では ない')}else{const st=d==='いい'?'よ':d.slice(0,-1);add(st+'く');add(st+'くて');add(st+'さ');add(st+'くない です')}return out}
+ const g=vg(d),c=c24c(d,g);CF.forEach(f=>{try{add(f[3](c));add(f[4](c))}catch(e){}});
+ if(typeof CX2!=='undefined')Object.values(CX2).forEach(f=>{try{add(f[2]({...c}));add(f[3]({...c}))}catch(e){}});
+ Object.keys(F24).forEach(k=>{try{add(F24[k].t(c));add(F24[k].k(c))}catch(e){}});
+ const st=d.slice(0,-1),r=GODAN[d.slice(-1)];
+ add(d);add(c.i);add(c.te);add(c.ta);add(c.nai);add(c.pot);add(c.vol);add(c.imp);
+ add(c.te+'は だめ');add(c.te+'は いけない');add(c.te+'る');add(c.te+'た');add(c.te+'ない');add(cha(c.te));add(cha(c.te)+'う');add(c.nai.slice(0,-1)+'くちゃ');add(c.nai.slice(0,-1)+'ければ');
+ if(g===2){add(st+'れる');add(st+'れない');add(st+'れた');add(st+'れます');add(st+'させる');add(st+'られる')}
+ if(g===1){add(st+r[0]+'れる');add(st+r[0]+'せる');add(st+r[3]+'ない');add(st+r[3]+'た');add(st+r[3]+'ます')}
+ if(g===3){const pre=d.slice(0,-2);if(d.endsWith('くる')){add(pre+'これる');add(pre+'これない');add(pre+'こさせる')}else{add(pre+'される');add(pre+'させる');add(pre+'できない');add(pre+'できた')}}
+ return out}
+/* wrong choices: other groups' ways (and putting the ending straight on the dictionary form), never a form that can be said */
+const TEPAT=['って','んで','いて','いで','して'];
+function c24wrongFn(fn,d,right,te){const out=[],g=vg(d),ok=c24say(d);
+ const push=(x,m)=>{if(x&&n24(x)!==n24(right)&&!ok.has(n24(x))&&!out.some(y=>n24(y.s)===n24(x)))out.push({s:x,m})};
+ if(te&&g===1){const st=d.slice(0,-1),mine=d==='いく'?'って':TE[d.slice(-1)];TEPAT.filter(p=>p!==mine).forEach(p=>{const c=c24c(d,1);c.te=st+p;c.ta=c.te.replace(/て$/,'た').replace(/で$/,'だ');try{push(fn(c),'p:'+p)}catch(e){}})}
+ if(d==='いく'){const c=c24c(d,1);c.te='いいて';c.ta='いいた';try{push(fn(c),'p:いて')}catch(e){}}
+ [1,2].filter(x=>x!==g).forEach(x=>{try{push(fn(c24c(d,x)),'g'+x)}catch(e){}});
+ const nv={d,g,i:d,nai:d+'ない',te:d+'て',ta:d+'た',pot:d+'られる',vol:d+'よう',imp:d+'ろ'};try{push(fn(nv),'n')}catch(e){}
+ /* the new ending put after the whole dictionary form (あけ・れば → あけるれば) */
+ if(out.length<2){let i=0;const r=String(right);while(i<d.length&&i<r.length&&d[i]===r[i])i++;if(i<r.length&&i>0)push(d+r.slice(i),'n')}
+ return out}
+function c24wrong(k,d,pol){const f=F24[k],P=pol==null?f.a==='k':pol,fn=c=>P?f.k(c):f.t(c),right=f24(k,d,vg(d),pol);
+ let out=c24wrongFn(fn,d,right,!!f.te||k==='te4');
+ /* te days ①②③: first the other endings, then the group 2 way */
+ return out}
+function a24wrong(k,d,p,pol){const out=[],ok=c24say(d),right=a24(d,p,k,pol);
+ const push=(s,m)=>{if(s&&n24(s)!==n24(right)&&!ok.has(n24(s))&&!out.some(x=>n24(x.s)===n24(s)))out.push({s,m})};
+ const other=p==='ia'?'na':'ia';
+ if(k==='noun'){if(p==='ia')push(d+'な '+c24noun(d),'na');else{push(d+' '+c24noun(d),'ia');push(d+'の '+c24noun(d),'n')}return out}
+ if(k==='d'){if(p==='ia')push(d+'だ','na');else push(d+'な','ia');return out}
+ if(k==='q'&&!pol){if(p==='ia')push(d+'だ？↗','na');else push(d+'な？↗','ia');return out}
+ const keep=d===`いい`?null:null;
+ const oc=aconj(other==='ia'?d+(d.endsWith('い')?'':'い'):d,other);
+ /* the other kind's way */
+ if(other==='ia'){if(d.endsWith('い')){const c=aconj(d,'ia');push(pol?(c['p'+k]||c[k]):c[k],'ia')}}
+ else push(pol?(oc['p'+k]||oc[k]):oc[k],'na');
+ /* keeping い / (いい) the regular way */
+ if(d==='いい'){const c=aconj('いい','ia');const rg={};Object.keys(c).forEach(x=>rg[x]=String(c[x]).replace(/^よ/,'い'));push(pol?(rg['p'+k]||rg[k]):rg[k],'ii')}
+ const kc=aconj(d+'い','ia');const ks=pol?(kc['p'+k]||kc[k]):kc[k];push(ks,'n');
+ if(p==='na'&&out.length<2&&String(right).startsWith(d))push(d+'な'+String(right).slice(d.length),'nn');
+ return out}
+/* why a wrong choice is wrong (Vietnamese / Japanese) */
+function c24why(k,d,o,R){const g=vg(d),r=R||f24(k,d,g),ex=EXC.includes(d),f=F24[k];
+ const gv=x=>'nhóm '+x,gj=x=>x+'グループ';
+ const how=c24how(k,d);
+ if(o.m.startsWith('p:')){const p=o.m.slice(2),last=d.slice(-1);return [`「${o.s}」 là cách của đuôi khác (→${p}). ${d} kết thúc bằng 「${last}」 nên → ${TE[last]}${d==='いく'?' (riêng いく → いって)':''}: 「${r}」.`,`「${o.s}」は ほかの おとで おわる ことばの かえかた（→${p}）。「${d}」は「${last}」で おわる から「${d==='いく'?'いって（いくだけ とくべつ）':TE[last]}」：「${r}」。`]}
+ if(o.m==='n')return [`「${o.s}」: không gắn đuôi thẳng vào thể từ điển. ${d} là ${gv(g)}${ex?' (ngoại lệ)':''}: ${how[0]} → 「${r}」.`,`「${o.s}」：もとの かたちに そのまま つけない。「${d}」は ${gj(g)}：${how[1]} →「${r}」。`];
+ const x=+o.m.slice(1);return [`「${o.s}」 là cách chia ${gv(x)}. ${d} là ${gv(g)}${ex?' (có đuôi る nhưng là nhóm 1)':''}, nên ${how[0]}: 「${r}」.`,`「${o.s}」は ${gj(x)}の かえかた。「${d}」は ${gj(g)}${ex?'（「る」で おわるけど 1グループ）':''} だから ${how[1]}：「${r}」。`]}
+function a24why(k,d,p,o,pol){const r=a24(d,p,k,pol),pv=p==='ia'?'tính từ い':'tính từ な',pj=p==='ia'?'い けいようし':'な けいようし';
+ const tr=['きれい','きらい'].includes(d);
+ if(o.m==='nn')return [`「${o.s}」: な chỉ dùng trước danh từ (きれいな へや). → 「${r}」.`,`「${o.s}」：「な」は めいしの まえ だけ（きれいな へや）。→「${r}」。`];
+ if(o.m==='ii')return [`「${o.s}」: いい là đặc biệt, chia từ よい: よくない, よかった… → 「${r}」.`,`「${o.s}」：「いい」は とくべつ。「よい」から かえる（よくない・よかった）→「${r}」。`];
+ if(o.m==='na'||o.m==='ia'){const ov=o.m==='na'?'tính từ な':'tính từ い',oj=o.m==='na'?'な けいようし':'い けいようし';return [`「${o.s}」 là cách chia ${ov}. ${d} là ${pv}${tr?' (có い ở cuối nhưng là な)':''} → 「${r}」.`,`「${o.s}」は ${oj}の かえかた。「${d}」は ${pj}${tr?'（「い」で おわるけど な）':''} →「${r}」。`]}
+ return [`「${o.s}」: ${p==='ia'?'bỏ い rồi mới thêm đuôi':'không thêm đuôi của tính từ い'}. ${d} là ${pv} → 「${r}」.`,`「${o.s}」：${p==='ia'?'「い」を とってから つける':'い けいようしの かたちに しない'}。「${d}」は ${pj} →「${r}」。`]}
+/* how this word changes, in words (for the feedback) */
+function c24how(k,d){const g=vg(d),f=F24[k],last=d.slice(-1),c=c24c(d,g);
+ if(g===3)return ['học thuộc (する・くる)','そのまま おぼえる'];
+ if(f.te||k==='te4'){if(g===2)return ['bỏ る, thêm て','「る」を とって て'];return [`đuôi ${last} → ${d==='いく'?'いって (riêng いく)':TE[last]}`,`「${last}」→「${d==='いく'?'って（いくは とくべつ）':TE[last]}」`]}
+ if(f.b){const bf=f.b==='te'?c.te:f.b==='ta'?c.ta:f.b==='nai'?c.nai:f.b==='pot'?c.pot:c.i;const bn={te:'て',ta:'た',nai:'ない',pot:'られる（える）',i:'ます の まえ'}[f.b];return [`từ thể ${bn} (${bf}) + ${f.add.trim()}`,`「${bn}」の かたち（${bf}）＋ ${f.add.trim()}`]}
+ if(g===2)return [`bỏ る${f.s2?', thêm '+f.s2:''}`,`「る」を とって ${f.s2||''}`];
+ const r=GODAN[last][f.r];return [`đổi ${last} → ${r}${f.s?', thêm '+f.s:''}`,`「${last}」→「${r}」${f.s?' ＋ '+f.s:''}`]}
+/* ---------- which words a session uses ---------- */
+let C24LV=null;
+function c24learned(){const s=new Set();W.forEach(w=>{if(S.learned&&S.learned[w.id]){const j=w.ja.replace(/（.*?）/g,'');s.add(j)}});return s}
+const c24h=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%100003;return h};
+function c24ok(k,d){const f=F24[k];if(!f)return true;if((VSKIP[d]||[]).includes(f.ck))return false;if(typeof CX_PLAN_OFF==='function'&&CX_PLAN_OFF(d+'|'+f.ck))return false;if(typeof CXNEW!=='undefined'&&CXNEW.includes(f.ck)&&typeof cxSkip2==='function'&&cxSkip2(d,f.ck))return false;return true}
+function c24slots(k){const f=F24[k];
+ if(k==='te1')return [{end:'う'},{end:'つ'},{end:'る',g:1,nx:1},{exc:1}];
+ if(k==='te2')return [{end:'む'},{end:'ぶ'},{end:'む'},{end:'ぶ'}];
+ if(k==='te3')return [{end:'く',not:'いく'},{end:'ぐ'},{end:'す'},{v:'いく'}];
+ return [{g:1,nx:1},{g:2},{g:3},{exc:1}]}
+function c24pickV(k,n,cy,used){const L=c24learned(),u=new Set((S.cj24&&S.cj24.u&&S.cj24.u[k])||[]),pick=[],rows=new Set();
+ c24slots(k).forEach((sl,si)=>{const all=VB.map(v=>v[0]).filter(d=>!pick.includes(d)&&c24ok(k,d));
+  let cand=all.filter(d=>sl.v?d===sl.v:sl.exc?EXC.includes(d):sl.end?(d.slice(-1)===sl.end&&vg(d)===1&&!EXC.includes(d)&&d!==sl.not):(vg(d)===sl.g&&!(sl.nx&&EXC.includes(d))));
+  if(!cand.length&&sl.exc)cand=VB.map(v=>v[0]).filter(d=>!pick.includes(d)&&EXC.includes(d)&&c24ok(k,d));
+  if(!cand.length)cand=VB.map(v=>v[0]).filter(d=>!pick.includes(d)&&c24ok(k,d)&&vg(d)===(sl.g||1));
+  const RO=['む','く','う','る','す','ぶ','つ','ぐ'],rp=d=>{const j=RO.indexOf(d.slice(-1));return j<0?8:((j-n)%RO.length+RO.length)%RO.length};
+  const score=d=>(L.has(d)?0:100)+(cy>=2&&u.has(d)?40:0)+(rows.has(d.slice(-1))?10:0)+(si===0?rp(d)*3:0)+(c24h(d+'|'+k+'|'+cy+'|'+n)%3);
+  cand.sort((a,b)=>score(a)-score(b));if(cand[0]){pick.push(cand[0]);rows.add(cand[0].slice(-1))}});
+ return pick}
+function c24pickA(k,n,cy){const L=c24learned(),fk=k.slice(2),ia=adjList('ia').map(a=>a.ja).filter(d=>d!=='いい'&&d!=='ほしい'&&d!=='よろしい'&&d!=='つまらない'&&!(fk==='sou'&&d==='かわいい')),na=adjList('na').map(a=>a.ja).filter(d=>!['きれい','きらい','こんな','そんな','あんな','べつ','おなじ','いろいろ','だいすき','だいじょうぶ','だめ','いや','むり','じゅうぶん','ひつよう','いっしょうけんめい','てきとう','さかん'].includes(d));
+ const u=new Set((S.cj24&&S.cj24.u&&S.cj24.u[k])||[]),best=(arr,salt)=>arr.slice().sort((a,b)=>((L.has(a)?0:100)+(cy>=2&&u.has(a)?40:0)+c24h(a+salt+cy+n)%9)-((L.has(b)?0:100)+(cy>=2&&u.has(b)?40:0)+c24h(b+salt+cy+n)%9))[0];
+ const nounOK=d=>fk!=='noun'||(typeof ASUBJ!=='undefined'&&ASUBJ[d]&&ASUBJ[d].n);
+ const a=best(ia.filter(nounOK),'a'),b=best(na.filter(nounOK),'b'),t=best(['きれい','きらい'].filter(nounOK),'t')||'きれい';
+ const four=fk==='d'||fk==='q'||fk==='noun'?[a,b,t,best(ia.filter(d=>d!==a&&nounOK(d)),'c')]:[a,b,'いい',t];
+ return four.map(d=>({d,p:adjInfo(d).p}))}
+/* ---------- the plan of session n (1, 2, …) ---------- */
+function c24key(n){if(n<=R24N*R24CY)return R24[(n-1)%R24N][0];
+ /* after 5 cycles: the forms she missed most (ties: the order of the cycle) */
+ const m=(S.cj24&&S.cj24.m)||{},ks=R24.map(x=>x[0]).filter(x=>x!=='M'),last=S.cj24&&S.cj24.lk;
+ return ks.slice().sort((a,b)=>((m[b]||0)-(m[a]||0))||(ks.indexOf(a)-ks.indexOf(b))).filter(x=>x!==last)[(n-R24N*R24CY-1)%3]||ks[0]}
+function c24block(n){return n<=R24N*R24CY?R24[(n-1)%R24N][1]:null}
+function c24plan(n){const cy=Math.min(Math.ceil(n/R24N),6),k=c24key(n),bl=c24block(n),P={n,cy,k,bl,i:0,qs:[],sc:[],miss:[]};
+ if(k==='M'){const ks=C24B(bl),isA=c24isA(ks[0]);
+  /* ① one word into the block's forms */
+  let w;if(isA){const ws=c24pickA(ks[0],n,cy);w=ws.find(x=>x.p==='ia')||ws[0]}else{const ws=c24pickV(ks[ks.length-1],n,cy).filter(d=>ks.every(x=>c24ok(x,d)));w=ws[0]||'たべる'}
+  if(bl==='B'){c24pickV('te4',n,cy).forEach((d,j)=>P.qs.push(c24mk(['te1','te2','te3','te4'][j],d,null,false)))}
+  else ks.forEach(x=>P.qs.push(isA?a24mk(x.slice(2),w.d,w.p,false):c24mk(x,w,null,false)));
+  P.tw=isA?w.d:(bl==='B'?null:w);
+  /* ② three situations */
+  (SIT24[bl]||[]).forEach(s=>P.qs.push(c24sit(s,bl)));
+  P.sc=['mt',...P.qs.map((q,j)=>'q'+j),'end'];return P}
+ const isA=c24isA(k);
+ const words=isA?c24pickA(k,n,cy):c24pickV(k,n,cy).map(d=>({d}));
+ const typed=cy>=3&&cy<=5?[1,3]:[];
+ words.forEach((w,j)=>P.qs.push(isA?a24mk(k.slice(2),w.d,w.p,typed.includes(j)):c24mk(k,w.d,null,typed.includes(j))));
+ const first=!(S.cj24&&S.cj24.seen)&&n===1;
+ const prac=P.qs.map((q,j)=>'q'+j);
+ P.sc=[...(first?['grp']:[]),...(cy===1?['intro',...prac]:[...prac,'intro']),'use'];
+ return P}
+/* one practice question: verb */
+function c24mk(k,d,pol,typed){const f=F24[k],r=f24(k,d,vg(d),pol),wr=c24wrong(k,d,pol).slice(0,2);
+ const why={};wr.forEach(o=>why[o.s]=c24why(k,d,o));
+ return {t:'v',k,d,r,c:shuffle([r,...wr.map(o=>o.s)]),why,ty:typed?1:0,un:!c24learned().has(d)}}
+function a24mk(fk,d,p,typed){const k='a:'+fk,r=a24(d,p,fk,false),wr=a24wrong(fk,d,p,false).slice(0,2);
+ const why={};wr.forEach(o=>why[o.s]=a24why(fk,d,p,o,false));
+ return {t:'a',k,d,p,r,c:shuffle([r,...wr.map(o=>o.s)]),why,ty:typed?1:0,un:!c24learned().has(d)}}
+/* まとめ ②: situations — [form, word, situation vi, situation ja] (only one form fits) */
+const SIT24={
+ A:[['tai','たべる','Bạn đói. Nói với người yêu: "Em muốn ăn."','おなかが すいた。こいびとに「たべたい」と いう'],['vol','たべる','Rủ người yêu: "Cùng ăn đi!"','こいびとを さそう：「いっしょに たべよう」'],['nai','たべる','Bạn không ăn rau mùi. Nói: "Em không ăn."','パクチーは たべない、と いう']],
+ B:[['te1','まつ','Nhờ người yêu: "Đợi em một chút."','こいびとに「ちょっと まって」と たのむ'],['te2','よむ','Nhờ người yêu: "Đọc cái này giúp em."','「これ よんで」と たのむ'],['te3','かく','Nhờ: "Viết tên ở đây."','「ここに なまえを かいて」と たのむ']],
+ C:[['ta','たべる','Hôm qua bạn đã ăn sushi.','きのう すしを たべた'],['teiru','たべる','Bây giờ bạn đang ăn. Người yêu gọi điện.','いま ごはんを たべて いる ときに でんわが きた'],['teinai','たべる','Đã 2 giờ chiều mà bạn vẫn chưa ăn trưa.','ごご 2じ。まだ ひるごはんを たべて いない']],
+ D:[['a:nai','たかい','Ở cửa hàng: món này KHÔNG đắt.','おみせで：これは たかくない'],['a:ta','たかい','Hôm qua đã mua: lúc đó đắt.','きのう かった。たかかった'],['a:nakatta','たかい','Chuyến đi tuần trước: lúc đó không đắt.','せんしゅうの りょこうは たかくなかった']],
+ E:[['temoii','たべる','Ở cửa hàng, hỏi nhân viên: "Tôi ăn ở đây được không?"','おみせで「ここで たべても いいですか」と きく'],['dame','たべる','Nói với con: "Không được ăn kẹo trước bữa cơm!"','こどもに「ごはんの まえに おかしを たべちゃ だめ」'],['qta','たべる','Hỏi người yêu: "Ăn chưa?"','こいびとに「たべた？↗」と きく']],
+ F:[['naide','たべる','Nhờ người yêu: "Đừng ăn bánh của em nhé."','「わたしの ケーキ たべないで」と たのむ'],['nakya','たべる','Sắp đi làm: "Em phải ăn sáng."','しごとの まえ。あさごはんを たべなきゃ'],['potnai','たべる','Bạn không ăn được đồ cay.','からい ものは たべられない']],
+ G:[['a:q','たかい','Hỏi người yêu: "Đắt không?"','こいびとに「たかい？↗」と きく'],['a:naru','たかい','Năm nay giá trở nên đắt.','ことしは やさいが たかく なった'],['a:te','たかい','Đắt và ngon: nối hai câu.','たかくて おいしい']],
+ H:[['tara','たべる','"Ăn xong thì đi nhé" (khi ăn xong).','「たべたら いこう」'],['nagara','たべる','Vừa ăn vừa xem TV.','たべながら テレビを みる'],['tekara','たべる','Đánh răng SAU KHI ăn.','たべてから はを みがく']],
+ I:[['a:sugi','たかい','Ở cửa hàng: đắt quá, không mua.','たかすぎる から かわない'],['a:sou','たかい','Nhìn chiếc túi: trông có vẻ đắt.','この かばん、たかそう'],['a:noun','たかい','Nói về chiếc túi đắt (đứng trước danh từ).','たかい かばん']],
+ J:[['miru','たべる','Món mới ở nhà hàng: "Thử ăn xem."','あたらしい メニュー。たべて みる'],['koto','たべる','Hỏi: bạn đã từng ăn sushi chưa? Trả lời: "Đã từng ăn."','すしを たべた ことが ある'],['chatta','たべる','Bạn lỡ ăn hết bánh của người yêu.','こいびとの ケーキを たべちゃった']]};
+function c24sit(s,bl){const [k,d,sv,sj]=s,isA=c24isA(k),ks=bl==='B'?null:C24B(bl);
+ if(bl==='B'){const q=c24mk(k,d,false,false);q.sit=[sv,sj];return q}
+ const form=x=>isA?a24(d,adjInfo(d).p,x.slice(2),false):f24(x,d,vg(d),x==='masu');
+ const r=form(k),others=ks.filter(x=>x!==k).map(x=>({x,s:form(x)})).filter(o=>n24(o.s)!==n24(r));
+ const pick=others.sort((a,b)=>c24h(a.x+d)-c24h(b.x+d)).slice(0,2),why={};
+ pick.forEach(o=>{const nm=c24name(o.x);why[o.s]=[`「${o.s}」 là dạng "${nm[0]}". Tình huống này cần dạng "${c24name(k)[0]}".`,`「${o.s}」は「${nm[1]}」の かたち。この ばめんは「${c24name(k)[1]}」。`]});
+ return {t:isA?'a':'v',k,d,p:isA?adjInfo(d).p:null,r,c:shuffle([r,...pick.map(o=>o.s)]),why,sit:[sv,sj],ty:0,un:!c24learned().has(d)}}
+/* ---------- state ---------- */
+function c24st(){S.cj24=S.cj24||{n:0,m:{},u:{}};S.cj24.m=S.cj24.m||{};S.cj24.u=S.cj24.u||{};return S.cj24}
+function c24cur(){const s=c24st();if(!s.cur||s.cur.n!==s.n+1)s.cur=c24plan(s.n+1);return s.cur}
+/* finished: count it once (never goes back, never skips) */
+function c24finish(){const s=c24st(),P=s.cur;if(!P||P.n!==s.n+1)return;s.n=P.n;s.lk=P.k;s.seen=1;
+ if(P.k!=='M'){s.u[P.k]=[...new Set([...(s.u[P.k]||[]),...P.qs.map(q=>q.d)])].slice(-30)}s.cur=null;save()}
+/* ---------- view ---------- */
+let C24SCR=0;
+const c24gl=d=>{const v=vbInfo(d);if(v)return vx(v[1]);const a=adjInfo(d);return a?vx(a.vi):''};
+const c24mean=(k,d)=>{const t=c24isA(k)?A24[k.slice(2)][2]:F24[k].vm;return (t||'{x}').replace(/\{x\}/g,c24gl(d))};
+/* a form never breaks in the middle: only before です／ます; too long → smaller (c24fit) */
+function fW(s,base,cls){s=String(s);const m=s.search(/(です|ます|ませ|まし)/);const parts=m>0?[s.slice(0,m),s.slice(m)]:[s];
+ let i=0;const b=String(base||'');if(base==null)i=s.length;else if(b){while(i<b.length&&i<s.length&&b[i]===s[i])i++}
+ let pos=0;return `<span class="w24 ${cls||''}">`+parts.map(p=>{const st=pos;pos+=p.length;const a=Math.max(0,Math.min(p.length,i-st));return `<span class="nw">${esc(p.slice(0,a))}${a<p.length?`<span class="o">${esc(p.slice(a))}</span>`:''}</span>`}).join('<wbr>')+'</span>'}
+function c24fit(root){(root||app).querySelectorAll('.nw').forEach(e=>{const p=e.closest('.c,.op,.c24 h1,button,.bub')||e.parentElement;if(!p||!p.clientWidth)return;let fs=parseFloat(getComputedStyle(e).fontSize)||20,k=0;while(e.offsetWidth>p.clientWidth-24&&fs>11&&k<20){fs-=1;e.style.fontSize=fs+'px';k++}})}
+const rowH=(last,to,anim)=>{const r=GODAN[last];if(!r)return'';return `<div class="st">${[...r].map((ch,j)=>`<span class="${j===2?'fr':j===to?'to'+(anim?'':' na'):''}">${ch}</span>`).join('')}<span class="lb">${last} → ${r[to]}</span></div>`};
+const gB=(g,ex)=>`<b>${g}グループ</b>`;
+/* how a word changes, as cards (intro) and as the answer feedback */
+function c24grpCard(k,g,d){const f=F24[k],vi=vi2(),c=c24c(d,g),r=f24(k,d,g);
+ if(g===3){const two=['する','くる'].map(x=>`<span class="nw">${x}<span class="ar">→</span><span class="o">${esc(f24(k,x,3))}</span></span>`).join(' ');
+  return `<div class="c"><div class="g">${gB(3)}${L2('Chỉ có 2 từ, học thuộc','2つだけ。そのまま おぼえる')}</div>${vi?'':''}<div class="w" style="font-size:22px;margin-top:4px">${two}</div>${d!=='する'&&d!=='くる'?`<div class="small mute">${L2(`〜する cũng thế: ${d} → ${esc(r)}`,`〜する も おなじ：${d} → ${esc(r)}`)}</div>`:''}</div>`}
+ if(f.b){const bf=f.b==='te'?c.te:f.b==='ta'?c.ta:f.b==='nai'?c.nai:f.b==='pot'?c.pot:c.i;const bn={te:'て',ta:'た',nai:'ない',pot:'られる',i:'ます の まえ'}[f.b];
+  return `<div class="c"><div class="g">${gB(g)}${L2(`Thể ${bn} + ${f.add.trim()}`,`「${bn}」の かたち ＋ ${f.add.trim()}`)}</div><div class="w" style="margin-top:4px"><span class="nw">${esc(d)}<span class="ar">→</span>${esc(bf)}<span class="ar">→</span></span>${fW(r,bf)}</div></div>`}
+ if(g===2)return `<div class="c"><div class="g">${gB(2)}${L2('Bỏ る'+(f.s2?', rồi thêm '+f.s2:''),'さいごの「る」を とる'+(f.s2?' ＋ '+f.s2:''))}</div><div class="w" style="margin-top:4px"><span class="nw">${esc(d.slice(0,-1))}<span class="x">る</span><span class="ar">→</span></span>${fW(r,d.slice(0,-1))}</div></div>`;
+ const last=d.slice(-1);
+ return `<div class="c"><div class="g">${gB(1)}${L2(`Đổi âm cuối hàng う sang hàng ${DANV[f.r]}${f.s?', rồi thêm '+f.s:''}`,`「う」の だん → 「${DAN[f.r]}」の だん${f.s?' ＋ '+f.s:''}`)}</div>${rowH(last,f.r,1)}<div class="w"><span class="nw">${esc(d.slice(0,-1))}<span class="x">${last}</span><span class="ar">→</span></span>${fW(r,d.slice(0,-1))}</div></div>`}
+function c24teCard(pat,ds){const d=ds.find(x=>vg(x)===1&&TE[x.slice(-1)]===pat.to&&pat.end.includes(x.slice(-1)))||'';
+ return `<div class="c"><div class="g">${gB(1)}${pat.end.join('・')} → ${pat.to}</div>${d?`<div class="w" style="margin-top:4px"><span class="nw">${esc(d.slice(0,-1))}<span class="x">${d.slice(-1)}</span><span class="ar">→</span></span>${fW(conj(d,1).te,d.slice(0,-1))}</div>`:''}</div>`}
+/* the warning card (yellow) */
+const WARN24={masu:[['Thân mật: dùng thể từ điển (のむ, たべる).','タメぐちは もとの かたち（のむ・たべる）。']],
+ nai:[['Đuôi う → わ: あう → あわない.','「う」で おわる ことばは「わ」：あう → あわない。'],['ある → ない (không nói あらない).','ある → ない（あらない とは いわない）。']],
+ vol:[['Lịch sự: 〜ましょう (のみましょう).','けいごは 〜ましょう（のみましょう）。']],
+ te3:[['Riêng いく → いって.','いく だけ とくべつ：いって。']],te4:[['Riêng いく → いって.','いく だけ とくべつ：いって。']],
+ ta:[['Biết thể て là làm được た: て → た, で → だ.','「て」が わかれば つくれる：て → た、で → だ。']],
+ pot:[['する → できる. くる → こられる.','する → できる。くる → こられる。'],['Khi nói chuyện, người Nhật cũng hay nói たべれる (bỏ ら).','はなす ときは「たべれる」も よく いう。']],
+ potnai:[['のめる là động từ nhóm 2: のめない, のめた.','「のめる」は 2グループの ことばに なる：のめない・のめた。']],
+ potta:[['のめる là động từ nhóm 2: のめない, のめた.','「のめる」は 2グループの ことばに なる：のめない・のめた。']],
+ dame:[['Lịch sự (quy định): 〜ては いけません.','けいごは 〜ては いけません。']]};
+function c24warn(k){const w=[],A=(v,j)=>w.push(L2(v,j));
+ if(c24isA(k)){A('きれい・きらい có い ở cuối nhưng là tính từ な.','「きれい・きらい」は「い」で おわるけど な けいようし。');if(['nai','ta','nakatta','te','naru','sou','sugi','qta'].includes(k.slice(2)))A('いい đặc biệt: よくない・よかった.','「いい」は とくべつ：よくない・よかった。');return w}
+ if(k==='te1')A('かえる・はいる・はしる (nhóm 1): かえって, はいって, はしって.','かえる・はいる・はしる（1グループ）：かえって・はいって・はしって。');
+ else if(!['te2','te3','q'].includes(k)){const d=['かえる','はいる','はしる'].find(x=>c24ok(k,x))||'かえる';A(`かえる・はいる・はしる có đuôi る nhưng là nhóm 1: ${f24(k,d,1)}`,`かえる・はいる・はしる は「る」でも 1グループ：${f24(k,d,1)}`)}
+ (WARN24[k]||[]).forEach(x=>A(x[0],x[1]));return w}
+
+/* ---------- screens ---------- */
+const c24on=()=>(S.conjN==null?3:S.conjN)>0;
+const LB=(ja,vi)=>vi2()?`${ja} · ${vi}`:ja;
+function c24qH(P,q,j,retry){const vi=vi2(),done=q.ans!=null,isA=q.t==='a';
+ const top=`<div class="vi">${LB(P.k==='M'&&q.sit?'ばめんを みて えらぼう':'じぶんで かえてみよう',P.k==='M'&&q.sit?'Chọn dạng hợp với tình huống':'Tự chia thử')}${retry?' · '+L2('làm lại','もう いちど'):''}</div>`;
+ const fnm=c24name(q.k);
+ const ask=q.sit?`<div style="font-size:18px;margin-top:6px;line-height:1.5">${esc(L2(q.sit[0],q.sit[1]))}</div>`:`<div style="font-size:18px;margin-top:4px">「<b lang="vi">${esc(c24mean(q.k,q.d))}</b>」${L2('',' は？')}</div><div class="small mute">${esc(L2('Dạng: '+fnm[0],fnm[1]+' の かたち'))}</div>`;
+ const head=`<div class="c" style="text-align:center"><div class="w" style="font-size:38px"><span class="nw">${esc(q.d)}</span></div><div class="vi">${esc(c24gl(q.d))}${q.un?` · <span class="tag24">${L2('Từ mới','あたらしい ことば')}</span>`:''}</div>${ask}</div>`;
+ let body='';
+ if(q.ty&&!done)body=`<div class="c"><input class="in24" data-c24in autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" placeholder="${L2('Gõ bằng hiragana','ひらがなで うつ')}"><div class="two" style="margin-top:8px"><button class="v2b" data-c24="chk">${L2('Kiểm tra','こたえる')}</button><button class="v2b sub" data-c24="idk">${L2('Không biết','わからない')}</button></div></div>`;
+ else if(q.ty)body=`<div class="op ${q.ok?'ok':'bad'}">${q.ans===''?L2('(không biết)','（わからない）'):fW(q.ans)}</div>${q.ok?'':`<div class="op ok">${fW(q.r)} ✓</div>`}`;
+ else body=q.c.map(o=>{const cls=!done?'':n24(o)===n24(q.r)?'ok':o===q.ans?'bad':'ng';return `<button class="op ${cls}" data-c24="pick" data-v="${esc(o)}" ${done?'disabled':''}>${fW(o)}${done&&n24(o)===n24(q.r)?' ✓':''}</button>`}).join('');
+ let fb='';if(done)fb=c24fb(q);
+ return top+head+body+fb}
+/* after the answer: which group, which sound changed (the same row of the gojūon), and why a wrong choice is wrong */
+function c24fb(q){const vi=vi2();let h='';
+ if(q.t==='a'){const pj=q.p==='ia'?'い けいようし':'な けいようし',pv=q.p==='ia'?'Tính từ い':'Tính từ な';h=`<div class="g"><b>${L2(pv,pj)}</b>${esc(q.d)} → ${fW(q.r,q.d)}</div>`}
+ else{const g=vg(q.d),k=q.k,f=F24[k],how=c24how(k,q.d);h=`<div class="g"><b>${g}グループ</b>${esc(L2(how[0],how[1]))}</div>`;
+  if(g===1&&f&&f.r!=null&&!f.b)h+=rowH(q.d.slice(-1),f.r,1);
+  h+=`<div class="w" style="font-size:22px"><span class="nw">${esc(q.d)}<span class="ar">→</span></span>${fW(q.r,q.d)}</div>`}
+ const wr=q.ans&&n24(q.ans)!==n24(q.r)&&q.why[q.ans]?q.why[q.ans]:null;
+ const typedWrong=q.ty&&!q.ok&&q.ans&&!wr?[`Đúng là 「${q.r}」.`,`ただしくは「${q.r}」。`]:null;
+ const e=wr||typedWrong;
+ return `<div class="c">${h}${e?`<div style="font-size:16px;line-height:1.6;margin-top:6px">${esc(L2(e[0],e[1]))}</div>`:q.ok?`<div class="small" style="color:#2E8B57;font-weight:700;margin-top:4px">${L2('Đúng rồi!','せいかい！')}</div>`:''}</div>`}
+function c24introH(P){const k=P.k,isA=c24isA(k),nm=c24name(k),qs=P.qs,vi=vi2();
+ let cards='';
+ if(isA){const fk=k.slice(2),seen=new Set();qs.forEach(q=>{const key=q.d==='いい'?'ii':['きれい','きらい'].includes(q.d)?'tr':q.p;if(seen.has(key)||key==='tr')return;seen.add(key);
+   const r=a24(q.d,q.p,fk,false),pj=q.p==='ia'?'い けいようし':'な けいようし',pv=q.p==='ia'?'Tính từ い':'Tính từ な',st=q.d==='いい'?'':q.p==='ia'?q.d.slice(0,-1):q.d;
+   const rule=fk==='noun'?(q.p==='ia'?L2('giữ nguyên + danh từ','そのまま ＋ めいし'):L2('thêm な + danh từ','な ＋ めいし')):fk==='d'||fk==='q'?(q.p==='ia'?L2('giữ nguyên','そのまま'):L2('thêm だ (lịch sự: です)','だ を つける（けいご：です）')):q.d==='いい'?L2('いい → よ…','いい → よ…（とくべつ）'):q.p==='ia'?L2('Bỏ い rồi thêm đuôi','「い」を とって つける'):L2('Giữ nguyên rồi thêm đuôi','そのまま つける');
+   cards+=`<div class="c"><div class="g"><b>${L2(pv,pj)}</b>${q.d==='いい'?L2('Đặc biệt','とくべつ'):''}${esc(rule)}</div><div class="w" style="margin-top:4px"><span class="nw">${esc(q.d)}<span class="ar">→</span></span>${fW(r,st)}</div></div>`})}
+ else if(F24[k].te){const pats={te1:[{end:['う','つ','る'],to:'って'}],te2:[{end:['む','ぶ','ぬ'],to:'んで'}],te3:[{end:['く'],to:'いて'},{end:['ぐ'],to:'いで'},{end:['す'],to:'して'}]}[k];
+  const ds=[...qs.map(q=>q.d),...VB.map(v=>v[0])];
+  if(k==='te1'||k==='te2'){const p=pats[0];p.end.forEach(e=>{const d=ds.find(x=>x.slice(-1)===e&&vg(x)===1&&!EXC.includes(x))||(e==='る'?'とる':'');cards+=`<div class="c"><div class="g">${gB(1)}${e} → ${p.to}</div>${d?`<div class="w" style="margin-top:4px"><span class="nw">${esc(d.slice(0,-1))}<span class="x">${e}</span><span class="ar">→</span></span>${fW(conj(d,1).te,d.slice(0,-1))}</div>`:`<div class="small mute">${L2('(しぬ → しんで: chưa học)','（しぬ → しんで）')}</div>`}</div>`})}
+  else pats.forEach(p=>cards+=c24teCard(p,ds))}
+ else{const byG=g=>(qs.find(q=>vg(q.d)===g&&!EXC.includes(q.d))||{}).d||{1:'のむ',2:'たべる',3:'する'}[g];
+  if(k==='te4')cards+=`<div class="c"><div class="g">${gB(1)}${L2('Nhớ lại ①②③','①②③を おもいだす')}</div><div style="font-size:17px;line-height:1.7;margin-top:4px"><span class="nw">① う・つ・る → って</span><br><span class="nw">② む・ぶ・ぬ → んで</span><br><span class="nw">③ く → いて・ぐ → いで・す → して</span></div></div>`;
+  else cards+=c24grpCard(k,1,byG(1));
+  cards+=c24grpCard(k,2,byG(2))+c24grpCard(k,3,byG(3))}
+ const warn=c24warn(k).map(w=>`<div>${esc(w)}</div>`).join('');
+ const big=k==='imp'?`<div class="wa big">${L2('Bạn KHÔNG tự nói. Chỉ cần nghe hiểu (lúc khẩn cấp, biển báo).','じぶんでは いわない。きいて わかる だけ（ひじょうじ・ひょうしき）。')}</div>`:'';
+ const vmean=(USE.v[F24[k]?F24[k].ck:'']||USE.a[k.slice(2)]||[]);
+ return `<div class="vi">${LB('きょうの かたち','Dạng hôm nay')}</div><h1><span class="nw">${esc(nm[1])}</span> ＝ ${vi?`<span lang="vi">${esc(nm[0])}</span>`:`<span style="font-size:20px">${esc(vmean[0]||'')}</span>`}</h1>${big}${cards}${warn?`<div class="wa"><b class="wt">${L2('Chú ý','ちゅうい')}</b>${warn}</div>`:''}
+ ${isA?'':`<div style="text-align:center;margin-top:10px"><button class="v2l gq24" data-c24="grp">？ ${L2('Nhóm là gì?','グループって なに？')}</button></div>`}`}
+/* the group explainer (24-3) */
+function c24grpH(){const vi=vi2(),look=VB.filter(v=>v[2]===1&&/[いきしちにひみりぎじびぴえけせてねへめれげぜべぺ]る$/.test(v[0])).map(v=>v[0]);
+ return `<div class="vi">${LB('グループって なに？','Nhóm động từ là gì?')}</div><h1>${L2('Xem 3 câu hỏi theo thứ tự','じゅんばんに 3つ きく')}</h1>
+ <div class="c"><div class="g"><b>①</b>${L2('Là する・くる?','する・くる？')}</div><div class="small">${L2('Có → <b>nhóm 3</b> (cả 〜する: べんきょうする…)','はい → <b>3グループ</b>（〜する も：べんきょうする…）')}</div></div>
+ <div class="c"><div class="g"><b>②</b>${L2('Kết thúc bằng る, trước る là âm い hoặc え?','「る」で おわって、まえが い・え の おと？')}</div><div class="w" style="font-size:22px"><span class="nw">み<span class="o">る</span>・たべ<span class="o">る</span></span></div><div class="small">${L2('Có → <b>nhóm 2</b>','はい → <b>2グループ</b>')}</div></div>
+ <div class="c"><div class="g"><b>③</b>${L2('Còn lại','それ いがい')}</div><div class="small">${L2('→ <b>nhóm 1</b> (のむ, かく, あう, とる…)','→ <b>1グループ</b>（のむ・かく・あう・とる…）')}</div></div>
+ <div class="wa"><b class="wt">${L2('Chú ý','ちゅうい')}</b>${esc(L2(`${look.join('・')} trông giống ② nhưng là nhóm 1.`,`${look.join('・')} は ② に みえるけど 1グループ。`))}</div>`}
+function c24useH(P){const k=P.k,isA=c24isA(k),vi=vi2();const q=P.qs.find(x=>!x.un&&!EXC.includes(x.d))||P.qs[0],d=q.d;
+ const tame=isA?a24(d,q.p,k.slice(2),false):f24(k,d,vg(d),false),kei=isA?a24(d,q.p,k.slice(2),true):f24(k,d,vg(d),true);
+ const L=TK_L(),WHO=TK_WHO();
+ let qrow='';if(isA){const fk=k.slice(2);if(['d','nai','ta'].includes(fk)){const c=aconj(d,q.p);qrow=[(fk==='d'?(q.p==='na'?d:d):c[fk])+'？↗',(fk==='d'?c.pq:(c['p'+fk]||'').replace(/です$/,'ですか？'))]}}
+ else if(F24[k].q){const c=c24c(d,vg(d));qrow=F24[k].q.map(fn=>fn(c))}
+ /* examples: today's conversation first, if it uses this form */
+ const ex=[];const conv=S.flow&&S.flow.conv&&KWC.find(x=>x.id===S.flow.conv);
+ if(conv&&!isA){for(const l of conv.l){const t=(l.ja||(l.c&&l.c[0])||'');if(!t)continue;const hit=VB.some(v=>c24ok(k,v[0])&&[false,true].some(p=>{const fm=n24(f24(k,v[0],v[2],p));return fm.length>2&&n24(t).includes(fm)}));if(hit){ex.push([t,l.vi||'']);break}}}
+ if(isA){const sj=(typeof ASUBJ!=='undefined'&&ASUBJ[d])||{s:'これは',sv:'Cái này'};const fk=k.slice(2);
+  if(fk==='noun'){ex.push([`${tame}。`,`${c24mean(k,d)}`])}else{ex.push([`${sj.s} ${tame}。`,`${sj.sv} ${c24mean(k,d)}.`]);ex.push([`${sj.s} ${kei}。`,`${sj.sv} ${c24mean(k,d)} (lịch sự).`])}}
+ else{const v=vbInfo(d),o=v[3]?v[3]+' ':'',ov=v[4]||v[1];const m=(F24[k].vm||'{x}').replace(' (lịch sự)','').replace(/\{x\}/g,ov);
+  ex.push([`${o}${tame}`.replace(/？↗$/,'？')+(/[？?]$/.test(tame.replace('↗',''))?'':'。'),m]);ex.push([`${o}${kei}`+(/[？?]$/.test(kei)?'':'。'),m+' (lịch sự)'])}
+ const exs=ex.slice(0,2);
+ const main=!isA&&F24[k].a==='k'?kei:tame;
+ return `<div class="vi">${LB('つかってみよう','Cách dùng')}</div><h1>${fW(main,d.slice(0,-1))}</h1>
+ ${k==='imp'?`<div class="wa big">${L2('Bạn KHÔNG tự nói. Chỉ cần nghe hiểu.','じぶんでは いわない。きいて わかる だけ。')}</div>`:''}
+ <div class="two">${[[L[0],tame,WHO[0]],[L[1],kei,WHO[1]]].map(([h,x,w])=>`<div class="c"><div class="vi"><b>${h}</b></div><div class="w" style="font-size:21px" data-v2say="${esc(x)}">${fW(x,x===d?x:d.slice(0,-1))}</div><div class="vi">${w}</div></div>`).join('')}</div>
+ ${qrow?`<div class="c"><div class="vi"><b>${LB('しつもん','Câu hỏi')}</b></div><div class="w" style="font-size:20px">${fW(qrow[0])}</div><div class="w" style="font-size:18px">${fW(qrow[1])}</div></div>`:''}
+ <div class="c"><div class="vi"><b>${LB('れいぶん','Ví dụ')}</b></div>${exs.map(([j,v])=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px">${spkB(j)}<div style="font-size:19px;font-weight:700;text-align:left">${esc(nm(j))}${vi&&v?`<div class="vi" style="font-weight:500">${esc(nm(v))}</div>`:''}</div></div>`).join('')}</div>`}
+function c24mtH(P,upto){const ks=P.bl==='B'?['te1','te2','te3','te4']:C24B(P.bl),vi=vi2();
+ const rows=ks.map((k,j)=>{const q=P.qs[j];const done=j<upto||(q&&q.ans!=null);const nm=c24name(k);return `<tr><td>${esc(vi?nm[0]:nm[1])}</td><td>${q?esc(q.d):''}</td><td>${done&&q?fW(q.r):'＿＿＿'}</td></tr>`}).join('');
+ return `<div class="c"><table class="t24"><tbody>${rows}</tbody></table></div>`}
+function flC24(){const s=c24st(),P=c24cur(),f=fl();const id=P.sc[P.i]||'end';const vi=vi2();let h='',btn='',dis=false;
+ if(id==='grp'){h=c24grpH();btn=L2('Hiểu rồi','わかった')}
+ else if(id==='intro'){h=c24introH(P);btn=P.i<P.sc.indexOf('q0')?L2('Thử nhé','やってみる'):L2('Tiếp','つぎへ')}
+ else if(id==='use'){h=c24useH(P);btn=L2('Tiếp','つぎへ')}
+ else if(id==='mt'){const w=P.tw||'';h=`<div class="vi">${LB('まとめの ひ','Ngày tổng kết')}</div><h1>${P.bl==='B'?L2('Thể て: 4 kiểu','「て」の かたち 4つ'):`<span class="nw">${esc(w)}</span> ${L2('→ 4 dạng','を 4つの かたちに')}`}</h1><div class="vi">${L2('Điền vào bảng từng dạng một, rồi chọn dạng hợp với tình huống.','ひょうを 1つずつ うめて、そのあと ばめんに あう かたちを えらぶ。')}</div>${c24mtH(P,0)}`;btn=L2('Bắt đầu','はじめる')}
+ else if(id==='end'){h=`<div class="vi">${LB('まとめの ひ','Ngày tổng kết')}</div><h1>${L2('Xong!','できた！')}</h1>${c24mtH(P,99)}`;btn=L2('Tiếp','つぎへ')}
+ else{const retry=id[0]==='r',j=+id.slice(1),q=retry?P.rq[j]:P.qs[j];
+  h=(P.k==='M'&&!q.sit&&!retry?c24mtH(P,j):'')+c24qH(P,q,j,retry);dis=q.ans==null;btn=L2('Tiếp','つぎの ことば')}
+ app.innerHTML=`${topQ(P.i,P.sc.length)}<div class="c24">${h}</div>${panel(`<button class="v2b" data-c24="next" ${dis?'disabled style="opacity:.45"':''}>${btn}</button>`)}`;
+ requestAnimationFrame(()=>c24fit())}
+/* answering */
+function c24acc(q){const a=[n24(q.r)];if(q.t==='v'){const g=vg(q.d),c=c24c(q.d,g);if(q.k==='pot'&&g===2)a.push(n24(q.d.slice(0,-1)+'れる'));if(q.k==='teiru')a.push(n24(c.te+'る'));if(q.k==='teinai')a.push(n24(c.te+'ない'));if(q.k==='teita')a.push(n24(c.te+'た'))}return a}
+const c24kh=x=>String(x).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function c24ans(v){const s=c24st(),P=c24cur(),id=P.sc[P.i];if(!id||!/^[qr]\d/.test(id))return;const retry=id[0]==='r',j=+id.slice(1),q=retry?P.rq[j]:P.qs[j];if(q.ans!=null)return;
+ q.ans=v;q.ok=v!==''&&c24acc(q).includes(n24(c24kh(v)));
+ if(!retry){if(!q.un){const key=q.t==='a'?'a:'+q.d+'|'+q.k.slice(2):q.d+'|'+F24[q.k].ck;if(q.t==='a'?adjInfo(q.d):vbInfo(q.d))cgrade(key,q.ok)}
+  if(!q.ok){s.m[q.k]=(s.m[q.k]||0)+1;P.rq=P.rq||[];const r={...q,ans:null,ok:null,c:shuffle(q.c),rj:j};P.rq.push(r);
+   /* missed words come back once, after the last question */
+   let last=-1;P.sc.forEach((x,i)=>{if(/^[qr]\d/.test(x))last=i});P.sc.splice(last+1,0,'r'+(P.rq.length-1))}}
+ if(q.ok&&typeof sfx==='function')try{sfx('ok')}catch(e){}
+ save();flC24()}
+function c24next(){const P=c24cur(),id=P.sc[P.i];if(/^[qr]\d/.test(id||'')){const q=id[0]==='r'?P.rq[+id.slice(1)]:P.qs[+id.slice(1)];if(q.ans==null)return}
+ if(id==='grp')c24st().seen=1;
+ P.i++;if(P.i>=P.sc.length){c24finish();flNext();return}save();flC24();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-c24],[data-c24grp]');if(!b)return;
+ if(b.hasAttribute('data-c24grp')||b.dataset.c24==='grp'){e.preventDefault();e.stopPropagation();c24ov(true);return}
+ const a=b.dataset.c24;if(a==='grpx'){c24ov(false);return}
+ if(view!=='v2flow')return;
+ if(a==='pick')c24ans(b.dataset.v);else if(a==='chk'){const i=app.querySelector('[data-c24in]');const v=i?i.value.trim():'';if(!v){i&&i.focus();return}c24ans(v)}
+ else if(a==='idk')c24ans('');else if(a==='next')c24next()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-c24in]')){e.preventDefault();const v=e.target.value.trim();if(v)c24ans(v)}});
+/* the explainer as a sheet over any screen (word page, table, today's form) */
+function c24ov(on){let o=document.getElementById('c24ov');if(!on){if(o)o.remove();return}if(o)o.remove();o=document.createElement('div');o.id='c24ov';o.className='c24ov';
+ o.innerHTML=`<div class="c24 in">${c24grpH()}<button class="v2b" data-c24="grpx" style="margin-top:14px">${L2('Đóng','とじる')}</button></div>`;document.body.appendChild(o);if(typeof addFuri==='function')addFuri(o)}
+/* ---------- in the day's flow ---------- */
+function c24today(){const g=gToday();return !!(g&&!g.prac&&g.ids&&g.ids.length&&g.n>=2&&g.sc!=='train'&&c24on())}
+/* the quiz: 2 of today's form, 1 of an earlier one (learned words only) */
+function c24quizKeys(P){const L=c24learned(),out=[];const kk=(k,d,p)=>c24isA(k)?'a:'+d+'|'+k.slice(2):d+'|'+F24[k].ck;
+ const today=P.k==='M'?P.qs.filter(q=>!q.sit):P.qs;today.filter(q=>!q.un&&L.has(q.d)&&(q.t==='a'||vbInfo(q.d))).slice(0,2).forEach(q=>out.push(kk(q.k,q.d)));
+ const ck=k=>c24isA(k)?k:F24[k].ck,todayCk=new Set((P.k==='M'?C24B(P.bl):[P.k]).map(ck));
+ for(let m=P.n-1;m>=1&&out.length<3;m--){const k=c24key(m);if(k==='M'||k==='imp'||todayCk.has(ck(k)))continue;if(c24isA(k)){const a=c24pickA(k,m,1).find(x=>L.has(x.d));if(a){out.push(kk(k,a.d));break}}else{const d=[...L].find(x=>vbInfo(x)&&c24ok(k,x));if(d){out.push(kk(k,d));break}}}
+ return [...new Set(out)]}
+gConjKeys=function(){if(!c24today())return [];const P=c24cur();return c24quizKeys(P)};
+{const _sf=startFlow;startFlow=function(){const before=S.flow;_sf();const f=S.flow;if(!f||f===before||f.c24!=null)return;
+ if(c24today()){const P=c24cur();f.c24=P.n;if(!f.steps.includes('conj')){const qi=f.steps.indexOf('quiz');if(qi>=0&&qi>f.i)f.steps.splice(qi,0,'conj')}}else{f.c24=0;const ci=f.steps.indexOf('conj');if(ci>f.i)f.steps.splice(ci,1)}flSave()}}
+{const _f=v2flow;v2flow=function(){const f=fl();const s=f&&f.steps[f.i];if(s==='conj'&&f.c24){flC24();return}const r=_f();try{c24choiceFit()}catch(e){}return r};V2VIEWS.v2flow=v2flow}
+{const _p=flPrev;flPrev=function(){const f=fl();if(view==='v2flow'&&f&&f.steps[f.i]==='conj'&&f.c24&&PEEK==null){const P=c24cur();if(P.i>0){P.i--;save();flC24();return}}return _p()}}
+/* conjugation questions in the quiz and in review: wrong choices are other groups' ways too */
+const CK2K={masu:'masu',tai:'tai',nai:'nai',vol:'vol',te:'te4',ta:'ta',teiru:'teiru',teinai:'teinai',teita:'teita',q:'q',qta:'qta',temoii:'temoii',dame:'dame',naide:'naide',nakya:'nakya',pot:'pot',potnai:'potnai',potta:'potta',tara:'tara',ba:'ba',tekara:'tekara',nagara:'nagara',miru:'miru',chatta:'chatta',koto:'koto',hou:'hou',imp:'imp'};
+{const _cq=conjQ;conjQ=function(key,pol){const q=_cq(key,pol);if(view==='prac')return q;try{const [d,fk]=key.split('|');let wr=null;
+ if(isAdjKey(key)){const a=adjInfo(d.slice(2));if(['d','q'].includes(fk)&&pol){Object.assign(q,_cq(key,false));pol=false}
+  if(['d','q','nai','ta','nakatta','qta','te','naru','sugi','sou'].includes(fk)){wr=a24wrong(fk,a.ja,a.p,!!pol).filter(o=>n24(o.s)!==n24(q.r)).map(o=>({s:o.s,e:a24why(fk,a.ja,a.p,o,!!pol)}))}}
+ else{const k=CK2K[fk],f=cfOf(fk);if(k&&f&&vbInfo(d)){const te=fk==='te'||F24[k].b==='te'||F24[k].b==='ta';
+  const mk=(P,R)=>c24wrongFn(c=>f[P?4:3](c),d,R,te).map(o=>({s:o.s,e:c24why(k,d,o,R)}));wr=mk(!!pol,q.r);
+  /* タメぐち of 〜ます／しつもん is the dictionary form: nothing to change, so the question asks the けいご */
+  if(wr.length<2){const q2=_cq(key,!pol),w2=mk(!pol,q2.r);if(w2.length>wr.length){Object.assign(q,q2);wr=w2}}}}
+ if(wr&&wr.length){const two=wr.slice(0,2),why={};two.forEach(o=>why[o.s]=o.e);const keep=q.alt?Object.keys(q.alt):[];q.c=shuffle([q.r,...keep,...two.map(o=>o.s)].filter((x,i,a)=>a.indexOf(x)===i));q.why={...(q.why||{}),...why};q.fm={}}}catch(e){}return q}}
+/* forms in the quiz's choices never break in the middle either */
+function c24choiceFit(){const f=fl();if(!f)return;const s=f.steps[f.i];if(s!=='quiz'&&s!=='rev')return;const q=f.q&&f.q[f.qi];if(!q||q.t!=='c')return;
+ app.querySelectorAll('.chs button').forEach(b=>{if(b.querySelector('.nw'))return;const t=b.textContent;b.innerHTML=fW(t)});requestAnimationFrame(()=>c24fit())}
+/* settings: 「1日の かつよう 0〜3」 → する／しない */
+/* sync: the count of sessions only goes forward (the further one wins), misses and used words are joined */
+{const _m=mergeS;mergeS=function(L,R){const o=_m(L,R);if(L.cj24||R.cj24){const a=L.cj24||{n:0},b=R.cj24||{n:0};
+ const hi=(b.n||0)>(a.n||0)?b:(a.n||0)>(b.n||0)?a:(((b.cur&&b.cur.i)||0)>((a.cur&&a.cur.i)||0)?b:a);
+ const m={},u={};[a.m||{},b.m||{}].forEach(x=>Object.keys(x).forEach(k=>m[k]=Math.max(m[k]||0,x[k]||0)));
+ [a.u||{},b.u||{}].forEach(x=>Object.keys(x).forEach(k=>u[k]=[...new Set([...(u[k]||[]),...(x[k]||[])])].slice(-30)));
+ o.cj24={...hi,m,u,seen:a.seen||b.seen?1:0}}return o}}
+/* style (colors and sizes from the designer's sample) */
+{const st=document.createElement('style');st.textContent=`
+.c24 .c{background:#fff;border-radius:22px;padding:12px 16px;margin-top:10px;color:#1E2433}
+.c24 h1{font-size:27px;margin:2px 0 0;line-height:1.35;font-weight:800}
+.c24 .vi{font-size:15px;color:#4A5468;font-weight:500}
+.c24 .g{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;flex-wrap:wrap}
+.c24 .g b{background:#212A55;color:#fff;border-radius:10px;padding:2px 9px;font-size:14px;white-space:nowrap}
+.c24 .st{display:flex;gap:5px;margin:8px 0 6px;align-items:center}
+.c24 .st span{width:36px;height:36px;border-radius:10px;background:#EEF2F8;display:grid;place-items:center;font-size:19px;color:#5A6478;flex:none}
+.c24 .st .lb{background:none;width:auto;font-size:14px;padding-left:4px}
+.c24 .st .fr{background:#F8D966;color:#1E2433;font-weight:800}
+.c24 .st .to{background:#B5532A;color:#fff;font-weight:800;animation:c24to .6s ease-out both}
+@keyframes c24to{from{background:#F8D966;color:#1E2433}to{background:#B5532A;color:#fff}}
+@media (prefers-reduced-motion:reduce){.c24 .st .to{animation:none}}
+.c24 .w{font-size:25px;font-weight:800;line-height:1.35}
+.nw{white-space:nowrap;display:inline-block}
+.c24 .o,.w24 .o{color:#A8461F}
+.c24 .x{text-decoration:line-through;text-decoration-color:#B5532A;text-decoration-thickness:3px;color:#7A8296}
+.c24 .ar{color:#7A8296;margin:0 6px;font-weight:500}
+.c24 .wa{background:#FFF6D6;border-radius:14px;padding:8px 12px;margin-top:10px;font-size:15px;line-height:1.55;color:#1E2433}
+.c24 .wa .wt{display:inline-block;background:#B5532A;color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;font-size:13px}
+.c24 .wa.big{font-size:20px;font-weight:800;line-height:1.5}
+.c24 .op{display:block;width:100%;text-align:left;border:2.5px solid #212A55;border-radius:18px;padding:12px 16px;margin-top:9px;font-size:22px;font-weight:800;background:#fff;color:#1E2433;font-family:inherit;cursor:pointer}
+.c24 .op.ok{border-color:#2E8B57;background:#E8F6EE}.c24 .op.ng{border-color:#C9CFDB;color:#7A8296}.c24 .op.bad{border-color:#B5532A;background:#FBEDE6}
+.c24 .op[disabled]{opacity:1}
+.c24 .two{display:flex;gap:10px}.c24 .two>*{flex:1;min-width:0}.c24 .two .c{padding:12px 14px}
+.c24 .tag24{background:#FFE9A6;border-radius:6px;padding:0 6px;font-size:13px}
+.c24 .in24{width:100%;box-sizing:border-box;font-size:24px;font-weight:700;border:2.5px solid #212A55;border-radius:14px;padding:10px 12px;font-family:inherit}
+.c24 .gq24{background:#fff;border-radius:22px;padding:6px 16px;text-decoration:none;font-weight:700}
+.c24 .t24{width:100%;border-collapse:collapse;font-size:16px}.c24 .t24 td{padding:6px 4px;border-bottom:1px solid #E3E8F0;vertical-align:middle}.c24 .t24 td:last-child{font-size:20px;font-weight:800}
+.c24ov{position:fixed;inset:0;z-index:90;background:rgba(30,36,51,.45);overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 14px 30px}
+.c24ov .in{max-width:400px;margin:0 auto;background:#DEE6F1;border-radius:24px;padding:16px 16px 18px}
+[data-c24grp]{cursor:pointer;text-decoration:underline dotted}`;document.head.appendChild(st)}
+/* 24-4: ある → ない (not あらない), if ある is ever added to the verbs */
+{const _c=conj;conj=function(d,g){const c=_c(d,g);if(d==='ある'){c.nai='ない'}return c}}
+
 /* ===== note 19-3 (2026-12-28): a settings button also on "ことば" and "おもいで" (same look and place as home);
    back from settings returns to the screen it was opened from, at the same place ===== */
 let SETFROM=null;
@@ -8977,7 +9401,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261228055210';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229180658';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
