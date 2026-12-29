@@ -6641,7 +6641,7 @@ function wGroups(){const g=MATG.find(x=>x.id===MATsel)||MATG[0];
  ${g.sub?g.sub.map(([j,v,items])=>`<div style="font-weight:800;margin:14px 0 6px">${esc(vi2()?v+' · '+j:j)}</div>${grid(items)}`).join(''):grid(g.items)}${panel(tabs3())}`}
 /* 10-question practice with results (screen 27) */
 let FLX=null;
-function startPrac(ids){const pool=(ids&&ids.length?ids:Object.keys(S.words)).filter(id=>wd(id));if(pool.length<4){alertBox(L2('Cần học ít nhất 4 từ trước.','まず 4つ いじょう ことばを べんきょうしてね。'));return}
+function startPrac(ids){const pool=(ids&&ids.length?ids:Object.keys(S.words)).filter(id=>wd(id));if(pool.length<4){alertBox('まず 4つ いじょう ことばを べんきょうしてね。','Cần học ít nhất 4 từ trước.');return}
  FLX={practice:true,steps:['quiz'],i:0,qi:0,q:shuffle(pool).slice(0,10).map(id=>wQ(wd(id))),st:{},res:[]};view='v2flow';render()}
 function alertBox(t){const d=document.createElement('div');d.className='v2card';d.style.cssText='position:fixed;left:20px;right:20px;top:20px;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.15)';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function pracEnd(){const r=FLX.res,n=r.length,sc=r.filter(x=>x.ok).length;const order=[...r.filter(x=>!x.ok),...r.filter(x=>x.ok)];
@@ -6691,9 +6691,9 @@ function setHandle(d){
  if(d.settame!==undefined){S.tame=d.settame==='1';save();v2set();return true}
  if(d.setnew){S.newPerDay=+d.setnew;save();v2set();return true}
  if(d.setconj!==undefined){S.conjN=+d.setconj;save();v2set();return true}
- if(d.bkc!==undefined){const code='NJP2:'+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{__kw:KWS})))));document.getElementById('bk').value=code;try{navigator.clipboard.writeText(code)}catch(e){}alertBox(L2('Đã sao chép.','コピーしたよ。'));return true}
- if(d.bkp!==undefined){const v=document.getElementById('bk').value.trim();if(!PASTE2){PASTE2=1;const t=v;v2set();document.getElementById('bk').value=t;return true}PASTE2=0;let o=null;try{if(!v.startsWith('NJP2:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))))}catch(e){alertBox(L2('Mã không đúng.','コードが ちがうよ。'));v2set();return true}
-  try{localStorage.setItem(PFX+'-before-paste',JSON.stringify(Object.assign({},S,{__kw:KWS})))}catch(e){}if(o.__kw){KWS=o.__kw;kwSave();delete o.__kw}Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o);save();alertBox(L2('Đã đọc tiến độ!','よみこんだよ！'));view='v2home';render();return true}
+ if(d.bkc!==undefined){const code='NJP2:'+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{__kw:KWS})))));document.getElementById('bk').value=code;try{navigator.clipboard.writeText(code)}catch(e){}alertBox('コピーしたよ。','Đã sao chép.');return true}
+ if(d.bkp!==undefined){const v=document.getElementById('bk').value.trim();if(!PASTE2){PASTE2=1;const t=v;v2set();document.getElementById('bk').value=t;return true}PASTE2=0;let o=null;try{if(!v.startsWith('NJP2:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))))}catch(e){alertBox('コードが ちがうよ。','Mã không đúng.');v2set();return true}
+  try{localStorage.setItem(PFX+'-before-paste',JSON.stringify(Object.assign({},S,{__kw:KWS})))}catch(e){}if(o.__kw){KWS=o.__kw;kwSave();delete o.__kw}Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o);save();alertBox('よみこんだよ！','Đã đọc tiến độ!');view='v2home';render();return true}
  if(d.setbg!==undefined){S.bgFromSet=1;BGSEL=S.bg.cur||'sky';view='v2bg';render();return true}
  return false}
 /* guide (30) */
@@ -6717,7 +6717,7 @@ function wHandle(d){
  if(d.wforms){const w=wd(d.wforms);CJ.key=w.ja.replace(/（.*?）/g,'');CJ.q='';WD=null;WT='c';v2words();return true}
  if(d.cjk){CJ.key=d.cjk;CJ.q='';wConj();return true}
  if(d.cjt!==undefined){S.tame=d.cjt==='1';save();wConj();return true}
- if(d.wcard!==undefined){const ids=shuffle(wRows().map(w=>w.id)).slice(0,20);if(!ids.length){alertBox(L2('Không có từ nào. Hãy đổi bộ lọc.','ことばが ないよ。えらびかたを かえてね。'));return true}FLX={cardsOnly:true,steps:['card'],i:0,qi:0,words:ids,cq:[...ids],cdone:[],started:1,q:[],st:{}};FC=null;view='v2flow';render();window.scrollTo(0,0);return true}
+ if(d.wcard!==undefined){const ids=shuffle(wRows().map(w=>w.id)).slice(0,20);if(!ids.length){alertBox('ことばが ないよ。えらびかたを かえてね。','Không có từ nào. Hãy đổi bộ lọc.');return true}FLX={cardsOnly:true,steps:['card'],i:0,qi:0,words:ids,cq:[...ids],cdone:[],started:1,q:[],st:{}};FC=null;view='v2flow';render();window.scrollTo(0,0);return true}
  if(d.w10!==undefined){startPrac(wRows().map(w=>w.id).filter(id=>S.words[id]));return true}
  if(d.w10again!==undefined){startPrac(FLX&&FLX.res.map(x=>x.q.w).filter(Boolean));return true}
  if(d.scopen){SCOPEN=d.scopen;v2scenes();window.scrollTo(0,0);return true}
@@ -8510,9 +8510,9 @@ function prCert(c,who,date){const big=c[1],ja=c[2],vi=c[3],k=c[5],w=c[6],bg=c[7]
 function prCard(x){const sc=x.g[2],s=SCENES.find(z=>'scn-'+z.id===sc)||{ja:'',vi:''},d=S.pr.got[x.id]||'';const st=prStat();
  return `<svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 340 240" role="img" aria-label="ばめんカード" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="prgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset=".5" stop-color="#fff2c4"/><stop offset="1" stop-color="#d9a93c"/></linearGradient><clipPath id="prcp${esc(sc)}"><rect x="12" y="12" width="316" height="150" rx="10"/></clipPath></defs><rect width="340" height="240" rx="18" fill="url(#prgd)"/><rect x="12" y="12" width="316" height="216" rx="10" fill="#fff"/><g clip-path="url(#prcp${esc(sc)})"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" x="12" y="12" width="316" height="150" viewBox="0 120 390 380" preserveAspectRatio="xMidYMax slice">${PR.SC[sc]?PR.SC[sc][1]('d'):''}</svg></g><g fill="#1f2a5a" font-family="'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif" font-weight="700"><text x="26" y="190" font-size="17">${esc(s.ja)}、ぜんぶ できた！</text><text x="26" y="213" font-size="12" fill="#56617f">${esc(s.vi)}${d?' ・ '+esc(fmtD(d)):''}</text></g></svg>`}
 /* ---------- "はいけいと どうぶつ": 3 tabs, the home preview stays on top (big, then small, then full screen) ---------- */
-let PRTAB='bg',PRED='neko',PRCT='h',PRFC='all',PRVIEW=null,PRPT=null,PRFULL=0,PRMINI=0;
-const prLeft=x=>{if(x.cat==='sc')return 'ばめんが おわると';if(x.price)return x.price+'てん';if(x.cat==='m')return S.pr.got[x.id]?'':(x.mon===prMon()?'':x.g[0]+' / '+x.miss+'てん');if(x.left){const n=x.left(prStat());return n?'あと '+n+x.u[0]:''}return ''};
-const prLeftV=x=>{if(x.cat==='sc')return 'Học xong chủ đề';if(x.price)return x.price+' điểm';if(x.cat==='m')return 'Tháng '+x.mon+' / '+x.miss+' điểm';if(x.left){const n=x.left(prStat());return n?'Còn '+n+x.u[1]:''}return ''};
+let PRTAB='bg',PRED='neko',PRCT='h',PRFC='all',PRVIEW=null,PRPT=null,PRFULL=0,PRMINI=0,PRHH=0;const PRSY={};
+const prLeft=x=>{if(x.cat==='sc')return 'ばめんが おわると';if(x.price)return x.price+'てん';if(x.cat==='m')return S.pr.got[x.id]?'':(x.mon===prMon()?'':prMPast(x.mon)?x.g[0]+' / '+x.miss+'てん':x.g[0]+'に もらえる');if(x.left){const n=x.left(prStat());return n?'あと '+n+x.u[0]:''}return ''};
+const prLeftV=x=>{if(x.cat==='sc')return 'Học xong chủ đề';if(x.price)return x.price+' điểm';if(x.cat==='m')return prMPast(x.mon)?'Tháng '+x.mon+' / '+x.miss+' điểm':'Nhận trong tháng '+x.mon;if(x.left){const n=x.left(prStat());return n?'Còn '+n+x.u[1]:''}return ''};
 /* note 19-3: the small home shows her own partner photo, name and stamps */
 function prStampsMini(){try{const full=!S.stamps.length&&S.cards.length&&S.cards[S.cards.length-1].some(x=>x.d===today());const card=full?S.cards[S.cards.length-1]:S.stamps;let h='';for(let i=0;i<7;i++){const x=card[i];h+=x?`<i class="on pr-sti">${imgId(x.img)}</i>`:'<i></i>'}return h}catch(e){return '<i></i>'.repeat(7)}}
 function prPhone(sc,t,small){/* the home, drawn small: scenery, chip, stamps, bubbles, animals, white box */
@@ -8525,17 +8525,17 @@ function prPhone(sc,t,small){/* the home, drawn small: scenery, chip, stamps, bu
 const prCurBg=()=>PRVIEW!==null?PRVIEW:S.pr.use.bg;
 const prCurT=()=>{const k=prCurBg();return (k&&PR.SC[k]&&PR.SC[k][2])||PRPT||(S.pr.use.t&&S.pr.use.t!=='a'?S.pr.use.t:prNow())};
 const prName=k=>k&&PR.SC[k]?PR.SC[k][0].replace(/^.*月 /,''):(S.bg&&S.bg.cur&&S.bg.cur!=='sky'&&BGS[S.bg.cur]?BGS[S.bg.cur].n[1]:'いまの いろ');
-function prTop(){const k=prCurBg(),t=prCurT();const times=`<div class="pr-row" role="group" aria-label="じかん">${[['a','いま','Bây giờ'],['m','あさ','Sáng'],['d','ひる','Trưa'],['e','ゆうがた','Chiều'],['n','よる','Đêm']].map(([v,j,vi])=>`<button data-prt="${v}" class="${(v==='a'?!PRPT:PRPT===v)?'on':''}" ${k&&PR.SC[k]&&PR.SC[k][2]&&v!=='a'?'disabled':''}>${j}<small lang="vi">${vi}</small></button>`).join('')}</div>`;
+function prTopOld(){const k=prCurBg(),t=prCurT();const times=`<div class="pr-row" role="group" aria-label="じかん">${[['a','いま','Bây giờ'],['m','あさ','Sáng'],['d','ひる','Trưa'],['e','ゆうがた','Chiều'],['n','よる','Đêm']].map(([v,j,vi])=>`<button data-prt="${v}" class="${(v==='a'?!PRPT:PRPT===v)?'on':''}" ${k&&PR.SC[k]&&PR.SC[k][2]&&v!=='a'?'disabled':''}>${j}<small lang="vi">${vi}</small></button>`).join('')}</div>`;
  return `<div id="prhold"><div class="pr-top${PRFULL?' pr-full':PRMINI?' pr-mini':''}" id="prtop"><div class="pr-fit" id="prfit">${prPhone(k,t,!PRFULL&&PRMINI)}</div><div class="pr-sd"><b>${esc(prName(k))}</b>${PRVIEW!==null?`<div class="pr-only">みるだけ<small lang="vi">Chỉ xem thử</small></div>`:''}${times}<button class="pr-big" data-prfull="1"><ruby>大<rt>おお</rt></ruby>きく みる<small lang="vi">Xem lớn</small></button><button class="pr-big pr-cl" data-prfull="0">とじる<small lang="vi">Đóng</small></button></div></div></div>`}
 function prFit(){const t=document.getElementById('prtop'),h=document.getElementById('prhold'),f=document.getElementById('prfit');if(!t||!f)return;const W=innerWidth,H=innerHeight;
- const md=PRFULL?'full':h.getBoundingClientRect().bottom<170&&h.offsetHeight?'mini':'';if(!PRMINI&&md==='mini')h.style.height=t.offsetHeight+'px';
+ const md=PRFULL?'full':h.getBoundingClientRect().bottom<170&&h.offsetHeight?'mini':'';if(!PRMINI&&md==='mini'){PRHH=t.offsetHeight;h.style.height=PRHH+'px'}
  const was=PRMINI;PRMINI=md==='mini'?1:0;t.className='pr-top'+(md?' pr-'+md:'');if(!md&&!PRFULL)h.style.height='';if(was!==PRMINI)f.querySelector('.pr-ph')?.classList.toggle('pr-still',!!PRMINI);
  const s=md==='mini'?.2:md==='full'?Math.min((W-24)/390,(H-150)/650):Math.min(1,(W-28)/390,(H*.55)/650);const tq=app.querySelector('.topq');t.style.top=PRMINI&&tq?Math.max(0,tq.getBoundingClientRect().bottom)+'px':'';f.style.width=390*s+'px';f.style.height=650*s+'px';const p=f.querySelector('.pr-ph');if(p)p.style.transform=`scale(${s})`}
 addEventListener('scroll',()=>{if(view==='v2pr'&&!PRFULL)prFit()},{passive:true});addEventListener('resize',()=>{if(view==='v2pr')prFit()});
 function prTabs(){return `<div class="pill2" style="margin:10px 0" role="tablist">${[['bg','はいけい','Hình nền'],['pet','どうぶつ／<br>きせかえ','Thú cưng'],['col','いろと ふきだし','Màu, khung chat']].map(([k,j,v])=>`<button role="tab" aria-selected="${PRTAB===k}" data-prtab="${k}" class="${PRTAB===k?'on':''}" style="line-height:1.2">${j}<br><small lang="vi" style="font-weight:400">${v}</small></button>`).join('')}</div>`}
 const PRFT={all:['ぜんぶ','Tất cả'],w:['ことばの かず','Số từ'],d:['べんきょうの <ruby>日<rt>ひ</rt></ruby>','Ngày học'],m:['まいつき','Hằng tháng'],p:['ポイント','Điểm'],sc:['ばめん','Chủ đề'],st:['スタンプ','Con dấu']};
 function prBgList(){const all=PRG.filter(x=>x.g[1]==='s'&&(x.cat!=='ct'));const f=PRFC==='all'?all:PRFC==='p'?all.filter(x=>x.cat==='p'||x.cat==='m'):all.filter(x=>x.cat===PRFC);const own=prOwn();
- return f.map(x=>({x,k:x.g[2],own:own.sc.has(x.g[2])})).sort((a,b)=>(b.own-a.own))}
+ return f.map(x=>({x,k:x.g[2],own:own.sc.has(x.g[2]),lf:prLeftF(x)})).sort((a,b)=>(b.own-a.own)||(a.lf-b.lf))}
 function prBgTab(){const own=prOwn();const old=['sky',...new Set([...((S.bg&&S.bg.have)||[])])].filter(k=>BGS[k]);
  const l=PRFC==='st'?[]:prBgList();const cur=S.pr.use.bg;
  return `<p class="small" style="margin:0 0 6px">えを おすと、すぐ かわるよ。<span lang="vi">Chạm vào hình để đổi.</span></p><div class="pr-fl" role="tablist">${Object.keys(PRFT).map(k=>`<button role="tab" aria-selected="${k===PRFC}" data-prfc="${k}" class="${k===PRFC?'on':''}">${PRFT[k][0]}<small lang="vi">${PRFT[k][1]}</small></button>`).join('')}</div>
@@ -8554,34 +8554,34 @@ function prPetTab(){const own=prOwn(),u=S.pr.use,ED=PRED,w=u.wear[ED]||[],on=u.p
  ${has?`<p style="margin-top:14px"><b>3.</b> こえを えらぶ<br><span lang="vi" class="small">Chọn tiếng kêu</span></p><div class="pr-vo" role="radiogroup">${[...PR.SND[ED].keys(),9].map(i=>`<button role="radio" aria-checked="${(u.voice[ED]||0)===i}" data-prvo="${ED}" data-i="${i}" class="${(u.voice[ED]||0)===i?'on':''}"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9q2 3 0 6M19 6.5q4 5.5 0 11"/></svg>${i===9?'ことば「'+PR.CRY[ED][0]+'」':'こえ '+(i+1)}</button>`).join('')}</div>`:''}`}
 function prColTab(){const own=prOwn(),u=S.pr.use;
  return `<p><b>アプリの いろ</b><br><span lang="vi" class="small">Màu của ứng dụng. Đổi điểm để lấy màu mới.</span></p><div class="pr-pl">${Object.keys(PR.TH).map(k=>{const c=PR.TH[k],o=own.th.has(k);return `<button data-prth="${k}" class="${o?'':'pr-no'}" style="background:${c[4]};color:${c[1]};border:3px solid ${u.th===k?c[1]:c[4]}">${c[0]}${k==='yoru'?'':`<small lang="vi">${PRV_TH[k]}</small>`}${o?'':`<em>80てん</em>`}</button>`}).join('')}</div>
- <p style="margin-top:14px"><b>ふきだし</b><br><span lang="vi" class="small">Khung tin nhắn</span></p>${own.bub?`<div class="pr-pl">${PR.BC.map((b,i)=>`<button data-prbub="${i}" style="background:${b[1]};border:3px solid ${u.bub===i?'#e08a1c':'#c9d3e3'};color:#1c2340">${b[0]}</button>`).join('')}<button data-prbub="-1" style="border:3px solid ${u.bub<0?'#e08a1c':'#c9d3e3'}">ふつう<small lang="vi">Bình thường</small></button></div>`:`<div class="small mute">${prLeft(PRGI.w250)}で ねこの ふきだし<br><span lang="vi">${prLeftV(PRGI.w250)}: khung chat tai mèo</span></div>`}
+ <p style="margin-top:14px"><b>ふきだし</b><br><span lang="vi" class="small">Khung tin nhắn</span></p>${own.bub?`<div class="pr-pl">${PR.BC.map((b,i)=>`<button data-prbub="${i}" style="background:${b[1]};border:3px solid ${u.bub===i?'#e08a1c':'#c9d3e3'};color:#1c2340">${b[0]}</button>`).join('')}<button data-prbub="-1" style="border:3px solid ${u.bub<0?'#e08a1c':'#c9d3e3'}">ふつう<small lang="vi">Bình thường</small></button></div>`:`<div class="pr-pl"><button class="pr-no" data-prlockb="1" style="background:${PR.BC[1][1]};border:3px solid #c9d3e3;color:#1c2340"><span class="pr-lkw">ねこの ふきだし</span><small lang="vi">Khung chat tai mèo</small><em>${prLeft(PRGI.w250)}</em></button></div>`}
  <button class="v2b sub" style="margin-top:16px" data-v2go="pts">★ ポイントって なに？<small lang="vi" style="display:block;font-size:13px;font-weight:400">Điểm là gì?</small></button>`}
 function v2pr(){if(!S.pr)prInit();const tab=PRTAB==='bg'?prBgTab():PRTAB==='pet'?prPetTab():prColTab();
  app.innerHTML=`<div class="topq"><button class="icb" data-prback aria-label="もどる">${IC.back}</button><b>はいけいと どうぶつ<small lang="vi" style="display:block;font-weight:400;font-size:12px">Hình nền và thú cưng</small></b></div>${prTop()}${prTabs()}<div class="pr-g">${tab}</div>${panel(tabs3())}`;
- requestAnimationFrame(prFit);app.querySelectorAll('.pr-ig svg').forEach(v=>{try{const g=v.querySelector('g'),b=g.getBBox(),m=5;if(b.width)v.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}});
+prPost(app);requestAnimationFrame(prFit);return;app.querySelectorAll('.pr-ig svg').forEach(v=>{try{const g=v.querySelector('g'),b=g.getBBox(),m=5;if(b.width)v.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}});
  const draw=el=>{const k=el.dataset.prlz;el.innerHTML=PR.scene(k,(PR.SC[k]&&PR.SC[k][2])||'d')};
  if(typeof IntersectionObserver==='undefined')app.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});app.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}/* pictures are drawn when they come near the screen */
  const nm=document.getElementById('prnm');if(nm)nm.addEventListener('change',()=>{S.pr.use.name[PRED]=nm.value.trim().slice(0,8);save()})}
 V2VIEWS.v2pr=v2pr;
-const prLeaveView=()=>{PRVIEW=null;PRPT=null;PRFULL=0;PRMINI=0;document.body.style.overflow=''};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-prtab],[data-prfc],[data-prbg],[data-proldbg],[data-prt],[data-prfull],[data-pred],[data-prhome],[data-prct],[data-prit],[data-prvo],[data-prth],[data-prbub],[data-prback]');if(!b||view!=='v2pr'&&!b.dataset.prth)return;e.stopPropagation();const d=b.dataset,u=S.pr.use;
- const re=(top)=>{const y=scrollY;render();if(!top)scrollTo(0,y)};
+const prLeaveView=()=>{PRVIEW=null;PRPT=null;PRFULL=0;PRMINI=0;PRHH=0;document.body.style.overflow=''};
+document.addEventListener('click',e=>{if(view==='v2pr'&&PRMINI&&!PRFULL&&e.target.closest('#prfit')){e.stopPropagation();PRFULL=1;document.body.style.overflow='hidden';prRe();prFit();return}const lb=e.target.closest('[data-prlockb]');if(lb&&view==='v2pr'){e.stopPropagation();prLock(PRG.find(x=>x.g[1]==='b'));return}const b=e.target.closest('[data-prtab],[data-prfc],[data-prbg],[data-proldbg],[data-prt],[data-prfull],[data-pred],[data-prhome],[data-prct],[data-prit],[data-prvo],[data-prth],[data-prbub],[data-prback]');if(!b||view!=='v2pr'&&!b.dataset.prth)return;e.stopPropagation();const d=b.dataset,u=S.pr.use;
+ const re=()=>prRe();
  if(d.prback!==undefined){prLeaveView();view='v2set';render();scrollTo(0,0);return}
- if(d.prtab){PRTAB=d.prtab;PRVIEW=null;re();return}if(d.prfc){PRFC=d.prfc;re();return}
- if(d.prfull!==undefined){PRFULL=+d.prfull;document.body.style.overflow=PRFULL?'hidden':'';re();if(!PRFULL)prFit();return}
+ if(d.prtab){prTabGo(d.prtab);return}if(d.prfc){PRFC=d.prfc;re();return}
+ if(d.prfull!==undefined){PRFULL=+d.prfull;document.body.style.overflow=PRFULL?'hidden':'';re();prFit();return}
  if(d.prt){PRPT=d.prt==='a'?null:d.prt;if(!PRVIEW&&u.bg){u.t=d.prt;save()}re();return}
  if(d.proldbg){PRVIEW=null;u.bg=null;S.bg=S.bg||{have:[]};S.bg.cur=d.proldbg;save();re();return}
- if(d.prbg){const o=prOwn().sc.has(d.prbg);if(o){PRVIEW=null;u.bg=d.prbg;u.t='a';PRPT=null;save()}else PRVIEW=d.prbg;re();return}
- if(d.pred){PRED=d.pred;re();return}if(d.prct){PRCT=d.prct;re();return}
+ if(d.prbg){const o=prOwn().sc.has(d.prbg);if(o){PRVIEW=null;u.bg=d.prbg;u.t='a';PRPT=null;save();re()}else prLock(PRGI[d.prid]||PRG.find(x=>x.g[1]==='s'&&x.g[2]===d.prbg));return}
+ if(d.pred){if(!prOwn().pet.has(d.pred)){prLock(PRG.find(x=>x.g[1]==='p'&&x.g[2]===d.pred));return}PRED=d.pred;re();return}if(d.prct){PRCT=d.prct;re();return}
  if(d.prhome){const k=d.prhome;u.pets=u.pets.includes(k)?u.pets.filter(x=>x!==k):[...u.pets,k].slice(-2);save();re();return}
- if(d.prit){if(!prOwn().it.has(d.prit)||!prOwn().pet.has(PRED))return;const w=u.wear[PRED]||[],s=PR.IT[d.prit][1];u.wear[PRED]=w.includes(d.prit)?w.filter(x=>x!==d.prit):[...w.filter(x=>PR.IT[x][1]!==s),d.prit];if(!u.pets.includes(PRED))u.pets=[...u.pets,PRED].slice(-2);save();re();return}
+ if(d.prit){if(!prOwn().it.has(d.prit)){prLock(PRG.find(z=>(z.g[3]||[]).includes(d.prit)),d.prit);return}if(!prOwn().pet.has(PRED))return;const w=u.wear[PRED]||[],s=PR.IT[d.prit][1];u.wear[PRED]=w.includes(d.prit)?w.filter(x=>x!==d.prit):[...w.filter(x=>PR.IT[x][1]!==s),d.prit];if(!u.pets.includes(PRED))u.pets=[...u.pets,PRED].slice(-2);save();re();return}
  if(d.prvo){u.voice[d.prvo]=+d.i;save();prCry(d.prvo,+d.i);re();return}
- if(d.prth){if(prOwn().th.has(d.prth)){u.th=d.prth;save();re()}else prAsk(PRGI['th-'+d.prth]);return}
+ if(d.prth){if(prOwn().th.has(d.prth)){u.th=d.prth;save();re()}else{const x=PRGI['th-'+d.prth];if(x&&prBal()>=x.price)prAsk(x);else prLock(x)}return}
  if(d.prbub!==undefined){u.bub=+d.prbub;save();re();return}},true);
 /* leaving the screen ends "just looking" */
 {const _r2=render;render=function(...a){if(view!=='v2pr'&&(PRVIEW!==null||PRFULL))prLeaveView();return _r2.apply(this,a)}}
 /* ---------- points: what they are, what you have, what you can get ---------- */
-function prShop(){const own=prOwn();return PRG.filter(x=>(x.price||(x.cat==='m'&&!S.pr.got[x.id]&&x.mon!==prMon()))&&!S.pr.got[x.id])}
+function prShop(){const own=prOwn();return PRG.filter(x=>(x.price||(x.cat==='m'&&!S.pr.got[x.id]&&x.mon!==prMon()&&prMPast(x.mon)))&&!S.pr.got[x.id])}
 function v2pts(){if(!S.pr)prInit();prPts();const n=prBal();
  app.innerHTML=`<div class="topq"><button class="icb" data-tab="k" aria-label="もどる">${IC.back}</button><b>ポイント<small lang="vi" style="display:block;font-weight:400;font-size:12px">Điểm</small></b></div>
  <div class="v2card"><h3 style="margin:0 0 4px">ポイントって なに？<small lang="vi" style="display:block;font-weight:400;font-size:13px">Điểm là gì?</small></h3><p style="margin:0"><b>べんきょうすると たまる「ごほうびの てん」です。</b>たまったら、すきな いろや もちものと とりかえられます。おかねは かかりません。</p><p lang="vi" class="small mute">Điểm thưởng tích được khi học. Có thể đổi lấy màu hoặc đồ cho thú. Không tốn tiền.</p>
@@ -8591,7 +8591,7 @@ function v2pts(){if(!S.pr)prInit();prPts();const n=prBal();
  <div class="v2card"><h3 style="margin:0 0 8px">つかえる もの<small lang="vi" style="display:block;font-weight:400;font-size:13px">Có thể đổi</small></h3>${prShop().map(x=>{const p=x.price||x.miss,ok=n>=p,isNew=!S.pr.seen['shop:'+x.id];return `<div class="v2row" style="justify-content:space-between;border-top:1px solid #dfe5ee;padding:8px 0;gap:8px"><span style="min-width:0"><b>${esc(prNameJ(x))}</b>${isNew?' <span class="pr-new">あたらしい<small lang="vi">Mới</small></span>':''}<br><span class="small mute" lang="vi">${esc(x.g[4])}</span></span><button class="v2b ${ok?'':'sub'}" style="width:auto;min-height:44px;font-size:15px;padding:0 14px;flex:none" data-prbuy="${x.id}" ${ok?'':'disabled'}>${p}てん</button></div>`}).join('')||`<div class="small">ぜんぶ もって いるよ！<span lang="vi">Bạn đã có tất cả!</span></div>`}</div>${panel(tabs3())}`;
  prShop().forEach(x=>S.pr.seen['shop:'+x.id]=1);save()}
 V2VIEWS.v2pts=v2pts;if(typeof V2MAP!=='undefined')V2MAP.pts='v2pts';
-function prAsk(x){if(!x)return;const p=x.price||x.miss,n=prBal();if(n<p){alertBox(`ポイントが たりないよ（いま ${n}てん）。<br><span lang="vi">Chưa đủ điểm (hiện có ${n} điểm).</span>`);return}
+function prAsk(x){if(!x)return;const p=x.price||x.miss,n=prBal();if(n<p){prLock(x);return}
  const o=document.createElement('div');o.className='pr-ask';o.setAttribute('role','dialog');o.innerHTML=`<div class="pr-card" style="animation:none"><h3 style="margin-top:0">${esc(prNameJ(x))}</h3><p>${p}てんで こうかんする？<br><span lang="vi">Đổi bằng ${p} điểm?</span></p><p class="small">いま ${n}てん → ${n-p}てん</p><button class="pr-gb" data-prok="${x.id}">こうかんする<small lang="vi">Đổi</small></button><button class="pr-gl" data-prno="1">やめる<small lang="vi">Thôi</small></button></div>`;document.body.append(o)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-prbuy],[data-prok],[data-prno]');if(!b)return;e.stopPropagation();const d=b.dataset;
  if(d.prbuy){prAsk(PRGI[d.prbuy]);return}document.querySelectorAll('.pr-ask').forEach(z=>z.remove());if(d.prno!==undefined)return;
@@ -8686,6 +8686,122 @@ try{prInit();prTheme()}catch(e){errLog&&errLog(e,'present')}
 {const _ms=mergeS;mergeS=function(L,R){const o=_ms(L,R);const a=L&&L.pr,b=R&&R.pr;if(a||b){const x=a||{},y=b||{},J=k=>({...(y[k]||{}),...(x[k]||{})});
  const got=J('got');for(const k in (y.got||{}))if(x.got&&x.got[k]&&y.got[k]<x.got[k])got[k]=y.got[k];
  o.pr={...y,...x,v:1,got,pe:J('pe'),ps:J('ps'),seen:J('seen'),hint:J('hint'),q:x.q||y.q||[],cq:x.cq||y.cq||{d:'',n:0},use:x.use||y.use}}return o}}
+
+/* ===== note 26 (2026-12-30): "はいけいと どうぶつ" — the preview never disappears, locked things show a card, safe notices ===== */
+/* 26-1 / 26-5: the top. Big form: times + 大きく みる. Small form (fixed, under the header): name + ⤢, the 3 tabs, the times (はいけい) or a label */
+const PRT3=[['bg','はいけい','Hình nền'],['pet','どうぶつ','Thú cưng'],['col','いろ','Màu']];
+function prSd(){const k=prCurBg(),t=prCurT(),u=S.pr.use,own=prOwn();
+ const times=`<div class="pr-row" role="group" aria-label="じかん">${[['a','いま','Bây giờ'],['m','あさ','Sáng'],['d','ひる','Trưa'],['e','ゆうがた','Chiều'],['n','よる','Đêm']].map(([v,j,vi])=>`<button data-prt="${v}" class="${(v==='a'?!PRPT:PRPT===v)?'on':''}" ${k&&PR.SC[k]&&PR.SC[k][2]&&v!=='a'?'disabled':''}>${j}<small lang="vi">${vi}</small></button>`).join('')}</div>`;
+ const ks=u.pets.filter(x=>own.pet.has(x)),c=PR.TH[u.th]||PR.TH.yoru;
+ const lab=PRTAB==='pet'?(ks.length?'ホームに：'+ks.map(x=>u.name[x]||PR.P[x][0]).join('・'):'まだ どうぶつが いないよ'):c[0];
+ const name=PRTAB==='bg'?prName(k):PRTAB==='pet'?(own.pet.has(PRED)?(u.name[PRED]||PR.P[PRED][0]):lab):'アプリの いろ';
+ return `<div class="pr-mh"><b class="pr-mn">${esc(name)}</b><button class="pr-ex" data-prfull="1" aria-label="おおきく みる · Xem lớn"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+ <div class="pr-mt" role="tablist">${PRT3.map(([v,j,vi])=>`<button role="tab" aria-selected="${PRTAB===v}" data-prtab="${v}" class="${PRTAB===v?'on':''}">${j}<small lang="vi">${vi}</small></button>`).join('')}</div>
+ <div class="pr-m3">${PRTAB==='bg'?times:`<div class="pr-lab">${esc(lab)}</div>`}</div>
+ <div class="pr-bo"><b>${esc(prName(k))}</b>${times}<button class="pr-big" data-prfull="1"><ruby>大<rt>おお</rt></ruby>きく みる<small lang="vi">Xem lớn</small></button><button class="pr-big pr-cl" data-prfull="0">とじる<small lang="vi">Đóng</small></button></div>`}
+prTop=function(){const k=prCurBg(),t=prCurT();
+ return `<div id="prhold"${PRMINI&&PRHH?` style="height:${PRHH}px"`:''}><div class="pr-top${PRFULL?' pr-full':PRMINI?' pr-mini':''}" id="prtop"><div class="pr-fit" id="prfit">${prPhone(k,t,!PRFULL&&PRMINI)}</div><div class="pr-sd">${prSd()}</div></div></div>`};
+const prTabBody=()=>PRTAB==='bg'?prBgTab():PRTAB==='pet'?prPetTab():prColTab();
+function prPost(root){root.querySelectorAll('.pr-ig svg').forEach(v=>{try{const g=v.querySelector('g'),b=g.getBBox(),m=5;if(b.width)v.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}});
+ const draw=el=>{const k=el.dataset.prlz;el.innerHTML=PR.scene(k,(PR.SC[k]&&PR.SC[k][2])||'d')};
+ if(typeof IntersectionObserver==='undefined')root.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});root.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}
+ const nm=document.getElementById('prnm');if(nm&&!nm.dataset.on){nm.dataset.on=1;nm.addEventListener('change',()=>{S.pr.use.name[PRED]=nm.value.trim().slice(0,8);save()})}}
+/* 26-1: change only what changed — the preview's inside, the marks, the words. The page and the top never move. */
+function prRe(){if(view!=='v2pr'){render();return}const f=document.getElementById('prfit'),sd=document.querySelector('#prtop .pr-sd'),g=app.querySelector('.pr-g');
+ if(!f||!sd||!g){const y=scrollY;render();scrollTo(0,y);return}const y=scrollY;
+ const ph=f.querySelector('.pr-ph'),tr=ph?ph.style.transform:'';f.innerHTML=prPhone(prCurBg(),prCurT(),!PRFULL&&PRMINI);const p2=f.querySelector('.pr-ph');if(p2&&tr)p2.style.transform=tr;
+ sd.innerHTML=prSd();const tb=app.querySelector('.pill2[role=tablist]');if(tb)tb.outerHTML=prTabs();g.innerHTML=prTabBody();prPost(g);
+ if(scrollY!==y)scrollTo(0,y);if(typeof addFuri==='function')addFuri(app)}
+/* 26-5: a tab from the small top or the page: the list starts right under the small top; back to a tab, back to where she was */
+function prTabGo(v){if(v===PRTAB){return}PRSY[PRTAB]=scrollY;const mini=PRMINI&&!PRFULL;PRTAB=v;PRVIEW=null;prRe();
+ if(!mini)return;const g=app.querySelector('.pr-g'),t=document.getElementById('prtop');if(!g||!t)return;
+ const top=g.getBoundingClientRect().top+scrollY-t.getBoundingClientRect().bottom-6;const y=PRSY[v]!=null&&PRSY[v]>=top?PRSY[v]:top;scrollTo(0,Math.max(top,y));prFit()}
+/* ---------- 26-2: "まだ つかえないよ" card ---------- */
+const prMPast=m=>{/* a month that has already passed since she started (then: points) */const ds=Object.keys(S.sdays||{}).sort();const st=ds[0]||today();const a=new Date(st+'T12:00:00'),n=new Date();
+ for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<new Date(n.getFullYear(),n.getMonth(),1);d.setMonth(d.getMonth()+1))if(d.getMonth()+1===m)return true;return false};
+function prHow(x){const st=prStat(),n=prBal();if(!x)return null;
+ if(x.cat==='w'||x.cat==='d'){const left=x.left(st),days=x.u[0]==='にち';const tot=days?parseInt(x.g[0])||left+st.days:x.id==='cn5h'?Math.ceil(st.n5/2):x.id==='cg10'?10:(parseInt(x.g[0])||st.all);const now=Math.max(0,tot-left);
+  return {ja:days?`あと ${left}にち べんきょうすると、つかえるよ。`:`あと ${left}ご おぼえると、つかえるよ。`,vi:days?`Học thêm ${left} ngày nữa là dùng được.`:`Học thêm ${left} từ nữa là dùng được.`,now,tot,u:days?'にち':'ご'}}
+ if(x.cat==='sc'){const s=SCENES.find(z=>z.id===x.scid)||{ja:'',vi:''},rs=GPLAN.filter(r=>r.sc===x.scid),k=rs.filter(r=>gPrac(r)?!!(S.gpr&&S.gpr[r.n]):!gUn(r).length).length;
+  return {ja:`「${s.ja}」の ばめんを ぜんぶ おわると、つかえるよ。`,vi:`Học xong chủ đề "${s.vi}" là dùng được.`,now:k,tot:rs.length,u:'にち'}}
+ if(x.cat==='m'){if(prMPast(x.mon))return {ja:`${x.miss}てんで こうかん できるよ。いま ${n}てん。`,vi:`Đổi bằng ${x.miss} điểm. Hiện có ${n} điểm.`,now:Math.min(n,x.miss),tot:x.miss,u:'てん',pts:1};
+  return {ja:`${x.mon}がつに べんきょうすると、もらえるよ。`,vi:`Học trong tháng ${x.mon} là nhận được.`}}
+ if(x.price){return {ja:`あと ${Math.max(0,x.price-n)}てん ためると、こうかん できるよ。（いま ${n}てん／${x.price}てん）`,vi:`Cần thêm ${Math.max(0,x.price-n)} điểm nữa. (Hiện có ${n}/${x.price})`,now:Math.min(n,x.price),tot:x.price,u:'てん',pts:1}}
+ return null}
+const prLeftF=x=>{const h=prHow(x);return h&&h.tot?Math.max(0,h.tot-h.now)/h.tot:9};
+const PRLOCK='<svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" class="pr-lk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1f2a5a"/><path d="M8.5 11V9a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="7" y="11" width="10" height="7" rx="1.6" fill="#fff"/></svg>';
+function prLock(x,item){if(!x)return;document.querySelectorAll('.pr-lock').forEach(z=>z.remove());
+ /* enough points and it can be exchanged: the "こうかんする？" card as it was */
+ if((x.price||(x.cat==='m'&&prMPast(x.mon)))&&prBal()>=(x.price||x.miss)){prAsk(x);return}
+ const h=prHow(x)||{ja:'',vi:''},g=x.g;let pic,nj,nv;
+ if(item&&PR.IT[item]){pic=`<svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 60 60" width="120" height="120"><g>${PR.IT[item][2]}</g></svg>`;nj=PR.IT[item][0];nv=PR.IV[item]||''}
+ else if(g[1]==='s'){pic=`<div class="pr-lkp">${PR.scene(g[2],(PR.SC[g[2]]&&PR.SC[g[2]][2])||'d')}</div>`;nj=prNameJ(x);nv=g[4]}
+ else if(g[1]==='p'){pic=`<svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="6 0 108 92" width="120" height="120">${PR.P[g[2]][1](0)}</svg>`;nj=PR.P[g[2]][0];nv=PR.PV[g[2]]}
+ else if(x.cat==='t'){const c=PR.TH[g[2]];pic=`<div class="pr-lkp" style="background:${c[4]};display:grid;place-items:center"><div style="background:${c[1]};color:#fff;border-radius:14px;padding:4px 12px;font-weight:700">はじめる</div></div>`;nj=c[0];nv=PRV_TH[g[2]]||''}
+ else if(g[1]==='b'){pic=`<div class="pr-lkp" style="display:grid;place-items:center;background:#eef3f9"><div class="pr-you pr-neko" style="position:relative;left:0;top:8px;background:${PR.BC[1][1]};width:100px;font-size:13px">${prEars(1)}うん！</div></div>`;nj='ねこの ふきだし';nv='Khung chat tai mèo'}
+ else{pic='';nj=prNameJ(x);nv=g[4]||''}
+ const bar=h.tot?`<div class="pr-bar"><i style="width:${Math.round(h.now/h.tot*100)}%"></i></div><div class="pr-lkn">${h.now} / ${h.tot}${h.u}</div>`:'';
+ const o=document.createElement('div');o.className='pr-lock';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="pr-lkc"><div class="pr-lkpic">${pic}${PRLOCK}</div><div class="pr-lknm">${esc(nj)}<small lang="vi">${esc(nv)}</small></div>
+ <div class="pr-lkt">まだ つかえないよ<small lang="vi">Chưa dùng được</small></div><p class="pr-lkh">${h.ja}<br><span lang="vi">${h.vi}</span></p>${bar}
+ ${h.pts?`<p class="pr-lks">1にち べんきょうすると ＋10てん<br><span lang="vi">Học xong 1 ngày: +10 điểm</span><br><button class="pr-lkl" data-v2go="pts">ポイントって なに？ <small lang="vi">Điểm là gì?</small></button></p>`:''}
+ <button class="v2b pr-lkok" data-prlkx="1">わかった<small lang="vi">Đã hiểu</small></button></div>`;
+ document.body.append(o);if(typeof addFuri==='function')addFuri(o);const b=o.querySelector('[data-prlkx]');try{b.focus({preventScroll:true})}catch(e){}}
+document.addEventListener('click',e=>{const o=e.target.closest('.pr-lock');if(!o)return;if(e.target.closest('[data-prlkx]')||e.target===o){e.stopPropagation();o.remove();return}if(e.target.closest('[data-v2go=pts]'))o.remove()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pr-lock').forEach(z=>z.remove())});
+/* the old "みるだけ" is gone: a locked background is never shown on the top */
+{const _b=prBgTab;prBgTab=function(){return _b().replace(/<span data-prlz="([^"]+)"><\/span>/g,(m,k)=>prOwn().sc.has(k)?m:m+PRLOCK)}}
+{const _p=prPetTab;prPetTab=function(){let h=_p();const own=prOwn();
+ if(!own.pet.size)h=h.replace(/<div class="pr-stg">[\s\S]*?<\/div>\s*<p><b>2\.<\/b>/,'<div class="pr-stg"><div class="small" style="font-weight:700">まだ どうぶつが いないよ<br><span lang="vi">Chưa có thú cưng</span></div></div><p><b>2.</b>');
+ return h.replace(/(<button[^>]*class="[^"]*pr-no[^"]*"[^>]*>)(<span class="pr-still">)/g,'$1'+PRLOCK+'$2')}}
+{const _c=prColTab;prColTab=function(){return _c().replace(/(<button data-prth="[^"]+" class="pr-no"[^>]*>)/g,'$1'+PRLOCK)}}
+/* ---------- 26-3: notices are two plain lines (Japanese, Vietnamese), under the header, never HTML ---------- */
+alertBox=function(ja,vi){document.querySelectorAll('.alert26').forEach(z=>z.remove());const d=document.createElement('div');d.className='v2card alert26';d.setAttribute('role','status');
+ const tq=document.querySelector('#app .topq');const top=tq?Math.max(12,tq.getBoundingClientRect().bottom+6):20;
+ d.style.cssText=`position:fixed;left:20px;right:20px;top:${top}px;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.15);max-width:390px;margin:0 auto`;
+ const a=document.createElement('div');a.style.fontWeight='700';a.textContent=String(ja==null?'':ja);d.appendChild(a);if(vi){const b=document.createElement('div');b.className='small';b.lang='vi';b.textContent=String(vi);d.appendChild(b)}
+ document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+/* ---------- style ---------- */
+{const st=document.createElement('style');st.textContent=`
+.pr-top .pr-mh,.pr-top .pr-mt,.pr-top .pr-m3{display:none}
+.pr-top.pr-mini .pr-mh{display:flex;align-items:center;gap:6px;height:30px}
+.pr-top.pr-mini .pr-mt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:2px}
+.pr-top.pr-mini .pr-m3{display:block;height:38px;margin-top:4px;overflow:hidden}
+.pr-top.pr-mini .pr-bo{display:none}
+.pr-top .pr-bo>b{display:none}
+.pr-mn{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-ex{flex:none;width:44px;height:44px;margin:-7px -4px -7px 0;border-radius:14px;background:#fff!important;display:grid;place-items:center;color:var(--navy)}
+.pr-mt button{min-height:44px;border-radius:12px;background:#fff!important;color:#1c2340!important;font-weight:700;font-size:14px;line-height:1.1;padding:2px 0;white-space:nowrap}
+.pr-mt button small{display:block;font-weight:400;font-size:10.5px}
+.pr-mt button.on{background:var(--navy)!important;color:#fff!important}
+.pr-top.pr-mini .pr-m3 .pr-row{margin:0;display:flex;gap:3px;flex-wrap:nowrap}
+.pr-top.pr-mini .pr-m3 .pr-row button{flex:1 1 auto;min-width:0;padding:0 3px;font-size:11.5px;min-height:38px;border-radius:12px;white-space:nowrap}
+.pr-top.pr-mini .pr-m3 .pr-row button small{display:none}
+.pr-lab{font-size:14px;font-weight:700;line-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-top.pr-mini{padding-left:12px!important;padding-right:12px!important}
+.pr-top.pr-mini .pr-fit{margin-left:0}
+.pr-g{min-height:calc(100vh - 170px)}
+.pr-sg button.on,.pr-ig button.on,.pr-vo button.on{color:#1c2340!important;border-color:#e08a1c;position:relative}
+.pr-sg button.on::after,.pr-ig button.on::after{content:'✓';position:absolute;top:6px;right:8px;background:#e08a1c;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-size:15px;font-weight:800}
+.pr-no{opacity:1!important}
+.pr-no>span,.pr-no>svg:not(.pr-lk),.pr-no .pr-still,.pr-no span[data-prlz]{opacity:.45}
+.pr-sg button,.pr-av button,.pr-ig button,.pr-pl button{position:relative}
+.pr-lk{position:absolute;top:6px;right:6px;z-index:2;width:22px!important;height:22px!important;opacity:1!important}
+.pr-ct button{white-space:nowrap}
+.pr-pl .pr-lk,.pr-av .pr-lk{top:-8px;right:-8px}
+.pr-lock{position:fixed;inset:0;z-index:70;background:#141b4766;display:flex;align-items:center;justify-content:center;padding:18px}
+.pr-lkc{background:#fff;border-radius:24px;padding:18px;width:min(340px,100%);text-align:center;color:#1c2340;max-height:calc(100vh - 36px);overflow:auto}
+.pr-lkpic{position:relative;width:120px;height:120px;margin:0 auto 6px}
+.pr-lkpic .pr-lk{top:auto;bottom:-4px;right:-6px;width:30px!important;height:30px!important}
+.pr-lkp{width:120px;height:120px;border-radius:18px;overflow:hidden}
+.pr-lkp svg{width:100%;height:100%;display:block}
+.pr-lknm{font-weight:700;font-size:16px}.pr-lknm small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.pr-lkt{font-size:24px;font-weight:800;margin:8px 0 2px}.pr-lkt small{display:block;font-size:16px;font-weight:700}
+.pr-lkh{margin:8px 0;font-size:16px;line-height:1.5}.pr-lkh span{font-size:14px;color:var(--mute)}
+.pr-lkn{font-size:14px;font-weight:700;margin-top:4px}
+.pr-lks{font-size:13px;color:var(--mute);margin:8px 0 0}
+.pr-lkl{background:none;border:0;color:var(--navy);text-decoration:underline;font:inherit;font-weight:700;min-height:44px;cursor:pointer}
+.pr-lkok{margin-top:12px;min-height:56px}.pr-lkok small{display:block;font-size:13px;font-weight:400}`;document.head.appendChild(st)}
 
 /* ===== note 24 (2026-12-28): conjugation = ONE form a day, compared across groups 1・2・3 =====
    - order R24 (51 sessions a cycle); progress S.cj24.n = sessions finished (not the date). Train days and day 1: none.
@@ -9361,7 +9477,7 @@ function icApply(){const y=youImg();if(y)app.querySelectorAll('span.face:not(.me
 let ICQ=0;new MutationObserver(()=>{if(ICQ)return;ICQ=1;Promise.resolve().then(()=>{ICQ=0;try{icApply()}catch(e){}})}).observe(app,{childList:true,subtree:true});
 /* making the picture: move and zoom inside a round frame */
 let ICED=null;/* {k, img, x, y, z} */
-function icPick(k){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{ICED={k,im,u,x:0,y:0,z:1};icEditor()};im.onerror=()=>{URL.revokeObjectURL(u);alertBox(L2('Không mở được ảnh này. Vẫn giữ hình cũ.','この しゃしんは ひらけなかった。いまの アイコンの ままだよ。'))};im.src=u};i.click()}
+function icPick(k){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{ICED={k,im,u,x:0,y:0,z:1};icEditor()};im.onerror=()=>{URL.revokeObjectURL(u);alertBox('この しゃしんは ひらけなかった。いまの アイコンの ままだよ。','Không mở được ảnh này. Vẫn giữ hình cũ.')};im.src=u};i.click()}
 function icDraw(cv,size){const e=ICED,ctx=cv.getContext('2d'),im=e.im,s=Math.max(size/im.naturalWidth,size/im.naturalHeight)*e.z,w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.drawImage(im,(size-w)/2+e.x*size,(size-h)/2+e.y*size,w,h)}
 function icEditor(){const ov=document.getElementById('icov')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'icov'}));
  ov.innerHTML=`<div class="icbox"><b>${L2('Di chuyển, phóng to ảnh','うごかす・大きく する')}</b><div class="icfr"><canvas width="280" height="280" id="iccv"></canvas></div><input type="range" min="1" max="4" step="0.01" value="${ICED.z}" id="icz" aria-label="${L2('Phóng to','大きく する')}"><div class="v2row" style="gap:8px;margin-top:10px"><button class="v2b sub half" data-icno>${L2('Thôi','やめる')}</button><button class="v2b half" data-icok>${L2('Chọn ảnh này','これに する')}</button></div></div>`;
@@ -9370,7 +9486,7 @@ function icEditor(){const ov=document.getElementById('icov')||document.body.appe
  document.getElementById('icz').oninput=ev=>{ICED.z=+ev.target.value;icDraw(cv,280)}}
 function icClose(){const ov=document.getElementById('icov');if(ov)ov.remove();if(ICED&&ICED.u)URL.revokeObjectURL(ICED.u);ICED=null}
 function icSave(){const c=document.createElement('canvas');c.width=c.height=256;icDraw(c,256);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length*.75>40000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
- const ic=icGet();ic[ICED.k]=d;ic.t=Date.now();const ok=icPut(ic);icClose();if(!ok){alertBox(L2('Bộ nhớ đầy, chưa lưu được. Vẫn giữ hình cũ.','ほぞんが いっぱいで できなかった。いまの アイコンの ままだよ。'));return}icPush();render()}
+ const ic=icGet();ic[ICED.k]=d;ic.t=Date.now();const ok=icPut(ic);icClose();if(!ok){alertBox('ほぞんが いっぱいで できなかった。いまの アイコンの ままだよ。','Bộ nhớ đầy, chưa lưu được. Vẫn giữ hình cũ.');return}icPush();render()}
 function icReset(k){const ic=icGet();delete ic[k];ic.t=Date.now();icPut(ic);icPush();render()}
 /* a small menu: choose a photo / back to the drawing */
 function icMenu(k){const ov=document.getElementById('icov')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'icov'}));const has=!!icGet()[k];
@@ -9426,7 +9542,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261229193238';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229205118';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
