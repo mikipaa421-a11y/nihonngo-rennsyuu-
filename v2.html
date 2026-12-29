@@ -9916,10 +9916,60 @@ function opVid(st,i){const v=gvOn()[0],sec=v.s;
 /* 29-1: a locked thing makes the plain tap sound (not "wrong"); locked clothes carry aria-disabled, which the sound part skips */
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prit].pr-no[aria-disabled="true"]');if(b)try{sfx('tap')}catch(x){}},true);
 
+/* note 30 (test page only for now): when the day's study is done, tell the person who made the app.
+   Sent: {t,d,day,n} only — t = the login proof (Firebase getIdToken), d = the day (this phone's date), day = how many days are done,
+   n = the new words of that day. Nothing else (no name, mail, wrong answers, recordings, conversations).
+   NTURL is empty for now: while it is empty nothing is sent at all.
+   t is never kept: not on the screen, not in the record, not in the error notes.
+   On the test page the real study never sends; only "しらせを ためす" in おためし sends, and shows the answer as it came.
+   When it goes live: remove the try button with おためし, and NTREAL is true there (it follows the live save name). */
+let NTURL='';
+let NTREAL=PFX==='nihongo-app';
+const NTK=PFX+'-nt',NTSEEN=PFX+'-ntseen';
+const ntGet=()=>{try{return JSON.parse(localStorage.getItem(NTK)||'null')}catch(e){return null}};
+const ntPut=o=>{try{localStorage.setItem(NTK,JSON.stringify(o))}catch(e){}};
+const ntDrop=()=>{try{localStorage.removeItem(NTK)}catch(e){}};
+const ntUser=()=>{try{return typeof FB!=='undefined'&&FB&&FB.auth&&FB.auth.currentUser||null}catch(e){return null}};
+const ntDays=()=>(S.cards||[]).reduce((n,c)=>n+c.length,0)+(S.stamps||[]).length;
+const ntAge=d=>{const a=new Date(d+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((b-a)/864e5)};
+let NTBUSY=0;
+/* one try; the answer is read but never stops anything */
+async function ntPost(q){const u=ntUser();if(!NTURL||!u)return {sent:0};let t='';try{t=await u.getIdToken()}catch(e){return {sent:0}}
+ const ac=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},25000);
+ try{const r=await fetch(NTURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t,d:q.d,day:q.day,n:q.n}),signal:ac?ac.signal:undefined});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}return {sent:1,status:r.status,txt,j}}
+ catch(e){return {sent:1,fail:String(e&&e.name||'error')}}finally{clearTimeout(tm);t=''}}
+async function ntTry(){if(NTBUSY||!NTURL)return;const q=ntGet();if(!q||q.done)return;if(ntAge(q.d)>2){ntDrop();return}if(!ntUser())return;
+ NTBUSY=1;try{const r=await ntPost(q);const j=r.j;if(j&&(j.ok===1||j.ok===true||j.why==='user'||j.why==='date')){q.done=1;ntPut(q)}}catch(e){}finally{NTBUSY=0}}
+/* the last stamp of the day: one note, only when logged in (a day without login is never sent later) */
+function ntDayDone(){try{if(!NTREAL||!ntUser())return;const f=fl();const n=f&&f.words?f.words.length:0;const q={d:today(),day:ntDays(),n,done:0};const o=ntGet();if(o&&o.d===q.d&&o.done)return;ntPut(q);setTimeout(ntTry,0)}catch(e){}}
+{const _p=flStampPress;flStampPress=function(){const was=stampedToday();const r=_p.apply(this,arguments);try{if(!was&&stampedToday())ntDayDone()}catch(e){}return r}}
+addEventListener('online',()=>setTimeout(ntTry,800));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ntTry,1500)});
+setTimeout(ntTry,4000);setTimeout(ntTry,12000);
+/* 30-3: say it plainly, in two places, and once to people who started before */
+const NTTXT=()=>`<div class="small nt30" style="margin-top:8px;line-height:1.5"><div>べんきょうが おわると、この アプリを つくった ひとに しらせが とどくよ。（なんにちめ・ことばの かず だけ）</div><div lang="vi" style="color:var(--mute)">Khi học xong, người làm ứng dụng này sẽ nhận được thông báo (chỉ gồm ngày học thứ mấy và số từ).</div></div>`;
+const ntSeen=()=>{try{localStorage.setItem(NTSEEN,'1')}catch(e){}};
+{const _o=v2open;v2open=function(){_o();try{const st=opSteps(),s=st[Math.min(OPN,st.length-1)];if(s===5&&!app.querySelector('.nt30')){const c=app.querySelector('.v2card');(c||app.querySelector('h2')).insertAdjacentHTML('afterend',NTTXT());ntSeen()}}catch(e){}};V2VIEWS.v2open=v2open}
+{const _s=v2set;v2set=function(){_s();try{const c=[...app.querySelectorAll('.v2card')].find(x=>/きろくを のこす|Giữ tiến độ của bạn/.test((x.querySelector('b')||{}).textContent||''));if(c&&!c.querySelector('.nt30'))c.insertAdjacentHTML('beforeend',NTTXT())}catch(e){}};V2VIEWS.v2set=v2set}
+function ntOnce(){try{if(localStorage.getItem(NTSEEN)||!localStorage.getItem(PFX+'-intro-seen'))return;if(document.getElementById('nt30o'))return;
+ const o=document.createElement('div');o.id='nt30o';o.className='pr-lock';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="pr-lkc" style="max-width:340px">${NTTXT()}<button class="v2b" data-nt30ok style="margin-top:14px">わかった<small lang="vi" style="display:block;font-weight:400;font-size:13px">Đã hiểu</small></button></div>`;document.body.appendChild(o)}catch(e){}}
+{const _h=V2VIEWS.v2home;V2VIEWS.v2home=function(){const r=_h.apply(this,arguments);setTimeout(ntOnce,300);return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nt30ok]');if(!b)return;e.stopPropagation();ntSeen();const o=document.getElementById('nt30o');if(o)o.remove()},true);
+/* 30-4: test page only — "しらせを ためす" sends once now and shows the answer as it came */
+{const _s=v2set;v2set=function(){_s();if(PFX!=='nihongo-test')return;const c=[...app.querySelectorAll('.v2card')].find(x=>/おためし（試す版だけ）/.test(x.textContent));if(!c||c.querySelector('[data-nttry]'))return;
+ c.insertAdjacentHTML('beforeend',`<button class="v2b sub" data-nttry style="margin-top:8px">しらせを ためす<small lang="vi" style="display:block;font-size:13px;font-weight:400">Thử gửi thông báo</small></button><pre id="ntout" class="small" style="white-space:pre-wrap;word-break:break-all;margin:6px 0 0" hidden></pre>`)};V2VIEWS.v2set=v2set}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-nttry]');if(!b)return;e.stopPropagation();const out=document.getElementById('ntout');const say=t=>{if(out){out.hidden=false;out.textContent=t}};
+ if(!NTURL){say('中継の アドレスが まだ ないので、送っていないよ。\nChưa có địa chỉ nên chưa gửi.');return}
+ if(!ntUser()){say('ログインして いないので、送らないよ。\nChưa đăng nhập nên không gửi.');return}
+ b.disabled=true;say('送っています… / Đang gửi…');const f=fl();const r=await ntPost({d:today(),day:ntDays(),n:f&&f.words?f.words.length:0});b.disabled=false;
+ say(r.fail?('送れなかった: '+r.fail):('HTTP '+r.status+'\n'+String(r.txt||'').slice(0,400)))},true);
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261229220340';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229221758';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
