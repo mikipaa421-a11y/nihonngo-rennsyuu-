@@ -9919,11 +9919,11 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 /* note 30 (test page only for now): when the day's study is done, tell the person who made the app.
    Sent: {t,d,day,n} only — t = the login proof (Firebase getIdToken), d = the day (this phone's date), day = how many days are done,
    n = the new words of that day. Nothing else (no name, mail, wrong answers, recordings, conversations).
-   NTURL is empty for now: while it is empty nothing is sent at all.
+   NTURL: the relay the owner set up (2026-12-30). While it is empty nothing is sent at all.
    t is never kept: not on the screen, not in the record, not in the error notes.
    On the test page the real study never sends; only "しらせを ためす" in おためし sends, and shows the answer as it came.
    When it goes live: remove the try button with おためし, and NTREAL is true there (it follows the live save name). */
-let NTURL='';
+let NTURL='https://script.google.com/macros/s/AKfycbyMuMlB90m0eJqdphngZesVDxnyfcIoN7RsYpoJa63-OOKJv4071WDB8UMEpfiGwekUcQ/exec';
 let NTREAL=PFX==='nihongo-app';
 const NTK=PFX+'-nt',NTSEEN=PFX+'-ntseen';
 const ntGet=()=>{try{return JSON.parse(localStorage.getItem(NTK)||'null')}catch(e){return null}};
@@ -9966,10 +9966,29 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-nttr
  b.disabled=true;say('送っています… / Đang gửi…');const f=fl();const r=await ntPost({d:today(),day:ntDays(),n:f&&f.words?f.words.length:0});b.disabled=false;
  say(r.fail?('送れなかった: '+r.fail):('HTTP '+r.status+'\n'+String(r.txt||'').slice(0,400)))},true);
 
+/* note 31 (test page only): a word (or a conjugation form) at the top step (5, the crown) that is answered wrong goes down to 3, not 0.
+   0-4 still go to 0. The next review is tomorrow in both cases. The record keeps its shape; words already at 0 are left as they are.
+   A word that came down from 5 counts as "まだ あやしい" (its log's last mark is "s") until it is right again.
+   "あやしい" and slow answers are as before (they never lower the step). */
+let G31=null;
+{const _g=grade;grade=function(id,ok){const b=S.words[id]?(S.words[id].box||0):0;if(ok||b<5){G31=null;return _g(id,ok)}
+ dayMark('g');const w=S.words[id];w.box=3;w.due=addDays(1);S.words[id]=w;G31={k:id,t:Date.now()};save()}}
+{const _c=cgrade;cgrade=function(key,ok){S.conj=S.conj||{};const b=S.conj[key]?(S.conj[key].box||0):0;if(ok||b<5){G31=null;return _c(key,ok)}
+ dayMark('g');const w=S.conj[key];w.box=3;w.due=addDays(1);S.conj[key]=w;G31={k:'c:'+key,t:Date.now()};save()}}
+{const _q=qlogAdd;qlogAdd=function(key,ok){const r=_q.apply(this,arguments);try{if(!ok&&G31&&G31.k===key&&Date.now()-G31.t<5000){const x=S.qlog[key];if(x){x.lf='s';save()}}}catch(e){}return r}}
+/* the wrong-answer screen: one small line when the word came down from the crown */
+const G31TXT=()=>`<div class="small g31" style="margin:4px 0 2px;font-weight:700;color:var(--navy)">${L2('Từ này bạn đã thuộc hẳn nên chỉ giảm một chút. Mai ôn lại nhé!','かんぺきだった ことばだから、すこしだけ さがったよ。あした もういちど！')}</div>`;
+new MutationObserver(()=>{try{const h=app.querySelector('.fxh[data-fx="ng"]');if(!h||app.querySelector('.g31'))return;let id=null,prev=null,cur=null;
+  if(view==='v2flow'&&typeof FQ!=='undefined'&&FQ&&FQ.ans&&!FQ.ans.ok){const q=fl().q[fl().qi];if(q){id=q.t==='c'?'c:'+q.key:q.w;prev=FQ.prev;cur=q.t==='c'?(S.conj||{})[q.key]:S.words[q.w]}}
+  else if(view==='pop'&&POP&&POPV==null){const a=POP.ans[POP.i]||POP.ans[POP.i-1];const I=POP.ans[POP.i]?POP.i:POP.i-1;if(a&&!a.ok){id=POP.qs[I].w;prev=a.prev;cur=S.words[id]}}
+  if(id&&prev&&(prev.box||0)>=5&&cur&&cur.box===3)h.insertAdjacentHTML('afterend',G31TXT())}catch(e){}}).observe(app,{childList:true});
+/* found while checking 31: 10もん kept the last answer of another question when both were the first question (FQ was not cleared) */
+{const _s=startPrac;startPrac=function(){FQ=null;return _s.apply(this,arguments)}}
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261229221758';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261229222913';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
