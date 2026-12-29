@@ -1,0 +1,8 @@
+const c=require('@sparticuz/chromium');const pp=require('puppeteer-core');const W8=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await pp.launch({executablePath:await c.executablePath(),args:c.args,headless:true});const p=await b.newPage();
+ await p.setViewport({width:390,height:760,deviceScaleFactor:1});await p.goto('http://127.0.0.1:8765/zz_lay.html');await W8(1500);
+ await p.evaluate(()=>X("S.lang='ja';W.filter(w=>w.img).slice(0,30).forEach(w=>{S.learned[w.id]=1});WF={q:'',sc:'all',f:'learned',p:'all',l:'all'};view='v2words';WT='w';render();1"));await W8(300);await p.click('[data-wcard]');await W8(500);
+ console.log(await p.evaluate(async()=>{document.querySelector('[data-fl="later"]').click();X('clearTimeout(FCA.t)');const an=document.getAnimations();const o=[an.length+' anims '+an.map(a=>a.animationName||a.transitionProperty).join(',')];an.forEach(a=>a.pause());
+  for(const t of [.2,.36,.5,.6,.7,.85,.95]){an.forEach(a=>a.currentTime=t*850);await new Promise(r=>requestAnimationFrame(r));const f=document.getElementById('fcfly'),r=f.getBoundingClientRect(),cs=getComputedStyle(f);const top=document.elementFromPoint(r.x+r.width/2,112);o.push(t+' '+[r.x,r.y,r.width,r.height].map(Math.round)+' z'+cs.zIndex+' tf '+cs.transform.slice(0,40)+' hit '+(top?top.tagName+'.'+top.className+' '+(top.closest('#fcfly')?'FLY':''):'')+' bodybg '+getComputedStyle(document.body).backgroundColor+' appbg '+getComputedStyle(app).backgroundColor)}window._an=an;return o.join('\n')}));
+ for(const t of [.15,.36,.5,.6,.7,.9]){await p.evaluate(t=>{window._an.forEach(a=>a.currentTime=t*850)},t);await W8(100);await p.screenshot({path:'/tmp/c24/s28/g_'+Math.round(t*100)+'.png'})}
+ await b.close()})();
