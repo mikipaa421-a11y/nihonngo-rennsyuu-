@@ -10678,10 +10678,199 @@ function bad43(q,w,x){if(x===q.r)return false;
 .h43p img{width:100%;max-width:96px;height:64px;object-fit:contain;background:#fff;border-radius:8px}.h43j{font-size:17px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.h43ok{color:var(--ok)}
 .n43{margin-top:2px;padding-top:2px;border-top:1px dashed #E2C96B;font-size:13px;font-weight:700;line-height:1.3;color:var(--navy)}`;document.head.appendChild(st)}
 
+/* ===== notes 45, 44, 46 (2026-12-30). Test page only. Records: only the new S.anti (46) is added; nothing else changes shape. ===== */
+/* ---------- 45-2: the bigger / farther side on the left; ひだり left, にし left ---------- */
+{const sw=[['mc_chikai','mc_tooi'],['mc_chikaku','mc_tooku'],['mc_migi','mc_hidari'],['mc_higashi','mc_nishi']];
+ H43.forEach(c=>c[2].forEach(p=>{if(sw.some(([a,b])=>p[0]===a&&p[1]===b)){[p[0],p[1]]=[p[1],p[0]];[p[2],p[3]]=[p[3],p[2]]}}))}
+/* ---------- 45-3 / 45-5: pictures that change for the word everywhere (word page, lists, questions) ---------- */
+const IMG45={ys_hikui:'p45_desk_lo',ys_karui:'p45_karui',k_kantan:'p45_kantan',mc_chikai:'p45_chikai',kz_saisho:'p45_saisho',kz_saigo:'p45_saigo',d_mae:'p45_mae',mc_ushiro:'p45_ushiro',
+ s_takai:'p45_takai',s_yasui:'p45_yasui',ys_usui:'p45_usui',ys_komakai:'p45_komakai',d_kiku:'p45_kiku1',d_kirei:'p45_kirei1',k_ochiru:'p45_ochiru1'};
+Object.entries(IMG45).forEach(([id,im])=>{(W_ALL||W).filter(w=>w.id===id).forEach(w=>{w.img=im;delete w.ph})});
+/* ---------- 45-4 / 45-4b: a picture for one word in one pair (both pictures of a pair show the same two things) ---------- */
+const ANTIMG={'s_takai|ys_hikui':{s_takai:'p45_desk_hi',ys_hikui:'p45_desk_lo'},'d_osoi|ys_hayai2':{ys_hayai2:'p45_usagi',d_osoi:'p45_kame'},
+ 'd_kiru|k_nugu':{d_kiru:'p45_kiru',k_nugu:'p45_nugu'},'k_agaru|nr_sagaru':{nr_sagaru:'p45_sagaru'},'mc_yoko|ys_tate':{mc_yoko:'p45_yoko'},'k_suku|nr_komu':{k_suku:'p45_suku1'},
+ 'ys_karui|ys_omoi':{ys_omoi:'p45_omoi',ys_karui:'p45_karui'},'ys_atarashii|ys_furui':{ys_atarashii:'p45_atarashii',ys_furui:'p45_furui'},'ys_akarui|ys_kurai':{ys_akarui:'p45_akarui',ys_kurai:'p45_kurai'},
+ 'mc_chikai|mc_tooi':{mc_tooi:'p45_tooi',mc_chikai:'p45_chikai'},'mc_chikaku|mc_tooku':{mc_tooku:'p45_tooi',mc_chikaku:'p45_chikai'},'k_kantan|k_muzukashii':{k_muzukashii:'p45_muzu',k_kantan:'p45_kantan'},
+ 'ys_benri|ys_fuben':{ys_benri:'p45_benri',ys_fuben:'p45_fuben'},'d_kirei|ys_kitanai':{d_kirei:'p45_kirei2',ys_kitanai:'p45_kitanai'},'ys_shizuka|ys_urusai':{ys_shizuka:'p45_shizuka',ys_urusai:'p45_urusai'}};
+const pk45=(a,b)=>[a,b].sort().join('|');
+const antImg=(a,b,id)=>{const m=ANTIMG[pk45(a,b)];const w=wd(id);return (m&&m[id])||(w&&w.img)||''};
+const picN=(name,cls)=>name?picH({img:name},cls||''):'';
+/* ---------- 45-4c: ten words have one picture for each meaning ---------- */
+const IMG2={s_takai:['p45_takai','p45_desk_hi'],d_osoi:['p20_d_osoi','p45_kame'],d_kirei:['p45_kirei1','p45_kirei2'],d_kiku:['p45_kiku1','p45_kiku2'],k_tsukeru:['p21_tsukeru3','p21_shouyu'],
+ k_kesu:['k_kesu','gk_keshigomu'],k_kaku:['k_kaku','p21_cl_d_e'],d_hairu:['d_hairu','k_ofuro'],k_ochiru:['p45_ochiru1','p45_ochiru2'],d_hiku:['d_hiku','k_kaze']};
+function pics2(w){const p=IMG2[w.id];if(!p)return '';const m=m43(w);
+ return `<div class="i45">${p.map((im,i)=>`<figure class="i45f"><span class="i45n">${'①②'[i]}</span>${picN(im,'i45i')}<figcaption>${esc(m[i]?m[i][1]:'')}</figcaption></figure>`).join('')}</div>`}
+/* the word page, the new-word screen and the back of a card: the two pictures in place of the one */
+function put2(root,w,sel){try{if(!IMG2[w.id]||!root)return;if(root.querySelector('.i45'))return;const im=root.querySelector(sel||'img.bp');if(!im)return;const box=im.closest('.bigpic')||im.parentNode;
+ if(box.classList&&box.classList.contains('v2card')){box.innerHTML=pics2(w);return}box.outerHTML=pics2(w)}catch(e){}}
+{const _d=wDetail;wDetail=function(){_d.apply(this,arguments);const w=wd(WD);if(w)put2(app,w)}}
+{const _n=flNew;flNew=function(){_n.apply(this,arguments);try{const f=fl(),w=wd(f.words[f.qi]);if(w)put2(app,w)}catch(e){}}}
+{const _c=flCard;flCard=function(){_c.apply(this,arguments);try{if(!FC)return;const w=wd(FC.id);const k=app.querySelector('.card3 .f.k');if(w&&k)put2(k,w)}catch(e){}}}
+/* ---------- 45-6 + 46-1: the はんたい tab, with the quiz button on top and a gold star for a pair done twice in a row ---------- */
+function h45Side(id,mean,pair,hasPic){const w=wd(id);const ok=S.learned&&S.learned[id];const im=antImg(pair[0],pair[1],id);
+ return `<div class="h45s" role="button" tabindex="0" data-v2say="${esc(w.k)}" data-id="${w.id}" aria-label="${esc(noParen(w.ja))}">
+ <div class="h45t"><button type="button" class="h45go" data-wd="${w.id}" aria-label="${L2('Mở từ','ことばを みる')}">›</button></div>
+ ${hasPic?`<div class="h45p">${im?picN(im,''):''}</div>`:''}<div class="h45j">${jaH(w)}${ok?` <span class="h43ok" aria-label="${L2('Đã học','ならった')}">✓</span>`:''}</div><div class="small h45v">${esc(mean)}</div></div>`}
+const ANTI=()=>{S.anti=S.anti&&typeof S.anti==='object'?S.anti:{};return S.anti};
+const a46Star=k=>{const r=(S.anti||{})[k];return r&&(r.run||0)>=2};
+wHantai=function(){TAB='w';const c=H43[H43C]||H43[0];
+ app.innerHTML=`${wHead()}<button type="button" class="v2b q46b" data-q46open>${L2('Đố từ trái nghĩa','はんたいの クイズ')}</button>
+ <div class="h43c">${H43.map((x,i)=>`<button type="button" data-h43c="${i}" class="${i===H43C?'on':''}">${esc(L2(x[1],x[0]))}</button>`).join('')}</div>
+ <div class="small mute" style="margin:2px 0 8px">${L2('Bấm vào từ để nghe. Bấm › để mở từ.','おすと おとが でるよ。「›」で ことばの がめんへ。')}</div>
+ ${c[2].filter(([a,b])=>h43ok(a)&&h43ok(b)).map(([a,b,av,bv,lab])=>{const hp=!!(antImg(a,b,a)||antImg(a,b,b));const k=pk45(a,b);return `<div class="v2card h43box">${lab||a46Star(k)?`<div class="h43lab">${lab?esc(lab):''}${a46Star(k)?`<span class="s46" aria-label="${L2('Làm đúng 2 lần liền','2かい つづけて せいかい')}">★</span>`:''}</div>`:''}<div class="h43r">${h45Side(a,av,[a,b],hp)}<div class="h43x" aria-hidden="true">⇔</div>${h45Side(b,bv,[a,b],hp)}</div></div>`}).join('')}${panel(tabs3())}`;
+ if(typeof addFuri==='function')try{addFuri(app)}catch(e){}};
+/* ---------- 44: the day's summary goes with the note at the end of the day ---------- */
+function nt44S(d){try{d=d||today();const dy=(S.days||{})[d]||{};const cnt=f=>W.filter(w=>!RETIRED.has(w.id)&&wfMem(w.id,f)).length;
+ const bad=Object.entries(S.qlog||{}).filter(([k,r])=>!/^c:/.test(k)&&wd(k)&&r&&(r.n||0)>=3&&((r.n||0)-(r.ok||0))>=2&&!wfMem(k,'perfect'))
+  .map(([k,r])=>[noParen(wd(k).ja),(r.n||0)-(r.ok||0),r.n||0]).sort((x,y)=>(y[1]/y[2]-x[1]/x[2])||(y[1]-x[1])).slice(0,10);
+ const ds=Object.keys(S.days||{}).filter(x=>x<d&&ntAge(x)-ntAge(d)<=7&&ntAge(x)-ntAge(d)>=1).sort();const h=ds.map(x=>[x,(S.days[x].n||0),(S.days[x].ok||0)]).filter(r=>r[1]>0);
+ if(typeof NT44FAIL!=='undefined'&&NT44FAIL)throw new Error('test');
+ return {a:dy.n||0,ok:dy.ok||0,lv:[cnt('perfect'),cnt('almost'),cnt('shaky')],bad,h}}catch(e){return null}}
+let NT44FAIL=0;
+/* the note keeps the day's numbers when it is made; a note made before 44 is sent as it is */
+ntDayDone=function(){try{if(!NTREAL||!ntUser())return;const f=fl();const n=f&&f.words?f.words.length:0;const q={d:today(),day:ntDays(),n,done:0};const s=nt44S(q.d);if(s)q.s=s;const o=ntGet();if(o&&o.d===q.d&&o.done)return;ntPut(q);setTimeout(ntTry,0)}catch(e){}};
+ntPost=async function(q,x){const u=ntUser();if(!NTURL||!u)return {sent:0};let t='';try{t=await u.getIdToken()}catch(e){return {sent:0}}
+ const ac=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},25000);
+ const body={d:q.d,day:q.day,n:q.n};if(q.s)body.s=q.s;if(x)body.x=1;
+ try{const r=await fetch(NTURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({t},body)),signal:ac?ac.signal:undefined});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}return {sent:1,status:r.status,txt,j}}
+ catch(e){return {sent:1,fail:String(e&&e.name||'error')}}finally{clearTimeout(tm);t=''}};
+/* what is sent, without t (for the report and the try button) */
+const nt44Body=(q,x)=>{const b={d:q.d,day:q.day,n:q.n};if(q.s)b.s=q.s;if(x)b.x=1;return b};
+/* 44-2: the try button sends x:1 and s, and says if the sheet was written */
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nttry]');if(!b)return;e.stopPropagation();e.stopImmediatePropagation();const out=document.getElementById('ntout');const say=t=>{if(out){out.hidden=false;out.textContent=t}};
+ if(!NTURL){say('中継の アドレスが まだ ないので、送っていないよ。\nChưa có địa chỉ nên chưa gửi.');return}
+ if(!ntUser()){say('ログインして いないので、送らないよ。\nChưa đăng nhập nên không gửi.');return}
+ b.disabled=true;say('送っています… / Đang gửi…');const f=fl();const q={d:today(),day:ntDays(),n:f&&f.words?f.words.length:0};const s=nt44S(q.d);if(s)q.s=s;const r=await ntPost(q,1);b.disabled=false;
+ const j=r.j||{};const sv=j.saved===1||j.saved===true?'\nひょうにも 書けた / Đã ghi vào bảng.':j.saved===0||j.saved===false?'\nひょうは まだ / Chưa ghi vào bảng.':'';
+ say(r.fail?('送れなかった: '+r.fail):('HTTP '+r.status+'\n'+String(r.txt||'').slice(0,400)+sv))},true);
+/* 44-3: the notice says what is sent; people who saw the old one see this one once */
+const NTTXT44=()=>`<div class="small nt30" style="margin-top:8px;line-height:1.5"><div>べんきょうが おわると、この アプリを つくった ひとに しらせが とどくよ。なんにちめ・ことばの かず・こたえた かずと せいかいの かず・よく まちがえる ことばが とどくよ。べんきょうを てつだう ために つかうよ。ろくおんは とどかないよ。</div><div lang="vi" style="color:var(--mute)">Khi học xong, người làm ứng dụng này sẽ nhận được thông báo gồm: ngày học thứ mấy, số từ, số câu trả lời và số câu đúng, những từ hay sai. Thông tin này dùng để giúp bạn học. Bản ghi âm không được gửi.</div></div>`;
+const NTSEEN44=PFX+'-ntseen44';
+ntOnce=function(){try{if(localStorage.getItem(NTSEEN44)||!localStorage.getItem(PFX+'-intro-seen'))return;if(document.getElementById('nt30o'))return;
+ const o=document.createElement('div');o.id='nt30o';o.className='pr-lock';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="pr-lkc" style="max-width:340px;max-height:88vh;overflow:auto">${NTTXT44()}<button class="v2b" data-nt30ok style="margin-top:14px">わかった<small lang="vi" style="display:block;font-weight:400;font-size:13px">Đã hiểu</small></button></div>`;document.body.appendChild(o)}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nt30ok]'))try{localStorage.setItem(NTSEEN44,'1')}catch(x){}},true);
+const nt44Fix=()=>{try{app.querySelectorAll('.nt30').forEach(x=>{x.outerHTML=NTTXT44()})}catch(e){}};
+{const _o=v2open;v2open=function(){_o();nt44Fix();try{if(app.querySelector('.nt30'))localStorage.setItem(NTSEEN44,'1')}catch(e){}};V2VIEWS.v2open=v2open}
+{const _s=v2set;v2set=function(){_s();nt44Fix()};V2VIEWS.v2set=v2set}
+/* ---------- 46: はんたいの クイズ ---------- */
+let Q46=null,Q46SET={mode:'c',scope:'l'};
+const p46All=()=>{const o=[];H43.forEach((c,ci)=>c[2].forEach(p=>{if(h43ok(p[0])&&h43ok(p[1]))o.push({a:p[0],b:p[1],av:p[2],bv:p[3],lab:p[4],ci,k:pk45(p[0],p[1])})}));return o};
+const p46Learned=()=>p46All().filter(p=>S.learned&&S.learned[p.a]&&S.learned[p.b]);
+/* the other opposites a word has: with the same meaning (never a wrong choice), or another meaning (one of them is a wrong choice) */
+const X46={f_atsui:['tk_suzushii'],f_samui:['tk_atatakai'],tk_suzushii:['f_atsui'],tk_atatakai:['f_samui'],k_muzukashii:['d_yasashii'],s_ookii:['ys_chiisana'],s_chiisai:['ys_ookina'],ys_ookina:['s_chiisai'],ys_chiisana:['s_ookii'],
+ ys_hayai2:['kz_hayai'],kz_hayai:['ys_hayai2'],hi_otoko:['hi_dansei'],hi_onna:['hi_josei'],hi_dansei:['hi_otoko'],hi_josei:['hi_onna'],ys_ii:['c_oishii'],k_hajimaru:['k_hajimeru'],k_owaru:['k_yameru']};
+function q46Make(p,dir){const [s,t,sv,tv]=dir?[p.b,p.a,p.bv,p.av]:[p.a,p.b,p.av,p.bv];const sw=wd(s),tw=wd(t);const all=p46All();
+ const same=new Set([s,t]);const other=[];all.forEach(q=>{if(q.k===p.k)return;let m=null,o=null;if(q.a===s){m=q.av;o=q.b}else if(q.b===s){m=q.bv;o=q.a}if(!o)return;if(m===sv)same.add(o);else other.push(o)});
+ (X46[s]||[]).forEach(x=>same.add(x));(X46[t]||[]).forEach(x=>same.add(x));
+ const bad=x=>same.has(x)||!wd(x)||yomi(wd(x))===yomi(tw)||yomi(wd(x))===yomi(sw);
+ const pool=(f)=>shuffle([...new Set(all.flatMap(q=>[q.a,q.b]))].filter(x=>!bad(x)&&f(wd(x),all.find(q=>q.a===x||q.b===x))));
+ const ch=[];const ot=other.filter(x=>!bad(x));if(ot.length)ch.push(shuffle(ot)[0]);
+ for(const f of [(w,q)=>q.ci===p.ci&&w.p===tw.p,(w,q)=>q.ci===p.ci,(w,q)=>w.p===tw.p,()=>true])for(const x of pool(f)){if(ch.length>=3)break;if(!ch.includes(x))ch.push(x)}
+ return {k:p.k,s,t,sv,tv,lab:p.lab,ci:p.ci,ot:ch.filter(x=>other.includes(x)),c:shuffle([t,...ch.slice(0,3)]),pair:[p.a,p.b]}}
+function q46Start(){const pl=Q46SET.scope==='l'&&p46Learned().length>=4?p46Learned():p46All();const A=S.anti||{};
+ const w8=p=>{const r=A[p.k];return r&&r.last==='ng'?0:r&&(r.ng||0)>(r.ok||0)?1:2};
+ const ps=shuffle(pl).sort((x,y)=>w8(x)-w8(y)).slice(0,10);Q46={mode:Q46SET.mode,qs:shuffle(ps).map(p=>q46Make(p,Math.random()<.5?0:1)),i:0,res:[],again:{},ans:null,hint:0,tries:0};view='v2words';q46Show()}
+function q46Prompt(q){const w=wd(q.s);const im=antImg(q.pair[0],q.pair[1],q.s);
+ return `<div class="v2card q46p">${q.lab?`<div class="h43lab">${esc(q.lab)}</div>`:''}${im?`<div class="q46i">${picN(im,'')}</div>`:''}<div class="v2row" style="justify-content:center;gap:10px"><b style="font-size:34px">${jaH(w)}</b>${spkB(w.k,w.id)}</div><div style="font-size:18px;font-weight:700">${esc(q.sv)}</div></div>
+ <div class="q46q">${L2('Từ trái nghĩa là gì?','はんたいの ことばは？')}</div>`}
+const kana46=t=>String(t||'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const norm46=t=>kana46(String(t||'').trim().replace(/[\s　。．.、]/g,''));
+const answers46=w=>{const o=new Set([norm46(yomi(w)),norm46(noParen(w.ja))]);const m=String(w.ja).match(/（([^）]*)）/);if(m)o.add(norm46(m[1]));if(HOMO[w.id])o.add(norm46(HOMO[w.id]));return o};
+const DK46={'が':'か','ぎ':'き','ぐ':'く','げ':'け','ご':'こ','ざ':'さ','じ':'し','ず':'す','ぜ':'せ','ぞ':'そ','だ':'た','ぢ':'ち','づ':'つ','で':'て','ど':'と','ば':'は','び':'ひ','ぶ':'ふ','べ':'へ','ぼ':'ほ','ぱ':'は','ぴ':'ひ','ぷ':'ふ','ぺ':'へ','ぽ':'ほ','ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ'};
+const flat46=t=>[...t].map(c=>DK46[c]||c).join('');
+function near46(a,b){if(!a||!b)return false;if(flat46(a)===flat46(b))return true;if(Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d===1}const [s,l]=a.length<b.length?[a,b]:[b,a];for(let i=0;i<l.length;i++)if(l.slice(0,i)+l.slice(i+1)===s)return true;return false}
+function q46Show(){const Q=Q46;if(!Q)return;if(Q.i>=Q.qs.length){q46End();return}const q=Q.qs[Q.i];const n=Q.qs.length;
+ const top=`<div class="topq"><button class="icb" data-q46x aria-label="${L2('Dừng','やめる')}">${IC.back}</button>${segBar(Q.i,n)}<span style="width:8px"></span></div>`;
+ if(!Q.ans){
+  if(Q.mode==='c'){app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="chs">${q.c.map(x=>`<button data-q46a="${x}">${jaH(wd(x))}</button>`).join('')}</div>`)}`}
+  else{const tw=wd(q.t);const hint=Q.hint>=2?`<div class="q46h">${L2('Gợi ý','ヒント')}：${esc(yomi(tw)[0])}${'□'.repeat(Math.max(0,yomi(tw).length-1))}（${yomi(tw).length}${L2(' chữ','もじ')}）</div>`:Q.hint===1?`<div class="q46h">${L2('Gợi ý','ヒント')}：${esc(yomi(tw)[0])}…</div>`:'';
+   app.innerHTML=`${top}${q46Prompt(q)}<div class="q46in"><input id="q46t" type="text" inputmode="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${L2('Gõ bằng hiragana','ひらがなで かく')}">${Q.close?`<div class="q46c">${L2('Gần đúng! Viết lại nhé.','おしい！ もう いちど かいてね。')}</div>`:''}${hint}
+   <div class="v2row q46k"><button class="v2b sub" data-q46hint>${L2('Gợi ý','ヒント')}</button><button class="v2b sub" data-q46dk>${L2('Không biết','わからない')}</button><button class="v2b" data-q46go>${L2('Trả lời','こたえる')}</button></div></div>`;
+   const i=document.getElementById('q46t');let comp=false;i.addEventListener('compositionstart',()=>comp=true);i.addEventListener('compositionend',()=>{comp=false});
+   i.addEventListener('keydown',e=>{if(e.key==='Enter'){if(comp||e.isComposing||e.keyCode===229)return;e.preventDefault();q46Type(i.value)}});if(Q.keep!=null){i.value=Q.keep;Q.keep=null}setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){}},50)}
+  if(typeof addFuri==='function')try{addFuri(app)}catch(e){}return}
+ const a=Q.ans,sw=wd(q.s),tw=wd(q.t);const [L,Rr]=q.pair[0]===q.s?[[sw,q.sv],[tw,q.tv]]:[[tw,q.tv],[sw,q.sv]];
+ const both=`<div class="v2card q46r"><div class="h43r">${[L,Rr].map(([w,m])=>`<div class="q46rs">${antImg(q.pair[0],q.pair[1],w.id)?`<div class="h45p">${picN(antImg(q.pair[0],q.pair[1],w.id),'')}</div>`:''}<div class="v2row" style="justify-content:center;gap:4px"><b style="font-size:20px">${jaH(w)}</b>${spkB(w.k,w.id)}</div><div class="small">${esc(m)}</div></div>`).join('<div class="h43x" aria-hidden="true">⇔</div>')}</div>
+ <div class="q46line">${esc(noParen(L[0].ja))}（${esc(L[1])}） ⇔ ${esc(noParen(Rr[0].ja))}（${esc(Rr[1])}）</div></div>`;
+ let why='';if(!a.ok&&a.v&&wd(a.v)){const cw=wd(a.v);const cn=noParen(cw.ja),sn=noParen(sw.ja),tn=noParen(tw.ja);
+  if(q.ot.includes(a.v)){const op=p46All().find(p=>p.k!==q.k&&((p.a===q.s&&p.b===a.v)||(p.b===q.s&&p.a===a.v)));const om=op?(op.a===q.s?op.av:op.bv):'';const lb=op&&op.lab?op.lab.replace(/（.*$/,''):'';
+   why=L2(`「${cn}」trái nghĩa với「${sn}」${lb?'về '+(op.lab.match(/（(.*)）/)||[0,lb])[1]+' ':''}(${om}). Ở đây là ${q.lab?(q.lab.match(/（(.*)）/)||[0,''])[1]+' ':''}(${q.sv}) nên là「${tn}」.`,`「${cn}」は ${lb?lb+'（'+om+'）':om}の「${sn}」の はんたい。ここは ${q.lab?q.lab.replace(/（.*$/,'')+'（'+q.sv+'）':q.sv}だから「${tn}」。`)}
+  else{const cp=p46All().find(p=>p.a===a.v||p.b===a.v);const co=cp?wd(cp.a===a.v?cp.b:cp.a):null;const cm=cp?(cp.a===a.v?cp.av:cp.bv):cw.vi;
+   why=co?L2(`Trái nghĩa của「${cn}」(${cm}) là「${noParen(co.ja)}」. Trái nghĩa của「${sn}」(${q.sv}) là「${tn}」.`,`「${cn}」（${cm}）の はんたいは「${noParen(co.ja)}」。「${sn}」（${q.sv}）の はんたいは「${tn}」。`):L2(`Trái nghĩa của「${sn}」(${q.sv}) là「${tn}」.`,`「${sn}」（${q.sv}）の はんたいは「${tn}」。`)}}
+ else if(!a.ok)why=L2(`Trái nghĩa của「${noParen(sw.ja)}」(${q.sv}) là「${noParen(tw.ja)}」.`,`「${noParen(sw.ja)}」（${q.sv}）の はんたいは「${noParen(tw.ja)}」。`);
+ app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="scroll">${a.ok?`<div class="fxh" style="color:var(--ok);font-size:24px;font-weight:800;display:flex;gap:6px;align-items:center">${IC.chk.replace('<svg','<svg width="26" height="26"')} ${L2('Đúng rồi!','せいかい！')}</div>`:`<div class="fxh" style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>${why?`<div class="small q46w">${esc(why)}</div>`:''}`}${both}</div><div style="margin-top:10px"><button class="v2b" data-q46n>${L2('Tiếp','つぎへ')}</button></div>`)}`;
+ if(typeof addFuri==='function')try{addFuri(app)}catch(e){}}
+function q46Mark(q,ok,v){const Q=Q46;Q.ans={ok,v};const r=ANTI()[q.k]||{ok:0,ng:0,run:0,last:''};if(ok){r.ok++;r.run=(r.run||0)+1}else{r.ng++;r.run=0}r.last=ok?'ok':'ng';r.at=Date.now();S.anti[q.k]=r;save();
+ if(!Q.again[q.k]&&!q.re){Q.res.push({q,ok})}else if(q.re){const x=Q.res.find(z=>z.q.k===q.k);if(x)x.re=ok}
+ if(!ok&&!q.re&&!Q.again[q.k]){Q.again[q.k]=1;Q.qs.push(Object.assign({},q,{re:1,c:shuffle([...q.c])}))}
+ try{sfx(ok?'ok':'ng')}catch(e){}q46Show()}
+function q46Type(v){const Q=Q46,q=Q.qs[Q.i];const tw=wd(q.t);const x=norm46(v);if(!x)return;const ok=answers46(tw);if(ok.has(x)){q46Mark(q,true,q.t);return}
+ if([...ok].some(y=>near46(x,y))&&!Q.closeUsed){Q.close=1;Q.closeUsed=1;Q.keep=v;q46Show();return}q46Mark(q,false,null)}
+function q46End(){const Q=Q46;const n=Q.res.length,ok=Q.res.filter(r=>r.ok).length;const ng=Q.res.filter(r=>!r.ok);
+ app.innerHTML=`<div class="topq"><button class="icb" data-q46x aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><b>${L2('Đố từ trái nghĩa','はんたいの クイズ')}</b></div>
+ <div class="v2card" style="text-align:center"><div style="font-size:28px;font-weight:800">${L2(`Đúng ${ok}/${n} câu`,`${n}もん ちゅう ${ok}もん せいかい`)}</div></div>
+ ${ng.length?`<div class="small" style="font-weight:700;margin:8px 0 4px">${L2('Các cặp đã sai','まちがえた くみ')}</div>${ng.map(({q})=>`<div class="v2card v2row q46e">${[q.pair[0],q.pair[1]].map(id=>{const w=wd(id);return `<button class="q46eb" data-v2say="${esc(w.k)}" data-id="${w.id}">${jaH(w)}</button>`}).join('<span aria-hidden="true">⇔</span>')}</div>`).join('')}`:''}
+ ${panel(`<div class="v2row"><button class="v2b sub half" data-q46x>${L2('Kết thúc','おわる')}</button><button class="v2b half" data-q46again>${L2('Làm lại','もう いちど')}</button></div>`)}`;
+ if(typeof addFuri==='function')try{addFuri(app)}catch(e){}}
+function q46Sheet(){document.querySelectorAll('.q46s').forEach(x=>x.remove());const nl=p46Learned().length,few=nl<4;const sc=few?'a':Q46SET.scope;
+ const d=document.createElement('div');d.className='pr-lock q46s';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="q46sh"><b style="font-size:18px">${L2('Đố từ trái nghĩa','はんたいの クイズ')}</b>
+ <div class="pill2" style="margin:10px 0">${[['c',L2('Chọn','えらぶ')],['t',L2('Gõ','うつ')]].map(([k,l])=>`<button data-q46m="${k}" class="${Q46SET.mode===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="pill2" style="margin:0 0 6px">${[['l',L2(`Chỉ từ đã học (${nl} cặp)`,`ならった ことばだけ（${nl}くみ）`),few],['a',L2(`Tất cả (${p46All().length} cặp)`,`ぜんぶ（${p46All().length}くみ）`)]].map(([k,l,dis])=>`<button data-q46sc="${k}" class="${sc===k?'on':''}" ${dis?'disabled':''}>${l}</button>`).join('')}</div>
+ ${few?`<div class="small mute">${L2('Chưa đủ 4 cặp có cả hai từ đã học, nên chọn tất cả.','りょうほう ならった くみが 4つより すくないので、ぜんぶに したよ。')}</div>`:''}
+ <div class="v2row" style="margin-top:12px"><button class="v2b sub half" data-q46close>${L2('Đóng','とじる')}</button><button class="v2b half" data-q46start>${L2('Bắt đầu','はじめる')}</button></div></div>`;
+ d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});document.body.appendChild(d)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-q46open],[data-q46m],[data-q46sc],[data-q46close],[data-q46start],[data-q46a],[data-q46n],[data-q46x],[data-q46again],[data-q46hint],[data-q46dk],[data-q46go]');if(!b)return;e.stopPropagation();e.preventDefault();const d=b.dataset;
+ if(d.q46open!==undefined){q46Sheet();return}
+ if(d.q46m){Q46SET.mode=d.q46m;q46Sheet();return}
+ if(d.q46sc){if(!b.disabled){Q46SET.scope=d.q46sc;q46Sheet()}return}
+ if(d.q46close!==undefined){document.querySelectorAll('.q46s').forEach(x=>x.remove());return}
+ if(d.q46start!==undefined){if(p46Learned().length<4)Q46SET.scope='a';document.querySelectorAll('.q46s').forEach(x=>x.remove());q46Start();scrollTo(0,0);return}
+ if(d.q46x!==undefined){Q46=null;WD=null;WT='h';view='v2words';v2words();scrollTo(0,0);return}
+ if(d.q46again!==undefined){q46Start();scrollTo(0,0);return}
+ if(!Q46)return;const q=Q46.qs[Q46.i];
+ if(d.q46a&&!Q46.ans){q46Mark(q,d.q46a===q.t,d.q46a);return}
+ if(d.q46n!==undefined){Q46.i++;Q46.ans=null;Q46.hint=0;Q46.close=0;Q46.closeUsed=0;q46Show();scrollTo(0,0);return}
+ if(d.q46hint!==undefined){const i=document.getElementById('q46t');Q46.keep=i?i.value:null;Q46.hint=Math.min(2,Q46.hint+1);q46Show();return}
+ if(d.q46dk!==undefined){q46Mark(q,false,null);return}
+ if(d.q46go!==undefined){const i=document.getElementById('q46t');if(i)q46Type(i.value);return}},true);
+/* a quiz left in the middle is not kept: any other view drops it */
+{const _v=v2words;v2words=function(){if(Q46&&!WD&&WT==='h'){TAB='w';q46Show();return}return _v()};V2VIEWS.v2words=v2words}
+document.addEventListener('click',e=>{if(Q46&&e.target.closest&&e.target.closest('[data-tab],[data-wt]'))Q46=null},true);
+/* 46-4: S.anti goes with the record; two phones: for each pair the newer one */
+{const _m=mergeS;mergeS=function(L,R){const o=_m(L,R);const a=(L||{}).anti,b=(R||{}).anti;if(a||b){o.anti=mapPick(a||{},b||{},(x,y)=>((y&&y.at)||0)>((x&&x.at)||0)?y:x)}return o}}
+/* ---------- CSS ---------- */
+{const st=document.createElement('style');st.textContent=`
+.i45{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.i45f{position:relative;margin:0;background:#fff;border-radius:14px;padding:6px 4px 4px;border:1px solid #E3E9F2;min-width:0}
+.i45n{position:absolute;left:6px;top:2px;font-size:26px;font-weight:800;line-height:1;color:var(--navy);background:#ffffffd0;border-radius:8px;padding:0 2px}.i45i,.i45f img{width:100%;height:auto;aspect-ratio:5/4;object-fit:contain;display:block}
+.i45f figcaption{font-weight:800;font-size:17px;margin-top:2px}
+.h45s{background:#F6F8FB;border-radius:14px;padding:0 6px 8px;text-align:center;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:2px}.h45s.play{outline:2px solid var(--acc)}
+.h45t{display:flex;justify-content:flex-end;height:44px;margin:0 -6px}.h45go{position:relative;width:44px;height:44px;min-height:44px;padding:0;border:none;border-radius:0 14px 0 12px;background:#fff;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1}
+.h45p{height:78px;display:flex;align-items:center;justify-content:center}.h45p img{max-width:100%;max-height:78px;object-fit:contain;background:#fff;border-radius:8px}
+.h45j{font-size:17px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;margin-top:auto}.h45v{min-height:1.3em}
+.h43lab{display:flex;justify-content:space-between;align-items:center}.s46{color:#e7b52c;font-size:18px;margin-left:auto}
+.q46b{margin:2px 0 10px;min-height:52px;font-size:18px}
+.q46sh{background:#fff;border-radius:20px 20px 0 0;position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.q46s{align-items:flex-end;padding:0}.q46s .pill2 button:disabled{opacity:.45}
+.q46p{text-align:center;padding:10px 12px}.q46i img{max-width:100%;max-height:110px;object-fit:contain}.q46q{font-weight:800;font-size:18px;text-align:center;margin:6px 0}
+.q46in input{width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;border:2px solid var(--line);padding:0 14px;font-size:22px;background:#fff}
+.q46k{gap:6px;margin-top:8px}.q46k .v2b{flex:1;min-width:0;padding:0 6px;font-size:16px}.q46c{color:#b06a00;font-weight:800;margin-top:4px}.q46h{margin-top:4px;font-weight:700}
+.q46r{padding:8px}.q46rs{background:#F6F8FB;border-radius:14px;padding:6px;text-align:center;min-width:0}.q46line{text-align:center;font-weight:800;margin-top:6px;font-size:15px}.q46w{margin:4px 0}
+.q46e{justify-content:center;gap:10px;padding:8px}.q46eb{background:#fff;border:2px solid var(--line);border-radius:14px;min-height:44px;padding:0 12px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}`;document.head.appendChild(st)}
+/* 45 check 3: a picture question never has the opposite word as another choice (the two pictures of a pair show the same things) */
+const opp45=id=>{const o=new Set();H43.forEach(c=>c[2].forEach(p=>{if(p[0]===id)o.add(p[1]);if(p[1]===id)o.add(p[0])}));return o};
+{const _f=fixChoices;fixChoices=function(q){q=_f(q);try{if(!q||q.t!=='w'||q.k!=='pic'||!q.w||!Array.isArray(q.c))return q;const w=wd(q.w);const O=opp45(q.w);if(!O.size)return q;
+ const isO=x=>x!==q.r&&wByK43(x).some(o=>O.has(o.id));if(!q.c.some(isO))return q;const n=q.c.length;const keep=q.c.filter(x=>!isO(x));
+ for(const x of realOthers(w,12,keep).map(noParen)){if(keep.length>=n)break;if(!keep.includes(x)&&!isO(x)&&!bad43(q,w,x)&&(!hasKanji(x)||hasKanji(q.r)))keep.push(x)}
+ return {...q,c:shuffle(keep),tr:(q.tr||[]).filter(x=>keep.includes(x))}}catch(e){return q}}}
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230115542';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230122418';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
