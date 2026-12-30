@@ -1,0 +1,7 @@
+const c=require('@sparticuz/chromium');const pp=require('puppeteer-core');const fs=require('fs');const W8=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{fs.writeFileSync('/home/user/nihongo/zz_lay.html',fs.readFileSync('/home/user/nihongo/v2.html','utf8').replace('render();addFuri(document.body);\n}','window.NOINTRO=1;window.TQOFF=1;window.X=c=>eval(c);render();addFuri(document.body);\n}'));
+ const b=await pp.launch({executablePath:await c.executablePath(),args:c.args,headless:true});const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+ await p.goto('http://127.0.0.1:8765/zz_lay.html?test=1');await p.evaluate(()=>localStorage.clear());await p.reload();await W8(1500);
+ await p.evaluate(()=>X(`S.lang='ja';save();(()=>{const s=c24st();s.n=1;s.cur=null;s.seen=1;const P=c24cur();P.i=P.sc.indexOf('q0');S.flow={d:today(),i:0,steps:['conj','stamp'],q:[],qi:0,st:{},words:[],conv:KWC[0].id,c24:1};view='v2flow';render();return 1})()`));await W8(200);
+ await p.evaluate(()=>{document.querySelectorAll('.pr-gift,.pr-ask,.pr-lock').forEach(z=>z.remove());const r=X('c24cur().qs[0].r');const bs=[...document.querySelectorAll('[data-c24="pick"]')];const w=bs.find(x=>x.dataset.v!==r&&!x.dataset.v.endsWith(r));w&&w.click()});await W8(400);
+ await p.evaluate(()=>document.querySelectorAll('.pr-gift,.pr-ask,.pr-lock').forEach(z=>z.remove()));await p.screenshot({path:'/tmp/c24/s37/wrong.png'});await b.close()})();
