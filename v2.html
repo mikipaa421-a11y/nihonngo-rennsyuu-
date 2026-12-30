@@ -10525,10 +10525,163 @@ new MutationObserver(()=>{try{w41Order()}catch(e){}}).observe(app,{childList:tru
 /* 42-3: a choice written with （ ） in Q (かぜ（風）) shows as かぜ; find its written reason by the shown word */
 {const _r=w38Reason;w38Reason=function(q,o,I){I=I||w38Info(q);if(!I.hand[o]&&!(q.why&&q.why[o])){const k=Object.keys(I.hand||{}).find(k=>k!==o&&noParen(k)===o);if(k)return I.hand[k];const k2=Object.keys(q.why||{}).find(k=>k!==o&&noParen(k)===o);if(k2)return q.why[k2]}return _r(q,o,I)}}
 
+/* ===== note 43 (2026-12-30, rewritten 43): ①② meanings (MULTI), おなじ おとの ことば with examples (HEXTRA),
+   the はんたい tab, the はんたい line, notes on meaning ② / other words in questions, the たかい picture.
+   Display only: no saved data, no word ids, no day plans are changed. ===== */
+/* 43-1: 18 words get ①② (same shape as MULTI: [ja use, vi use, example, example in vi]) */
+Object.assign(MULTI,{
+ s_takai:[['ねだんが たかい','đắt','1まんえん？ たかい！','10.000 yên? Đắt quá!'],['うえに ながい（やま・たてもの・せ）','cao','あの やまは たかい。','Núi kia cao.']],
+ d_kirei:[['うつくしい','đẹp','はなが きれい。','Hoa đẹp.'],['よごれて いない','sạch','へやが きれいに なった。','Phòng đã sạch rồi.']],
+ d_kiku:[['みみで きく','nghe','おんがくを きく。','Nghe nhạc.'],['しつもんする','hỏi','えきの ひとに みちを きく。','Hỏi đường nhân viên nhà ga.']],
+ d_osoi:[['じかんが おそい','muộn','もう おそいから かえろう。','Muộn rồi, về thôi.'],['スピードが おそい','chậm','この でんしゃは おそい。','Tàu này chậm.']],
+ k_dekiru:[['する ことが できる','có thể, làm được','にほんごが すこし できる。','Biết một chút tiếng Nhật.'],['つくり おわる・あたらしく ある','xong, mới có','ごはんが できたよ。','Cơm nấu xong rồi.']],
+ k_tsukeru:[['でんき・テレビを','bật','くらいから でんきを つけるね。','Tối nên bật đèn nhé.'],['ものに くっつける','chấm, gắn','すしに しょうゆを つける。','Chấm sushi vào nước tương.']],
+ k_kesu:[['でんき・テレビを','tắt','ねる まえに でんきを けす。','Tắt đèn trước khi ngủ.'],['じを','xóa, tẩy','けしゴムで じを けす。','Tẩy chữ bằng cục tẩy.']],
+ k_kaku:[['じを（書く）','viết','なまえを かく。','Viết tên.'],['えを（描く）','vẽ','ねこの えを かく。','Vẽ tranh con mèo.']],
+ d_hairu:[['なかに いく','vào','カフェに はいる。','Vào quán cà phê.'],['おふろに','tắm (bồn)','おふろに はいる。','Tắm bồn.']],
+ d_mae:[['ばしょ','phía trước','えきの まえで まつ。','Đợi trước ga.'],['じかん','trước khi, trước','ねる まえに はを みがく。','Đánh răng trước khi ngủ.']],
+ kz_ato:[['つぎの じかん','sau, lát nữa','あとで でんわするね。','Lát nữa gọi nhé.'],['のこり','còn (… nữa)','あと 5ふんで つく。','Còn 5 phút nữa là đến.']],
+ d_yobu:[['こえを だして よぶ','gọi (người)','てんいんさんを よぶ。','Gọi nhân viên.'],['しょうたいする','mời','ともだちを うちに よぶ。','Mời bạn đến nhà.']],
+ d_motsu:[['てで もつ','cầm, mang','にもつを もつ。','Cầm hành lý.'],['じぶんの ものが ある','có (sở hữu)','ポイントカードを もって いる。','Có thẻ tích điểm.']],
+ k_ochiru:[['うえから したに','rơi','きの はが おちる。','Lá cây rơi.'],['しけんに','trượt (kỳ thi)','しけんに おちた。','Trượt kỳ thi rồi.']],
+ k_suru:[['やる','làm','しゅくだいを する。','Làm bài tập.'],['てぶくろ・ネクタイを','đeo','さむいから てぶくろを する。','Trời lạnh nên đeo găng tay.']],
+ ys_akarui:[['ひかりが ある','sáng','この へやは あかるい。','Phòng này sáng.'],['げんきな ひと','vui vẻ, hoạt bát','グエンさんは あかるい ひと です。','Nguyễn là người vui vẻ.']],
+ ys_tsumetai:[['さわると つめたい','lạnh (khi chạm)','つめたい みずを のむ。','Uống nước lạnh.'],['やさしく ない','lạnh lùng','つめたい ひと。','Người lạnh lùng.']],
+ ys_yowai:[['ちからが ない','yếu','かぜが よわい。','Gió yếu.'],['おさけなどに','uống kém, không chịu được','わたしは おさけに よわい。','Tôi uống rượu kém.']]});
+if(MULTI.k_kakeru&&!MULTI.k_kakeru.some(u=>u[0]==='かぎを'))MULTI.k_kakeru.push(['かぎを','khóa (chìa)','ドアに かぎを かける。','Khóa cửa.']);
+/* 43-2: other words with the same sound, now with an example (17 rows; d_hiku 引く and k_haru 春 stay as they are) */
+Object.assign(HOMO,{d_yasashii:'優しい',k_iru:'居る',d_tomaru:'泊まる',d_naku:'泣く',k_naru:'成る',kh_kikai:'機会',nr_tsuku:'着く'});
+Object.assign(HEXTRA,{
+ c_hashi:[['橋','cây cầu','かわの はしを わたる。','Đi qua cây cầu trên sông.']],
+ d_ame:[['飴','kẹo','あめを ひとつ たべる。','Ăn một viên kẹo.']],
+ d_kiru:[['切る','cắt','はさみで かみを きる。','Cắt giấy bằng kéo.']],
+ d_kaeru:[['変える','đổi, thay đổi','やくそくの じかんを かえる。','Đổi giờ hẹn.']],
+ d_au:[['合う','vừa, hợp','この くつは サイズが あう。','Đôi giày này vừa cỡ.']],
+ d_kau:[['飼う','nuôi (chó, mèo)','いぬを かう。','Nuôi chó.']],
+ f_atsui:[['熱い','nóng (khi chạm)','この おちゃは あつい。','Trà này nóng.'],['厚い','dày','この ほんは あつい。','Quyển sách này dày.']],
+ s_fuku:[['拭く','lau','テーブルを ふく。','Lau bàn.'],['吹く','thổi (gió)','かぜが ふく。','Gió thổi.']],
+ d_yasashii:[['易しい','dễ','この もんだいは やさしい。','Câu hỏi này dễ.']],
+ k_iru:[['要る','cần','とっきゅうけんが いる。','Cần vé tốc hành.']],
+ d_tomaru:[['止まる','dừng lại','でんしゃが えきに とまる。','Tàu dừng ở ga.']],
+ d_naku:[['鳴く','kêu, hót (con vật)','あさ、とりが なく。','Buổi sáng chim hót.']],
+ k_naru:[['鳴る','kêu, reo','でんわが なる。','Điện thoại reo.']],
+ kh_kikai:[['機械','máy móc','この きかいで しょっけんを かう。','Mua phiếu ăn bằng máy này.']],
+ nr_tsuku:[['点く','bật sáng','へやの でんきが つく。','Đèn trong phòng bật sáng.']]});
+const H43X={'付く':'dính, có thêm'};
+/* the meanings of a word that are real meanings (a ※ line says "this is another word" and is not a meaning) */
+const m43=w=>(MULTI[w.id]||[]).filter(u=>!/^※/.test(u[0]));
+const viBig=w=>{const m=m43(w);return m.length>1?m.map((u,i)=>'①②③④⑤'[i]+' '+esc(u[1])).join(' '):esc(w.vi)};
+const viShort=w=>{const m=m43(w);return m.length>1?m.slice(0,2).map((u,i)=>'①②'[i]+' '+esc(u[1])).join(' '):esc(w.vi)};
+/* ①② under the big meaning: each use with its example and a sound button; ※ lines stay as a note */
+multiNote=function(w,skip){const m=w&&MULTI[w.id];if(!m)return '';const seen=new Set(skip||[]);let n=0;
+ return `<div class="m43">${m.map(u=>{const note=/^※/.test(u[0]);const ex=seen.has(nm(u[2]))?'':u[2];seen.add(nm(u[2]));const num=note?'':'①②③④⑤'[n++]+' ';
+  return `<div class="m43i${note?' m43n':''}"><div class="m43h">${num}<b>${esc(L2(u[1],u[0]))}</b>${vi2()?'':` <span class="mute">${esc(u[1])}</span>`}</div>${ex?`<div class="v2row m43e"><div style="flex:1;min-width:0">${esc(nm(ex))}<div class="small mute">${esc(nm(u[3]))}</div></div>${spkB(ex)}</div>`:''}</div>`}).join('')}</div>`};
+/* おなじ おとの ことば: one per line 漢字（ふりがな）＝ meaning, the next line an example with its sound */
+homoNote=function(w,full){if(!w)return '';const r=yomi(w);const items=[];
+ H20_ALL().forEach(o=>{if(!h20Same(w,o)||RETIRED.has(o.id))return;if(!HOMO[o.id]&&!HOMO[w.id]&&o.vi===w.vi)return;
+  const lab=HOMO[o.id]?homoRb(HOMO[o.id],r):esc(noParen(o.ja));const q0=Q.find(q=>q.w===o.id);
+  const ex=q0?q0.s.replace('＿＿＿',noParen(q0.c[0])):'';const line=`${lab} ＝ ${esc(o.vi)}`;
+  items.push([S.learned&&S.learned[o.id]?`<button type="button" class="homob" data-homo="${o.id}">${line}</button>`:`<span class="homos">${line}</span>`,ex,q0?q0.vi:''])});
+ (HEXTRA[w.id]||[]).forEach(([k,m,ex,exv])=>items.push([`<span class="homos">${homoRb(k,r)} ＝ ${esc(m)}</span>`,ex||'',exv||'']));
+ if(!items.length)return '';
+ return `<div class="homon h43"><div class="h43t">${L2('Cùng âm, khác nghĩa','おなじ おとの ことば')}</div><div class="small">${L2('Cùng âm nhưng là từ khác.','おとは おなじ。でも べつの ことば。')}</div>${items.map(([h,ex,exv])=>`<div class="h43i"><div>${h}</div>${full&&ex?`<div class="v2row m43e"><div style="flex:1;min-width:0">${esc(nm(ex))}<div class="small mute">${esc(nm(exv))}</div></div>${spkB(ex)}</div>`:''}</div>`).join('')}</div>`};
+/* 43-3: はんたいの ことば (101 pairs). [left id, right id, left meaning in this pair, right meaning in this pair, label] */
+const H43=[["ようす","Tính chất",[["s_ookii","s_chiisai","to, lớn","nhỏ",""],["s_takai","s_yasui","đắt","rẻ","ねだん（giá）"],["s_takai","ys_hikui","cao","thấp","たかさ（độ cao）"],["ys_nagai","ys_mijikai","dài","ngắn",""],["ys_omoi","ys_karui","nặng","nhẹ",""],["ys_hiroi","ys_semai","rộng","chật hẹp",""],["ys_futoi","ys_hosoi","dày, to (sợi, que)","mảnh, gầy",""],["ys_atarashii","ys_furui","mới","cũ",""],["ys_ii","ys_warui","tốt","xấu, tệ",""],["ys_ooi","ys_sukunai","nhiều","ít",""],["f_atsui","f_samui","nóng","lạnh","てんき（thời tiết）"],["tk_atatakai","tk_suzushii","ấm áp","mát mẻ",""],["ys_akarui","ys_kurai","sáng sủa","tối",""],["ys_tsuyoi","ys_yowai","mạnh","yếu",""],["ys_hayai2","d_osoi","nhanh","chậm","スピード（tốc độ）"],["kz_hayai","d_osoi","sớm","muộn","じかん（thời gian）"],["mc_chikai","mc_tooi","gần","xa",""],["k_muzukashii","k_kantan","khó","dễ, đơn giản",""],["m_omoshiroi","m_tsumaranai","thú vị, hay, buồn cười","chán, nhạt",""],["m_ureshii","m_kanashii","vui, mừng","buồn",""],["m_suki","m_kirai","thích","ghét, không thích",""],["ys_jouzu","ys_heta","giỏi","kém, dở",""],["ys_benri","ys_fuben","tiện lợi","bất tiện",""],["d_kirei","ys_kitanai","sạch","bẩn",""],["ys_shizuka","ys_urusai","yên tĩnh","ồn ào",""],["ys_shizuka","mc_nigiyaka","yên tĩnh","nhộn nhịp","まち（phố xá）"],["d_hima","k_isogashii","rảnh","bận",""],["ys_anzen","ys_kiken","an toàn","nguy hiểm",""],["c_oishii","c_mazui","ngon","dở (không ngon)",""],["ys_katai","ys_yawarakai","cứng","mềm",""],["ys_fukai","ys_asai","sâu","nông",""],["m_shinpai","m_anshin","lo lắng","yên tâm",""],["ys_ookina","ys_chiisana","to, lớn","nhỏ",""]]],["する こと","Hành động",[["d_iku","d_kuru","đi","đến",""],["d_hairu","d_deru","vào","ra (khỏi)",""],["noru","oriru","lên (tàu, xe)","xuống (tàu, xe)",""],["k_akeru","k_shimeru","mở","đóng",""],["k_aku","k_shimaru","mở (tự mở)","đóng (tự đóng)",""],["k_tsukeru","k_kesu","bật","tắt",""],["d_kiru","k_nugu","mặc (áo)","cởi",""],["k_okiru","k_neru","thức dậy","ngủ",""],["d_tatsu","d_suwaru","đứng","ngồi",""],["d_kasu","d_kariru","cho mượn","mượn",""],["d_kariru","d_kaesu","mượn","trả lại",""],["d_kau","s_uru","mua","bán",""],["d_ageru","d_morau","cho, tặng","nhận",""],["d_oshieru","gk_narau","dạy, chỉ","học (từ ai)",""],["k_hajimaru","k_owaru","bắt đầu (tự)","kết thúc",""],["k_hajimeru","k_yameru","bắt đầu (làm)","bỏ, thôi",""],["d_warau","d_naku","cười","khóc",""],["gk_oboeru","d_wasureru","nhớ, học thuộc","quên",""],["d_katsu","d_makeru","thắng","thua",""],["f_futoru","f_yaseru","mập lên, tăng cân","gầy đi, giảm cân",""],["k_otosu","k_hirou","làm rơi","nhặt",""],["k_nakusu","d_mitsukeru","đánh mất","tìm thấy",""],["k_kowasu","k_naosu","làm hỏng","sửa",""],["k_agaru","nr_sagaru","lên, tăng","lùi lại, giảm xuống",""],["k_suku","nr_komu","vắng, đói (bụng)","đông đúc",""],["tk_hareru","tk_kumoru","trời quang, nắng","trời âm u",""],["tk_furu","tk_yamu","rơi (mưa, tuyết)","tạnh",""],["d_au","d_wakareru","gặp","chia tay, tạm biệt",""],["k_dekakeru","d_kaeru","ra ngoài","về (nhà)",""],["k_hataraku","k_yasumu","làm việc","nghỉ",""],["ys_onaji","k_chigau","giống nhau","khác, sai",""]]],["ばしょ","Vị trí",[["mc_ue","mc_shita","trên","dưới",""],["d_mae","mc_ushiro","phía trước","phía sau",""],["mc_migi","mc_hidari","bên phải","bên trái",""],["mc_naka","mc_soto","bên trong","bên ngoài",""],["mc_omote","mc_ura","mặt trước, bên ngoài","mặt sau, phía sau",""],["ys_tate","mc_yoko","chiều dọc","bên cạnh, ngang",""],["mc_higashi","mc_nishi","phía đông","phía tây",""],["mc_kita","mc_minami","phía bắc","phía nam",""],["mc_chikaku","mc_tooku","gần đây","nơi xa",""],["deguchi","iriguchi","lối ra","lối vào",""]]],["とき","Thời gian",[["k_asa","k_yoru","buổi sáng","buổi tối",""],["kz_gozen","kz_gogo","buổi sáng (AM)","buổi chiều (PM)",""],["k_kinou","k_ashita","hôm qua","ngày mai",""],["kz_senshuu","kz_raishuu","tuần trước","tuần sau",""],["kz_sengetsu","kz_raigetsu","tháng trước","tháng sau",""],["kz_kyonen","kz_rainen","năm ngoái","năm sau",""],["kz_saisho","kz_saigo","đầu tiên","cuối cùng",""],["kz_hajime","kz_owari","lúc đầu","kết thúc",""],["kz_mukashi","k_ima","ngày xưa","bây giờ",""],["tk_natsu","tk_fuyu","mùa hè","mùa đông",""],["k_mou","k_mada","đã... rồi","chưa, vẫn",""]]],["ひと・ほか","Người và khác",[["hi_otoko","hi_onna","đàn ông","phụ nữ",""],["hi_otokonoko","hi_onnanoko","bé trai","bé gái",""],["hi_dansei","hi_josei","nam giới","nữ giới",""],["otona","hi_kodomo","người lớn (chữ trên máy bán vé)","trẻ con",""],["d_kareshi","d_kanojo","bạn trai","bạn gái",""],["r_hai","r_iie","vâng (lịch sự)","không (lịch sự)",""],["r_un","r_uun","ừ (thân mật)","không (thân mật)",""],["k_shigoto","w_yasumi","công việc","ngày nghỉ",""],["gk_shitsumon","gk_kotae","câu hỏi","câu trả lời, đáp án",""],["gk_nyuugaku","gk_sotsugyou","nhập học","tốt nghiệp",""],["f_nyuuin","f_taiin","nhập viện","xuất viện",""],["nw_yunyuu","nw_yushutsu","nhập khẩu","xuất khẩu",""],["ie_reibou","ie_danbou","máy lạnh (làm mát)","máy sưởi",""],["gk_yoshuu","gk_fukushuu","chuẩn bị bài trước","ôn tập",""],["ys_ijou","ys_ika","trở lên","dưới, trở xuống",""],["c_tennai","c_mochikaeri","ăn tại quán","mang về",""]]]];
+let H43C=0,H43STK=[];
+const h43ok=id=>{const w=wd(id);return w&&!RETIRED.has(id)};
+/* the opposite words of one word; with ①② the number of the meaning the pair is about */
+function h43Of(w){const out=[];H43.forEach(c=>c[2].forEach(([a,b,av,bv])=>{if(!h43ok(a)||!h43ok(b))return;if(a===w.id)out.push([b,bv,av]);else if(b===w.id)out.push([a,av,bv])}));
+ const m=m43(w);const key=s=>String(s).replace(/\.\.\./g,'…').split(/[,、]/)[0].replace(/\(.*?\)/g,'').trim();
+ return out.map(([o,ov,mine])=>{let n=-1;if(m.length>1){n=m.findIndex(u=>key(u[1])===key(mine)||u[1].includes(key(mine))||mine.includes(key(u[1])))}return {o,ov,n}}).sort((x,y)=>(x.n<0?9:x.n)-(y.n<0?9:y.n))}
+function h43Line(w,link){const hs=h43Of(w);if(!hs.length)return '';
+ return `<div class="h43l"><b>${L2('Trái nghĩa','はんたい')}：</b>${hs.map(h=>{const o=wd(h.o);const t=`${h.n>=0?'①②③④'[h.n]+' ':''}${HOMO[o.id]?jaH(o):esc(noParen(o.ja))}（${esc(h.ov)}）`;return link?`<button type="button" class="h43b" data-wd43="${h.o}">${t}</button>`:`<span>${t}</span>`}).join(link?' ':'、')}</div>`}
+/* the word page: the big meaning is ① ② ③, then each use with its example; おなじ おと with examples; はんたい */
+wDetail=function(){const w=wd(WD);if(!w){WD=null;v2words();return}const st=S.words[w.id],fr=(()=>{const e=cxOfWord(w);return e&&!CX_FIX.includes(e.key)})();
+ const q0=Q.find(q=>q.w===w.id);const qex=q0?q0.s.replace('＿＿＿',noParen(q0.c[0])):'';const mx=MULTI[w.id]?MULTI[w.id].map(u=>nm(u[2])):[];
+ app.innerHTML=`<div class="topq"><button class="icb" data-wback>${IC.back}</button><b>${L2('Từ','ことば')}</b></div>
+ <div class="v2row" style="justify-content:space-between"><div style="min-width:0"><div style="font-size:40px;font-weight:800;line-height:1.2">${jaH(w)}</div><div class="small">${esc(vi2()?POS[w.p]?POS[w.p][1]:'':POS[w.p]?POS[w.p][0]:'')}${(()=>{const e=cxOfWord(w);return e&&e.kind==='v'?' '+cxGrpTag(e):''})()}${JLV[w.id]?' '+jlB(w.id):''}</div></div>${spkB(w.k,w.id,'y')}</div>
+ ${w.img?`<div class="v2card" style="text-align:center">${picH(w,'bp')}</div>`:''}
+ <div class="v2card"><div class="vi43">${viBig(w)}</div>${multiNote(w)}${qex&&!mx.includes(nm(qex))?`<div class="v2row" style="margin-top:8px"><div style="flex:1;min-width:0">${esc(nm(qex))}<div class="small mute">${esc(nm(q0.vi||''))}</div></div>${spkB(qex)}</div>`:''}${h43Line(w,1)}${homoNote(w,1)}</div>
+ <div class="v2card v2row" style="justify-content:space-between"><span>${L2('Mức nhớ','おぼえた どあい')}<br>${lvDots(w.id)}<br><span class="small mute" style="display:block;max-width:15em">ひを あけて せいかい すると ふえるよ。5つで いっぱい<br><span lang="vi">Trả lời đúng cách ngày thì thanh sẽ tăng. Đủ 5 là đầy</span></span></span>${st?`<span class="small" style="text-align:right">${fmtDue(st.due)}</span>`:''}</div>
+ ${fr?panel(`<button class="v2b" data-wforms="${w.id}">${L2('Xem các dạng chia','ぜんぶの かたちを みる')}</button>`):''}`;
+ if(typeof addFuri==='function')try{addFuri(app)}catch(e){}};
+/* the four buttons at the top of ことば; なかまの ことば is shortened to なかま on the button only */
+wHead=function(){return `<div style="display:flex;align-items:center;gap:6px"><h2 style="flex:1;margin:0">${L2('Từ','ことば')}</h2>${WT==='w'?gvMini(5):WT==='c'?gvMini(4):''}</div><div class="pill2 p4" style="margin-bottom:10px">${[['w',L2('Từ','ことば')],['c',L2('Chia từ','かつよう')],['g',L2('Nhóm từ','なかま')],['h',L2('Trái nghĩa','はんたい')]].map(([k,l])=>`<button data-wt="${k}" class="${WT===k?'on':''}">${l}</button>`).join('')}</div>`};
+function h43Side(id,mean){const w=wd(id);const ok=S.learned&&S.learned[id];
+ return `<div class="h43s" role="button" tabindex="0" data-v2say="${esc(w.k)}" data-id="${w.id}" aria-label="${esc(noParen(w.ja))}">
+ <button type="button" class="h43go" data-wd="${w.id}" aria-label="${L2('Mở từ','ことばを みる')}">›</button>
+ ${w.img?`<div class="h43p">${picH(w,'')}</div>`:''}<div class="h43j">${jaH(w)}${ok?` <span class="h43ok" aria-label="${L2('Đã học','ならった')}">✓</span>`:''}</div><div class="small">${esc(mean)}</div></div>`}
+function wHantai(){TAB='w';const c=H43[H43C]||H43[0];
+ app.innerHTML=`${wHead()}<div class="h43c">${H43.map((x,i)=>`<button type="button" data-h43c="${i}" class="${i===H43C?'on':''}">${esc(L2(x[1],x[0]))}</button>`).join('')}</div>
+ <div class="small mute" style="margin:2px 0 8px">${L2('Bấm vào từ để nghe. Bấm › để mở từ.','おすと おとが でるよ。「›」で ことばの がめんへ。')}</div>
+ ${c[2].filter(([a,b])=>h43ok(a)&&h43ok(b)).map(([a,b,av,bv,lab])=>`<div class="v2card h43box">${lab?`<div class="h43lab">${esc(lab)}</div>`:''}<div class="h43r">${h43Side(a,av)}<div class="h43x" aria-hidden="true">⇔</div>${h43Side(b,bv)}</div></div>`).join('')}${panel(tabs3())}`;
+ if(typeof addFuri==='function')try{addFuri(app)}catch(e){}}
+{const _v=v2words;v2words=function(){if(!WD&&WT==='h'){wHantai();return}return _v()};if(typeof V2VIEWS!=='undefined')V2VIEWS.v2words=v2words}
+{const _wh=wHandle;wHandle=function(d){
+ if(d.wback!==undefined&&WD&&H43STK.length){WD=H43STK.pop();wDetail();window.scrollTo(0,0);return true}
+ if(d.wd||d.wt||d.wback!==undefined)H43STK=[];return _wh(d)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wd43],[data-h43c]');if(!b)return;e.stopPropagation();e.preventDefault();
+ if(b.dataset.h43c!==undefined){H43C=+b.dataset.h43c;wHantai();window.scrollTo(0,0);return}
+ if(WD)H43STK.push(WD);WD=b.dataset.wd43;wDetail();window.scrollTo(0,0)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s=e.target.closest&&e.target.closest('.h43s');if(!s||e.target!==s)return;e.preventDefault();s.click()});
+/* the new-word screen and the back of a card: the big meaning is ① ②; the card also shows the はんたい line (as text: the card is one button) */
+{const _n=flNew;flNew=function(){_n.apply(this,arguments);try{const f=fl(),w=wd(f.words[f.qi]);if(!w||!MULTI[w.id])return;const el=[...app.querySelectorAll('.v2card div')].find(x=>!x.children.length&&x.textContent===w.vi);if(el){el.innerHTML=viBig(w);el.classList.add('vi43s')}}catch(e){}}}
+{const _c=flCard;flCard=function(){_c.apply(this,arguments);try{const k=app.querySelector('.card3 .f.k');if(!k||!FC)return;const w=wd(FC.id);if(!w)return;const el=[...k.querySelectorAll('div')].find(x=>!x.children.length&&x.textContent===w.vi);if(el){if(MULTI[w.id])el.innerHTML=viBig(w);const h=h43Line(w,0);if(h)el.insertAdjacentHTML('afterend',h)}}catch(e){}}}
+/* list rows: ① ② (only ① ② when there are three or more) */
+function rows43(root){(root||document).querySelectorAll('[data-wd]:not([data-m43])').forEach(r=>{r.setAttribute('data-m43','1');const w=wd(r.dataset.wd);if(!w||m43(w).length<2)return;const s=[...r.querySelectorAll('span.small')].find(x=>x.textContent===w.vi);if(s)s.innerHTML=viShort(w)})}
+try{new MutationObserver(()=>{if(view==='v2words'&&!WD)rows43(document.getElementById('wrows'))}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
+/* 43-5: after an answer, one line when the sentence uses meaning ② (or ③ ④), or another word with the same sound.
+   The table was made by reading each sentence and its translation; keys are q:<word id> (the fill sentence) and k:<conversation>:<line>. */
+const N43={"q:f_sei":[["s_takai",2]],"q:mc_tatemono":[["s_takai",2]],"q:ys_mottomo":[["s_takai",2]],"k:machi-d9:4":[["s_takai",2]],"k:gn-d113:4":[["s_takai",2]],"k:gn-d113:5":[["s_takai",2]],"k:tenki-d7:3":[["d_kirei",2]],"k:gn-d247:3":[["d_kirei",2]],"q:nr_untenshu":[["d_kiku",2]],"q:s_tenin":[["d_kiku",2]],"q:hi_onna":[["d_kiku",2]],"q:mc_omawarisan":[["d_kiku",2]],"q:gk_wake":[["d_kiku",2]],"k:dd18:2":[["d_kiku",2]],"k:gn-d265:3":[["d_kiku",2]],"q:k_youi":[["k_dekiru",2]],"q:mc_biru":[["k_dekiru",2]],"k:kaiwa2:3":[["k_dekiru",2]],"k:kaiwa-d23:4":[["k_dekiru",2]],"k:kaiwa-d27:0":[["k_dekiru",2]],"k:gn-d179:4":[["k_dekiru",2]],"k:gn-d250:0":[["k_dekiru",2]],"q:c_shouyu":[["k_tsukeru",2]],"q:ie_ito":[["k_tsukeru",2]],"k:cafe-d9:4":[["k_tsukeru",2]],"k:cafe-d9:5":[["k_tsukeru",2]],"q:gk_keshigomu":[["k_kesu",2]],"q:d_e":[["k_kaku",2]],"k:hito-d5:5":[["k_kaku",2]],"k:yousu-d12:5":[["k_kaku",2]],"k:dd19b:0":[["k_kaku",2]],"q:k_ofuro":[["d_hairu",2]],"k:kaiwa-d3:3":[["d_hairu",2]],"k:kihon-d13:1":[["d_hairu",2]],"q:f_te":[["d_mae",2]],"q:k_arau":[["d_mae",2]],"q:k_kesu":[["d_mae",2]],"q:k_yomu":[["d_mae",2]],"q:f_ha":[["d_mae",2]],"q:d_manga":[["d_mae",2]],"q:gk_hon":[["d_mae",2]],"q:ie_gasu":[["d_mae",2]],"q:gk_yoshuu":[["d_mae",2]],"q:r_hee":[["d_mae",2]],"k:ie-d7:4":[["d_mae",2]],"k:gn-d213:5":[["d_mae",2]],"k:gn-d176:5":[["d_mae",2]],"k:dd26:4":[["d_mae",2]],"q:kz_fun":[["kz_ato",2]],"q:kz_meetoru":[["kz_ato",2]],"k:kaiwa-d27:1":[["kz_ato",2]],"k:gn-d212:3":[["kz_ato",2]],"k:dd22:2":[["d_motsu",2]],"k:gakkou-d3:2":[["d_motsu",2]],"q:s_nekutai":[["k_suru",2]],"q:s_tebukuro":[["k_suru",2]],"q:k_kakeru":[["k_kakeru",2]],"k:kaiwa-d13:4":[["k_kakeru",2]],"q:ie_kagi":[["k_kakeru",4]],"q:k_wataru":[["c_hashi","橋"]],"q:kz_itsutsu":[["d_ame","飴"]],"q:c_naifu":[["d_kiru","切る"]],"q:mc_tokoya":[["d_kiru","切る"]],"q:f_kami":[["d_kiru","切る"]],"k:machi-d8:5":[["d_kiru","切る"]],"k:feel-d7:2":[["d_kiru","切る"]],"k:feel-d7:3":[["d_kiru","切る"]],"k:feel-d9:0":[["d_kiru","切る"]],"k:yousu-d8:0":[["d_kiru","切る"]],"k:ie-d10:2":[["d_kaeru","変える"]],"k:gn-d226:2":[["d_kaeru","変える"]],"k:gn-d264:1":[["d_kaeru","変える"]],"q:tk_petto":[["d_kau","飼う"]],"k:tenki-d4:4":[["d_kau","飼う"]],"k:tenki-d4:5":[["d_kau","飼う"]],"k:gn-d82:2":[["d_kau","飼う"]],"k:gn-d82:3":[["d_kau","飼う"]],"k:gn-d70:4":[["f_atsui","熱い"]],"k:gn-d70:5":[["f_atsui","熱い"]],"k:gn-d247:0":[["f_atsui","熱い"]],"q:ie_garasu":[["s_fuku","拭く"]],"q:tokkyu":[["k_iru","要る"]],"q:kyuko":[["k_iru","要る"]],"q:r_hai":[["k_iru","要る"]],"q:r_naruhodo":[["k_iru","要る"]],"q:s_fukuro":[["k_iru","要る"]],"q:s_iranai":[["k_iru","要る"]],"q:s_receipt":[["k_iru","要る"]],"q:c_satou":[["k_iru","要る"]],"q:f_chikara":[["k_iru","要る"]],"k:shop-d1:4":[["k_iru","要る"]],"k:shop-d2:4":[["k_iru","要る"]],"k:shop-d2:5":[["k_iru","要る"]],"k:machi-d1:4":[["k_iru","要る"]],"k:machi-d5:4":[["k_iru","要る"]],"k:kazu-d17:2":[["k_iru","要る"]],"k:kazu-d19:4":[["k_iru","要る"]],"k:gn-d168:4":[["k_iru","要る"]],"q:futsu":[["d_tomaru","止まる"]],"q:tk_taifuu":[["d_tomaru","止まる"]],"q:tk_kotori":[["d_naku","鳴く"]],"k:tenki-d6:4":[["d_naku","鳴く"]],"q:ie_beru":[["k_naru","鳴る"]],"k:ie-d7:0":[["k_naru","鳴る"]],"q:c_shokken":[["kh_kikai","機械"]],"k:gn-d273:3":[["kh_kikai","機械"]],"k:gn-d170:2":[["nr_tsuku","点く"]],"k:gn-d170:3":[["nr_tsuku","点く"]],"k:gn-d204:2":[["nr_tsuku","点く"]],"k:gn-d204:3":[["nr_tsuku","点く"]],"q:ys_ijou":[["nr_tsuku","付く"]],"q:f_ke":[["nr_tsuku","付く"]]};
+const n43Txt=t=>nm(String(t||'')).replace(/[\s　。、！？!?「」『』…〜~（）()]/g,'');
+const N43T={};
+try{Object.entries(N43).forEach(([k,v])=>{let t='';if(k.startsWith('q:')){const q=Q.find(x=>x.w===k.slice(2));if(q)t=q.s.replace('＿＿＿',q.c[0])}else{const [,c,i]=k.split(':');const cv=KWC.find(x=>x.id===c);const l=cv&&cv.l[+i];if(l)t=l.w==='n'?(l.c?l.c[0]:l.ja):l.ja}if(t)N43T[n43Txt(t)]=(N43T[n43Txt(t)]||[]).concat(v)})}catch(e){}
+function n43Line([id,mk]){const w=wd(id);if(!w)return '';const r=yomi(w);
+ if(typeof mk==='number'){const u=(MULTI[id]||[])[mk-1];if(!u)return '';const n='①②③④'[mk-1];return L2(`"${r}" ở đây là nghĩa ${n} "${u[1]}".`,`ここの「${r}」は ${n}「${u[1]}」。`)}
+ const x=(HEXTRA[id]||[]).find(e=>e[0]===mk);const xv=x?x[1]:(H43X[mk]||'');const main=HOMO[id];
+ return L2(`"${r}" ở đây là ${mk} (${xv}), không phải ${main} (${w.vi}).`,`ここの「${r}」は ${mk}（${xv}）。${main}（${w.vi}）じゃないよ。`)}
+function n43For(q){if(!q)return [];const ks=[];
+ if(q.t==='w'&&q.k==='fill'&&q.w)ks.push('q:'+q.w);
+ if(q.t==='kt'&&q.conv!=null){ks.push('k:'+q.conv+':'+q.li);if(q.li>0)ks.push('k:'+q.conv+':'+(q.li-1))}
+ let out=[];ks.forEach(k=>{if(N43[k])out=out.concat(N43[k])});
+ if(q.t==='kr'||q.t==='c')[q.say,q.c&&q.c[0],q.s&&q.r?q.s.replace('＿＿＿',q.r):''].forEach(t=>{const v=t&&N43T[n43Txt(t)];if(v)out=out.concat(v)});
+ const seen=new Set();return out.filter(x=>{const k=x.join('|');if(seen.has(k))return false;seen.add(k);return true})}
+{const _q=flQuestion;flQuestion=function(){_q.apply(this,arguments);try{const f=fl();if(!f)return;const PK=PEEK!=null&&f.hist&&f.hist[PEEK];const a=PK?PK.a:FQ&&FQ.ans;if(!a)return;const q=PK?PK.q:f.q[f.qi];
+ const ls=n43For(q).map(n43Line).filter(Boolean);if(!ls.length)return;const r=app.querySelector('.fxr');if(!r||app.querySelector('.n43'))return;const t=r.firstElementChild||r;
+ t.insertAdjacentHTML('beforeend',`<div class="n43">${ls.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`)}catch(e){}}}
+/* 43-5: in translation and listening questions, meaning ② (or another meaning) and a same-sound word's meaning is never a "wrong" choice */
+const tk43=s=>String(s||'').toLowerCase().replace(/\.\.\./g,'…').replace(/\([^)]*\)/g,'').split(/[,;、\/]/).map(x=>x.trim()).filter(Boolean);
+function means43(w){const m=[w.vi];m43(w).forEach(u=>m.push(u[1]));(HEXTRA[w.id]||[]).forEach(e=>m.push(e[1]));
+ H20_ALL().forEach(o=>{if(o.id!==w.id&&!RETIRED.has(o.id)&&h20Same(w,o))m.push(o.vi)});return new Set(m.flatMap(tk43))}
+const meet43=(A,s)=>tk43(s).some(t=>A.has(t));
+const wByK43=k=>(W_ALL||W).filter(x=>!RETIRED.has(x.id)&&(noParen(kn(x))===noParen(k)||noParen(x.ja)===noParen(k)));
+function bad43(q,w,x){if(x===q.r)return false;
+ if(q.k==='ja2vi')return meet43(means43(w),x);
+ const A=new Set(tk43(w.vi));return wByK43(x).some(o=>o.id!==w.id&&[...means43(o)].some(t=>A.has(t)))}
+{const _f=fixChoices;fixChoices=function(q){q=_f(q);try{if(!q||q.t!=='w'||!q.w||!['ja2vi','vi2ja','audio','pic'].includes(q.k)||!Array.isArray(q.c))return q;const w=wd(q.w);if(!w)return q;
+ if(!q.c.some(x=>bad43(q,w,x)))return q;const n=q.c.length;const keep=q.c.filter(x=>!bad43(q,w,x));
+ const more=q.k==='ja2vi'?pickOthers(w,12,x=>x.vi):realOthers(w,12,keep).map(noParen);
+ for(const x of more){if(keep.length>=n)break;if(!keep.includes(x)&&!bad43(q,w,x)&&(q.k==='ja2vi'||!hasKanji(x)||hasKanji(q.r)))keep.push(x)}
+ return {...q,c:shuffle(keep),tr:(q.tr||[]).filter(x=>keep.includes(x))}}catch(e){return q}}}
+/* 43-6: the たかい picture: room on the left and right, and the whole picture is shown */
+{const st=document.createElement('style');st.textContent=`img[data-pk="s_takai"],img[src$="/s_takai.webp"]{padding:0 9%;box-sizing:border-box;object-fit:contain;background:#fff}
+.vi43{font-size:20px;font-weight:700;line-height:1.35}.vi43s{font-weight:700}
+.m43{margin-top:6px}.m43i{border-top:1px solid #E3E9F2;padding:6px 0}.m43h{font-size:15px}.m43n .m43h{color:var(--mute);font-size:14px}.m43e{gap:6px;margin-top:2px}
+.h43{margin-top:10px;border-top:1px solid #E3E9F2;padding-top:8px}.h43t{font-weight:800;font-size:15px}.h43i{padding:5px 0;border-bottom:1px dashed #E3E9F2}.h43i:last-child{border-bottom:none}
+.h43l{margin-top:10px;border-top:1px solid #E3E9F2;padding-top:8px;font-size:15px;line-height:1.6}.h43b{background:#EEF3FA;border:none;border-radius:14px;padding:4px 10px;margin:2px 2px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-height:36px}
+.pill2.p4{gap:4px}.pill2.p4 button{font-size:14px;padding:4px 2px;min-width:0}
+.h43c{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.h43c button{min-height:40px;border-radius:20px;border:none;padding:0 12px;font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--ink);cursor:pointer}.h43c button.on{background:var(--navy);color:#fff}
+.h43box{padding:10px;margin:8px 0}.h43lab{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:4px}
+.h43r{display:grid;grid-template-columns:1fr 22px 1fr;align-items:stretch;gap:4px}.h43x{align-self:center;text-align:center;font-weight:800;color:var(--mute)}
+.h43s{position:relative;background:#F6F8FB;border-radius:14px;padding:32px 6px 8px;text-align:center;cursor:pointer;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.h43s.play{outline:2px solid var(--acc)}.h43go{position:absolute;top:2px;right:2px;width:32px;height:28px;border:none;border-radius:14px;background:#fff;font-size:20px;line-height:1;font-weight:800;color:var(--ink);cursor:pointer}
+.h43p img{width:100%;max-width:96px;height:64px;object-fit:contain;background:#fff;border-radius:8px}.h43j{font-size:17px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.h43ok{color:var(--ok)}
+.n43{margin-top:2px;padding-top:2px;border-top:1px dashed #E2C96B;font-size:13px;font-weight:700;line-height:1.3;color:var(--navy)}`;document.head.appendChild(st)}
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230110657';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230115542';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
