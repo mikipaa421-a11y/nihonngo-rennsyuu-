@@ -10225,10 +10225,99 @@ window.addEventListener('click',e=>{const t=e.target;
 .p34fut{background:#FFF1B8;border-radius:12px;padding:6px 10px}
 `;document.head.appendChild(st)})();
 
+/* ===== note 36 (test page only): the first card of a conjugation day =====
+   A yellow box first (when it is used, an example with the changed part in orange, its meaning, sound), then
+   "〜たい ＝ Muốn ~", then groups 1, 2, 3 with the same words every day (のむ・たべる・する・くる; adjectives おいしい・いい・しずか).
+   Day 1: today's form first, then how to tell the group. Questions, records and S.cj24 are as before. */
+const EX36={
+ masu:['はじめて あう ひとに','Nói với người mới gặp','にちようびに **いきます**。','Chủ nhật em **sẽ đi ạ**.'],
+ tai:['したい ことを いう','Nói điều mình muốn','えいがが **みたい**。','Em **muốn xem** phim.'],
+ nai:['ことわる とき','Khi từ chối','きょうは **いかない**。','Hôm nay em **không đi**.'],
+ vol:['こいびとを さそう','Rủ người yêu','いっしょに **いこう**！','**Cùng đi nhé**!'],
+ te1:['こいびとに たのむ','Nhờ người yêu','ちょっと **まって**。','**Đợi** em một chút.'],
+ te2:['すすめる とき','Khi mời người khác','おちゃ、**のんで**。','Anh **uống** trà **đi**.'],
+ te3:['こいびとに たのむ','Nhờ người yêu','あした はやく **きて**。','Mai anh **đến** sớm **nhé**.'],
+ te4:['みて ほしい とき','Khi muốn người yêu nhìn','この しゃしん、**みて**！','**Xem** ảnh này **đi**!'],
+ ta:['きのうの ことを はなす','Kể chuyện hôm qua','きのう えいがを **みた**。','Hôm qua em **đã xem** phim.'],
+ teiru:['いま なにを してるか いう','Nói mình đang làm gì','いま ごはんを **たべて いる**。','Em **đang ăn** cơm.'],
+ teinai:['まだ おわって いない とき','Khi chưa làm xong','まだ **たべて いない**。','Em **chưa ăn**.'],
+ teita:['その とき なにを してたか いう','Nói lúc đó đang làm gì','その とき、テレビを **みて いた**。','Lúc đó em **đang xem** tivi.'],
+ 'a:d':['おもった ことを いう','Nói cảm nhận','これ、**おいしい**。','Món này **ngon**.'],
+ 'a:nai':['そうじゃない とき','Khi không phải vậy','きょうは **さむくない**。','Hôm nay **không lạnh**.'],
+ 'a:ta':['おわった ことの かんそう','Nói cảm nhận sau đó','えいが、**おもしろかった**。','Phim **hay lắm** (đã xem).'],
+ 'a:nakatta':['おもったのと ちがった とき','Khi khác với mình nghĩ','テストは **むずかしくなかった**。','Bài kiểm tra **đã không khó**.'],
+ q:['よていを きく','Hỏi kế hoạch','あした **いきますか？**','Ngày mai anh/chị **có đi không**?'],
+ qta:['もう したか きく','Hỏi đã làm chưa','ごはん、**たべた？**','Anh **ăn** cơm **chưa**?'],
+ temoii:['していいか きく','Xin phép','これ、**たべても いい？**','Em **ăn** cái này **được không**?'],
+ dame:['とめる とき','Khi ngăn lại','それ、**たべちゃ だめ**。','**Không được ăn** cái đó.'],
+ naide:['しないでと たのむ','Nhờ đừng làm','**わすれないで** ね。','**Đừng quên** nhé.'],
+ nakya:['しないと いけない とき','Khi phải làm gì đó','もう **かえらなきゃ**。','Em **phải về** rồi.'],
+ pot:['できる ことを いう','Nói mình làm được','からい ものも **たべられる**。','Em **ăn được** cả đồ cay.'],
+ potnai:['できない ことを いう','Nói mình không làm được','きょうは **いけない**。','Hôm nay em **không đi được**.'],
+ potta:['できて うれしい とき','Khi vui vì đã làm được','ひとりで **いけた**！','Em **đã tự đi được**!'],
+ 'a:q':['かんそうを きく','Hỏi cảm nhận','それ、**おいしい？**','Món đó **ngon không**?'],
+ 'a:qta':['あとで かんそうを きく','Hỏi cảm nhận sau đó','えいが、**おもしろかった？**','Phim **có hay không**?'],
+ 'a:te':['2つ つづけて いう','Nói 2 điều liền nhau','この みせは **やすくて**、おいしい。','Quán này **rẻ và** ngon.'],
+ 'a:naru':['かわった とき','Khi có thay đổi','**さむく なった** ね。','Trời **lạnh lên** rồi nhỉ.'],
+ tara:['「〜したら」と やくそくする','Hẹn khi xong việc gì đó','えきに **ついたら**、れんらくする。','**Khi đến** ga em sẽ nhắn.'],
+ ba:['どう すれば いいか おしえる','Chỉ cách làm','この でんしゃに **のれば**、いける。','**Nếu đi** tàu này thì đến được.'],
+ tekara:['じゅんばんを いう','Nói thứ tự','ごはんを **たべてから**、いく。','**Sau khi ăn** cơm em sẽ đi.'],
+ nagara:['2つ いっしょに する とき','Làm 2 việc cùng lúc','おんがくを **ききながら** あるく。','Em **vừa nghe** nhạc **vừa** đi bộ.'],
+ 'a:sugi':['こまる くらいの とき','Khi quá mức','これ、**からすぎる**！','Cái này **cay quá**!'],
+ 'a:sou':['みて おもった とき','Khi nhìn và đoán','わあ、**おいしそう**！','Ôi, **trông ngon quá**!'],
+ 'a:noun':['ものを くわしく いう','Tả rõ một thứ','**しろい シャツ**が ほしい。','Em muốn **áo sơ mi trắng**.'],
+ miru:['はじめて ためす とき','Khi thử lần đầu','なっとうを **たべて みる**。','Em sẽ **thử ăn** natto.'],
+ chatta:['しっぱいした とき','Khi lỡ làm gì đó','ごめん、**わすれちゃった**。','Xin lỗi, em **lỡ quên mất rồi**.'],
+ koto:['けいけんを いう','Nói về trải nghiệm','きょうとに **いった ことが ある**。','Em **đã từng đi** Kyoto.'],
+ hou:['しんぱいして いう','Khuyên vì lo lắng','はやく **ねた ほうが いい** よ。','Anh **nên ngủ** sớm đi.'],
+ imp:['ひじょうじ・ひょうしき（きくだけ）','Khẩn cấp, biển báo (chỉ nghe hiểu)','あぶない！ **にげろ**！','Nguy hiểm! **Chạy đi**!']};
+const o36=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b class="o36">$1</b>');
+const say36=s=>String(s).replace(/\*\*/g,'').replace(/[ 　]/g,'');
+function c36Box(k){const e=EX36[k];if(!e)return '';return `<div class="y36"><div class="y36m"><div class="y36w"><span lang="vi">${esc(e[1])}</span> ／ ${esc(e[0])}</div><div class="y36j">${o36(e[2])}</div><div class="y36v" lang="vi">${o36(e[3])}</div></div>${spkB(say36(e[2]))}</div>`}
+/* the same words every day */
+const C36V=[{d:'のむ'},{d:'たべる'},{d:'する'},{d:'くる'}],C36A=[{d:'おいしい',p:'ia'},{d:'いい',p:'ia'},{d:'しずか',p:'na'}];
+{const _i=c24introH;c24introH=function(P){const k=P.k;if(!k||k==='M')return _i(P);const isA=c24isA(k),nm=c24name(k);
+  const P2={...P,qs:isA?C36A.map(x=>({...x})):C36V.map(x=>({...x}))};let h;try{h=_i(P2)}catch(e){h=_i(P)}
+  const head=`${c36Box(k)}<h1 class="h36"><span class="nw">${esc(nm[1])}</span> ＝ <span lang="vi">${esc(nm[0])}</span></h1>`;
+  return h.replace(/^<div class="vi">[\s\S]*?<\/div><h1>[\s\S]*?<\/h1>/,head)}}
+/* 36-2: day 1 shows today's form first, then how to tell the group */
+{const _p=c24plan;c24plan=function(n){const P=_p(n);if(P&&P.sc&&P.sc[0]==='grp'){const j=P.sc.indexOf('intro');if(j>0){P.sc.splice(0,1);P.sc.splice(j,0,'grp')}}return P}}
+c24grpH=function(){const b=(s,t)=>`${esc(s)}<b class="o36">${esc(t)}</b>`;
+ return `<div class="vi">${LB('グループの みわけかた','Cách nhận ra nhóm')}</div><h1>${L2('Từ này nhóm mấy?','なんグループか、みわけかた')}<small class="h36s">${vi2()?'なんグループか、みわけかた':'<span lang="vi">Từ này nhóm mấy?</span>'}</small></h1>
+ <div class="c"><div class="g"><b>3グループ</b>する・くる（〜する も）</div><div class="small">${L2('Chỉ 2 từ: する, くる (cả べんきょうする…)','2つだけ：する・くる（べんきょうする なども）')}</div></div>
+ <div class="c"><div class="g"><b>2グループ</b><span lang="vi">đuôi -eru, -iru</span></div><div class="w" style="font-size:22px"><span class="nw">たべる</span> <span class="r36">${b('tab','eru')}</span>・<span class="nw">みる</span> <span class="r36">${b('m','iru')}</span></div></div>
+ <div class="c"><div class="g"><b>1グループ</b><span lang="vi">còn lại</span> ／ それ いがい</div><div class="w" style="font-size:22px"><span class="nw">のむ</span> <span class="r36">${b('nom','u')}</span>・<span class="nw">いく</span> <span class="r36">${b('ik','u')}</span></div></div>
+ <div class="wa"><b class="wt">${L2('Chú ý','ちゅうい')}</b><span lang="vi">Chú ý: かえる・はいる・はしる là nhóm 1.</span><br>かえる・はいる・はしる は 1グループ。</div>`};
+/* 36-3: a wrong answer: one short, clear first line, then the right group and the way */
+function c36Short(q){try{if(q.ans==null||n24(q.ans)===n24(q.r)||q.ty&&!q.ans)return '';
+ if(q.t==='a'){const o=(a24wrong(q.k.slice(2),q.d,q.p,false).find(x=>n24(x.s)===n24(q.ans))||a24wrong(q.k.slice(2),q.d,q.p,true).find(x=>n24(x.s)===n24(q.ans))||{}).m;
+  const t=o==='na'?['な けいようしの かえかた','cách đổi của tính từ な']:o==='ia'?['い けいようしの かえかた','cách đổi của tính từ い']:o==='ii'?['「いい」は とくべつ','いい là đặc biệt']:o==='nn'?['「な」は めいしの まえだけ','な chỉ dùng trước danh từ']:o==='n'?(q.p==='na'?['い けいようしの かえかた','cách đổi của tính từ い']:['「い」を とっていない','chưa bỏ い']):null;
+  return t?`<div class="w36"><b>${esc(q.ans)}</b> は ${esc(t[0])} ／ <span lang="vi">${esc(t[1])}</span></div>`:''}
+ const o=(c24wrong(q.k,q.d,null).find(x=>n24(x.s)===n24(q.ans))||c24wrong(q.k,q.d,true).find(x=>n24(x.s)===n24(q.ans))||c24wrong(q.k,q.d,false).find(x=>n24(x.s)===n24(q.ans))||{}).m;
+ const t=!o?null:o==='n'?['おわりを かえていない','chưa đổi đuôi']:o.startsWith('p:')?['ほかの おわりの かえかた','cách của đuôi khác']:/^g\d$/.test(o)?[`<b>${o.slice(1)}グループ</b>の かえかた`,`cách đổi của nhóm ${o.slice(1)}`]:null;
+ return t?`<div class="w36"><b>${esc(q.ans)}</b> は ${t[0]} ／ <span lang="vi">${esc(t[1])}</span></div>`:''}catch(e){return ''}}
+{const _f=c24fb;c24fb=function(q){const h=_f(q),s=c36Short(q);return s?h.replace('<div class="c">','<div class="c">'+s):h}}
+/* the right answer is not in the same place twice in a row */
+let C36AT=-1;const c36Mix=q=>{if(!q||!q.c||q.c.length<2)return q;for(let t=0;t<8;t++){const i=q.c.findIndex(x=>n24(x)===n24(q.r));if(i!==C36AT)break;q.c=shuffle(q.c)}C36AT=q.c.findIndex(x=>n24(x)===n24(q.r));return q};
+{const _m=c24mk;c24mk=function(){return c36Mix(_m.apply(this,arguments))}}
+{const _a=a24mk;a24mk=function(){return c36Mix(_a.apply(this,arguments))}}
+(()=>{const st=document.createElement('style');st.textContent=`
+.y36{display:flex;align-items:center;gap:10px;background:#FFF1B8;border-radius:18px;padding:12px 14px;margin:4px 0 10px;text-align:left}
+.y36m{flex:1;min-width:0}
+.y36w{font-size:13px;color:#5B6478;margin-bottom:4px}
+.y36j{font-size:24px;font-weight:800;line-height:1.35}
+.y36v{font-size:15px;margin-top:2px}
+.o36{color:#C24E12}
+.h36{font-size:22px}
+.h36s{display:block;font-size:14px;font-weight:500;margin-top:2px}
+.w36{font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.5}
+.r36{font-family:ui-monospace,Menlo,monospace;font-size:18px}
+`;document.head.appendChild(st)})();
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230004847';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230010219';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
