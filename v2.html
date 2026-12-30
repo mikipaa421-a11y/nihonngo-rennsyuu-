@@ -10066,10 +10066,62 @@ v2scenes=V2VIEWS.v2scenes;
 [data-revcard]{cursor:pointer}
 `;document.head.appendChild(st)})();
 
+/* ===== note 33 (test page only) ===== */
+/* 33-1 a wrong choice never means the same as the right answer (Vietnamese meaning shared: the part before brackets,
+   split at , ; /). Wrong choices may share a meaning with each other. Fill-in choices written by hand stay. */
+const viCore=v=>String(v).replace(/\([^)]*\)/g,'').toLowerCase().split(/[,;\/]/).map(x=>x.trim()).filter(Boolean);
+const sameMean=(a,b)=>{const y=viCore(b.vi);return viCore(a.vi).some(t=>y.includes(t))};
+let SMTOK=null;const SMC={};
+/* words that share a meaning with w (cached): their kana and their Vietnamese */
+function smSet(w){if(SMC[w.id])return SMC[w.id];if(!SMTOK){SMTOK={};(W_ALL||W).forEach(y=>viCore(y.vi).forEach(t=>{(SMTOK[t]=SMTOK[t]||[]).push(y)}))}
+ const o=new Set();viCore(w.vi).forEach(t=>(SMTOK[t]||[]).forEach(y=>{if(y.id!==w.id){o.add('k:'+kn(y));o.add('k:'+noParen(kn(y)));o.add('v:'+y.vi);o.add('i:'+y.id)}}));return SMC[w.id]=o}
+const smBad=(w,key,v)=>{const o=smSet(w);return o.has('k:'+v)||o.has('v:'+v)};
+realOthers=function(w,n,have){const same=x=>x.id!==w.id&&x.p===w.p&&!RETIRED.has(x.id);const k0=kn(w);const out=[];
+ const pools=[shuffle(Object.keys(S.words||{}).map(wd).filter(x=>x&&same(x))),shuffle(W.filter(x=>same(x)&&x.sc===w.sc)),shuffle(W.filter(same)),shuffle(W.filter(x=>x.id!==w.id))];
+ for(const p of pools)for(const x of p){const k=kn(x);if(k!==k0&&!out.includes(k)&&!(have||[]).includes(k)&&!smSet(w).has('i:'+x.id)&&!smBad(w,kn,k))out.push(k);if(out.length>=n)return out}return out};
+pickOthers=function(w,n,key){const A=W.filter(x=>x.id!==w.id),same=shuffle(A.filter(x=>x.sc===w.sc&&x.p===w.p)),near=shuffle(A.filter(x=>x.sc===w.sc&&x.p!==w.p)),rest=shuffle(A.filter(x=>x.sc!==w.sc));const out=[];
+ for(const x of [...same.slice(0,1),...near,...same.slice(1),...rest]){const v=key(x);if(v!==key(w)&&!out.includes(v)&&!smSet(w).has('i:'+x.id)&&!smBad(w,key,v))out.push(v);if(out.length>=n)break}return out};
+/* two fill-in questions where both answers are right after reading the sentence: the other one is "これでも いいよ" */
+{const A=(id,k,vi,ja)=>{const q=Q.find(q=>q.w===id);if(q&&q.c.includes(k)){q.alt=q.alt||{};q.alt[k]=[vi,ja]}};
+ A('c_bangohan','ゆうはん','Cũng đúng! ゆうはん cũng là "bữa tối". ばんごはん dùng nhiều hơn khi nói chuyện thân mật.','これも せいかい！「ゆうはん」も 「ばんごはん」と おなじ いみ。はなす ときは 「ばんごはん」が おおいよ。');
+ A('kh_soushite','それから','Cũng đúng! それから cũng nối hai việc theo thứ tự "sau đó".','これも せいかい！「それから」も じゅんばんを いう ことばで、ここで つかえるよ。')}
+
+/* 33-2 "ほかは なぜ ちがう？" stands outside the scrolling box, just above "つぎへ", always seen. Pressed: the reason opens
+   in the box and the box moves so the reason starts at its top; closed: the box goes back. More below: the lower edge fades. */
+const w33RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function w33Scan(){app.querySelectorAll('.panel .scroll').forEach(sc=>{
+  const d=[...sc.querySelectorAll('details')].find(x=>{const s=x.querySelector(':scope>summary');return s&&/なぜ ちがう|Vì sao các câu kia sai/.test(s.textContent)});
+  if(d&&!d.dataset.w33){d.dataset.w33='1';const s=d.querySelector(':scope>summary');s.style.display='none';d.open=false;
+   const b=document.createElement('button');b.type='button';b.className='why33';b.setAttribute('aria-expanded','false');b.innerHTML=`<span>${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</span><i aria-hidden="true">▼</i>`;
+   sc.insertAdjacentElement('afterend',b);let y0=0;
+   b.addEventListener('click',e=>{e.stopPropagation();const on=!d.open;if(on){y0=sc.scrollTop;d.open=true;sc.style.paddingBottom='';const room=sc.clientHeight-(sc.scrollHeight-(d.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop));if(room>0)sc.style.paddingBottom=(room+2)+'px';const top=d.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;sc.scrollTo({top,behavior:w33RM()?'auto':'smooth'})}
+    else{d.open=false;sc.style.paddingBottom='';sc.scrollTo({top:y0,behavior:w33RM()?'auto':'smooth'})}
+    b.setAttribute('aria-expanded',on?'true':'false');b.innerHTML=on?`<span>${L2('Đóng','とじる')}</span><i aria-hidden="true">▲</i>`:`<span>${L2('Vì sao các câu kia sai?','ほかは なぜ ちがう？')}</span><i aria-hidden="true">▼</i>`;
+    try{sfx('tap')}catch(err){}setTimeout(()=>w33Fade(sc),300)})}
+  if(!sc.dataset.w33f){sc.dataset.w33f='1';sc.addEventListener('scroll',()=>w33Fade(sc),{passive:true})}w33Fade(sc)})}
+const w33Fade=sc=>sc.classList.toggle('more33',sc.scrollHeight-sc.clientHeight-sc.scrollTop>4);
+
+/* 33-3 two people talking: a new line for each person (after 」 when a name and 「 follow). A name stays with its 「.
+   Only what is shown changes; what is read aloud does not. */
+function c33Lines(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('「')&&!n.parentElement.closest('script,style,textarea,input,.c33n')?1:3});const L=[];let n;while(n=tw.nextNode())L.push(n);
+ L.forEach(t=>{const s=t.nodeValue,re=/(^|」)([^\s「」。、！？!?]{1,12}「[^\s「」]?)/g;if(!re.test(s))return;re.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
+  while(m=re.exec(s)){const st=m.index+m[1].length;if(st>i)f.appendChild(document.createTextNode(s.slice(i,st)));if(m[1]==='」'&&st>0)f.appendChild(document.createElement('br'));const sp=document.createElement('span');sp.className='c33n';sp.textContent=m[2];f.appendChild(sp);i=st+m[2].length}
+  const lastSp=i>=s.length?f.lastChild:null;if(i<s.length)f.appendChild(document.createTextNode(s.slice(i)));const nx=t.nextSibling;t.parentNode.replaceChild(f,t);
+  /* 「 at the end of the text: the next thing (the blank) stays on the same line */
+  if(lastSp&&lastSp.className==='c33n'&&/「$/.test(lastSp.textContent)&&nx&&nx.nodeType===1&&!/^(BR|DIV|P)$/.test(nx.tagName))lastSp.appendChild(nx)})}
+new MutationObserver(()=>{try{w33Scan();c33Lines(app)}catch(e){}}).observe(app,{childList:true,subtree:true});
+(()=>{const st=document.createElement('style');st.textContent=`
+.why33{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:6px 0 0;padding:0 4px;border:none;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.why33 i{font-style:normal;text-decoration:none;font-size:12px;margin-left:8px}
+.panel .scroll.more33{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.c33n{white-space:nowrap}
+.c33n .blank{width:3em}
+`;document.head.appendChild(st)})();
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230000713';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230003226';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
