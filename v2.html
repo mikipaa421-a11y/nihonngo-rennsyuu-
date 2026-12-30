@@ -8763,14 +8763,17 @@ function prTabGo(v){if(v===PRTAB){return}PRSY[PRTAB]=scrollY;const mini=PRMINI&&
  if(!mini){if(PRFULL)return;const gt=()=>g.getBoundingClientRect().top+scrollY;const want=Math.max(0,gt()-(PRHH||t.offsetHeight)-6);if(Math.abs(want-scrollY)>4){scrollTo(0,want);prFit();requestAnimationFrame(()=>{const tt=document.getElementById('prtop');if(!tt)return;const w2=Math.max(0,gt()-tt.getBoundingClientRect().bottom-scrollY+scrollY-6);const off=g.getBoundingClientRect().top-tt.getBoundingClientRect().bottom-6;if(Math.abs(off)>4)scrollTo(0,scrollY+off);prFit()})}return}
  const top=g.getBoundingClientRect().top+scrollY-t.getBoundingClientRect().bottom-6;const y=PRSY[v]!=null&&PRSY[v]>=top?PRSY[v]:top;scrollTo(0,Math.max(top,y));prFit()}
 /* ---------- 26-2: "まだ つかえないよ" card ---------- */
-const prMPast=m=>{/* a month that has already passed since she started (then: points) */const ds=Object.keys(S.sdays||{}).sort();const st=ds[0]||today();const a=new Date(st+'T12:00:00'),n=new Date();
+/* note 34-1: every month but this one can be exchanged for points (prMPast0: the months that really passed) */
+const prMPast=m=>m!==prMon();
+const prMPast0=m=>{/* a month that has already passed since she started */const ds=Object.keys(S.sdays||{}).sort();const st=ds[0]||today();const a=new Date(st+'T12:00:00'),n=new Date();
  for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<new Date(n.getFullYear(),n.getMonth(),1);d.setMonth(d.getMonth()+1))if(d.getMonth()+1===m)return true;return false};
 function prHow(x){const st=prStat(),n=prBal();if(!x)return null;
  if(x.cat==='w'||x.cat==='d'){const left=x.left(st),days=x.u[0]==='にち';const tot=days?parseInt(x.g[0])||left+st.days:x.id==='cn5h'?Math.ceil(st.n5/2):x.id==='cg10'?10:(parseInt(x.g[0])||st.all);const now=Math.max(0,tot-left);
   return {ja:days?`あと ${left}にち べんきょうすると、つかえるよ。`:`あと ${left}ご おぼえると、つかえるよ。`,vi:days?`Học thêm ${left} ngày nữa là dùng được.`:`Học thêm ${left} từ nữa là dùng được.`,now,tot,u:days?'にち':'ご'}}
  if(x.cat==='sc'){const s=SCENES.find(z=>z.id===x.scid)||{ja:'',vi:''},rs=GPLAN.filter(r=>r.sc===x.scid),k=rs.filter(r=>gPrac(r)?!!(S.gpr&&S.gpr[r.n]):!gUn(r).length).length;
   return {ja:`「${s.ja}」の ばめんを ぜんぶ おわると、つかえるよ。`,vi:`Học xong chủ đề "${s.vi}" là dùng được.`,now:k,tot:rs.length,u:'にち'}}
- if(x.cat==='m'){if(prMPast(x.mon))return {ja:`${x.miss}てんで こうかん できるよ。いま ${n}てん。`,vi:`Đổi bằng ${x.miss} điểm. Hiện có ${n} điểm.`,now:Math.min(n,x.miss),tot:x.miss,u:'てん',pts:1};
+ if(x.cat==='m'){if(x.mon!==prMon()&&!prMPast0(x.mon))return {ja:`${x.mon}がつに べんきょうすると もらえるよ。<br>${x.miss}てんでも こうかん できるよ（いま ${n}てん）`,vi:`Học trong tháng ${x.mon} là nhận được.<br>Cũng đổi được bằng ${x.miss} điểm (hiện có ${n} điểm).`,now:Math.min(n,x.miss),tot:x.miss,u:'てん',pts:1};
+  if(prMPast(x.mon))return {ja:`${x.miss}てんで こうかん できるよ。いま ${n}てん。`,vi:`Đổi bằng ${x.miss} điểm. Hiện có ${n} điểm.`,now:Math.min(n,x.miss),tot:x.miss,u:'てん',pts:1};
   return {ja:`${x.mon}がつに べんきょうすると、もらえるよ。`,vi:`Học trong tháng ${x.mon} là nhận được.`}}
  if(x.price){return {ja:`あと ${Math.max(0,x.price-n)}てん ためると、こうかん できるよ。（いま ${n}てん／${x.price}てん）`,vi:`Cần thêm ${Math.max(0,x.price-n)} điểm nữa. (Hiện có ${n}/${x.price})`,now:Math.min(n,x.price),tot:x.price,u:'てん',pts:1}}
  return null}
@@ -10118,10 +10121,114 @@ new MutationObserver(()=>{try{w33Scan();c33Lines(app)}catch(e){}}).observe(app,{
 .c33n .blank{width:3em}
 `;document.head.appendChild(st)})();
 
+/* ===== note 34 (test page only): exchanging points =====
+   Records keep their shape: S.pr.got, S.pr.ps (spent by item, so one item is paid once even from two phones).
+   New marks only in S.pr.seen ('af:<id>' = seen when it could be exchanged). */
+const p34P=x=>x.price||x.miss||0;
+const p34Ex=x=>!!x&&!S.pr.got[x.id]&&(!!x.price||(x.cat==='m'&&x.mon!==prMon()));
+prShop=function(){return PRG.filter(p34Ex)};
+const p34Fut=x=>x.cat==='m'&&x.mon!==prMon()&&!prMPast0(x.mon);
+const p34Pet=()=>{try{const o=prOwn().pet;const u=S.pr.use||{};return u.pet&&o.has(u.pet)?u.pet:o.size?[...o][0]:'neko'}catch(e){return 'neko'}};
+/* the small picture (72×72), drawn when it comes near the screen */
+function p34Pic(x){const g=x.g;
+ if(x.cat==='t'){const c=PR.TH[g[2]];return `<span class="p34i p34t" style="background:${c[4]}"><i style="background:${c[3]||c[1]}"></i><b style="background:${c[1]}">はじめる</b></span>`}
+ if(g[1]==='s'){const sc=`<span class="p34i">${PR.scene(g[2],(PR.SC[g[2]]&&PR.SC[g[2]][2])||'d')}</span>`;return g[3]&&g[3].length?sc+`<span class="p34i p34p">${PR.pet(p34Pet(),0,g[3])}</span>`:sc}
+ if(g[1]==='i')return `<span class="p34i p34p">${PR.pet(p34Pet(),0,g[3])}</span>`;
+ if(g[1]==='p')return `<span class="p34i p34p">${PR.pet(g[2],0)}</span>`;
+ return '<span class="p34i"></span>'}
+function p34Btn(x){const p=p34P(x),n=prBal();if(n>=p)return `<button type="button" class="p34b ok" data-p34buy="${x.id}"><b>こうかんする</b><small lang="vi">Đổi ★${p}</small></button>`;
+ return `<button type="button" class="p34b no" aria-disabled="true" data-p34buy="${x.id}"><b>あと ${p-n}てん</b><small lang="vi">Còn thiếu ${p-n} điểm ★${p}</small><span class="p34bar"><i style="width:${Math.round(n/p*100)}%"></i></span><span class="p34bn">${n}／${p}</span></button>`}
+const P34HINT='<p class="p34h" role="status">1にち べんきょうすると ＋10てん<br><span lang="vi">Học xong 1 ngày: +10 điểm</span></p>';
+const p34Kind=x=>x.cat==='m'?'m':x.cat==='t'?'t':x.g[1]==='i'?'i':x.g[1]==='s'?'s':'o';
+const P34F=[['all','ぜんぶ','Tất cả'],['m','きせつ','Theo mùa'],['i','ふく・もちもの','Đồ dùng'],['s','はいけい','Hình nền'],['t','いろ','Màu']];
+let P34K='all',P34FROM=null;
+function p34Name(x){return x.cat==='m'?`${x.mon}がつ`:prNameJ(x)}
+function p34NameV(x){return x.cat==='m'?`Tháng ${x.mon} · ${x.g[4]}`:(x.g[4]||'')}
+V2VIEWS.v2pts=function(){if(!S.pr)prInit();prPts();const n=prBal();
+ const L=prShop().filter(x=>P34K==='all'||p34Kind(x)===P34K).sort((a,b)=>{const da=Math.max(0,p34P(a)-n),db=Math.max(0,p34P(b)-n);return da-db||p34P(a)-p34P(b)||PRG.indexOf(a)-PRG.indexOf(b)});
+ app.innerHTML=`<div class="topq"><button class="icb" data-p34back aria-label="もどる">${IC.back}</button><b>ポイント<small lang="vi" style="display:block;font-weight:400;font-size:12px">Điểm</small></b></div>
+ <div class="pr-wal"><span>★</span><b>${n}</b><small>いまの ポイント<br>Điểm của bạn</small></div>
+ <div class="v2card"><h3 style="margin:0 0 8px">こうかん できる もの<small lang="vi" style="display:block;font-weight:400;font-size:13px">Có thể đổi</small></h3>
+ <div class="p34f" role="group">${P34F.map(([k,j,v])=>`<button type="button" data-p34k="${k}" aria-pressed="${P34K===k}" class="${P34K===k?'on':''}">${j}<small lang="vi">${v}</small></button>`).join('')}</div>
+ ${L.map(x=>`<div class="p34r"><button type="button" class="p34pic" data-p34big="${x.id}" aria-label="${esc(p34Name(x))}"><span data-p34lz="${x.id}"></span></button><span class="p34n"><b>${esc(p34Name(x))}</b>${p34Fut(x)?`<span class="small">${x.mon}がつに べんきょうすると ただ</span>`:''}<span class="small mute" lang="vi">${esc(p34NameV(x))}</span></span>${p34Btn(x)}</div>`).join('')||`<div class="small" style="padding:8px 0">${P34K==='all'?'ぜんぶ もって いるよ！<span lang="vi"> Bạn đã có tất cả!</span>':'この なかには ないよ。<span lang="vi"> Không có.</span>'}</div>`}</div>
+ <details class="v2card p34d"><summary><b>もらえる とき</b><small lang="vi"> · Khi nào được điểm?</small></summary><table class="pr-pt"><tr><td>1にちの べんきょうが おわった<small>Học xong bài hôm nay</small></td><td>＋10</td></tr><tr><td>ぬきうち テストを やった<small>Làm bài kiểm tra bất ngờ</small></td><td>＋5</td></tr><tr><td>スタンプが 7つ そろった<small>Đủ 7 con dấu</small></td><td>＋20</td></tr><tr><td>ばめんが ぜんぶ おわった<small>Học xong hết một chủ đề</small></td><td>＋50</td></tr></table><p class="small" style="margin-top:8px">やすんでも へらないよ。<span lang="vi">Nghỉ học cũng không bị trừ.</span></p></details>
+ <details class="v2card p34d"><summary><b>ポイントって なに？</b><small lang="vi"> · Điểm là gì?</small></summary><p style="margin:8px 0 0"><b>べんきょうすると たまる「ごほうびの てん」です。</b>たまったら、すきな いろや もちものと とりかえられます。おかねは かかりません。</p><p lang="vi" class="small mute">Điểm thưởng tích được khi học. Có thể đổi lấy màu hoặc đồ cho thú. Không tốn tiền.</p></details>
+ ${panel(tabs3())}`;
+ p34Lazy();prShop().forEach(x=>{S.pr.seen['shop:'+x.id]=1;if(n>=p34P(x))S.pr.seen['af:'+x.id]=1});save()};
+v2pts=V2VIEWS.v2pts;
+function p34Lazy(){const draw=el=>{const x=PRGI[el.dataset.p34lz];if(x)el.outerHTML=p34Pic(x)};const L=app.querySelectorAll('[data-p34lz]');
+ if(typeof IntersectionObserver==='undefined'){L.forEach(draw);return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'300px'});L.forEach(x=>io.observe(x))}
+/* a red dot on the settings row while something can be exchanged that she has not seen yet */
+const p34Dot=()=>{try{const n=prBal();return prShop().some(x=>n>=p34P(x)&&!S.pr.seen['af:'+x.id])}catch(e){return false}};
+{const _s=V2VIEWS.v2set;V2VIEWS.v2set=function(){_s.apply(this,arguments);try{if(app.querySelector('.p34set')||typeof NAMEED!=='undefined'&&NAMEED)return;if(!S.pr)prInit();
+  const h=`<button type="button" class="v2card p34set" data-v2go="pts"><span class="p34st">★</span><span style="flex:1;min-width:0"><b>${prBal()}てん ポイントで こうかんする</b><small lang="vi">Đổi quà bằng điểm</small></span>${p34Dot()?'<i class="p34dot" aria-label="あたらしい"></i>':''}<span aria-hidden="true">›</span></button>`;
+  const a=app.querySelector('.gv-topc')||app.querySelector('.topq');if(a)a.insertAdjacentHTML('afterend',h)}catch(e){}};v2set=V2VIEWS.v2set}
+/* remember where she came from; the back button goes there */
+window.addEventListener('click',e=>{const b=e.target.closest('[data-v2go="pts"]');if(!b||view==='v2pts')return;P34FROM={v:view,tab:typeof PRTAB!=='undefined'?PRTAB:null,y:scrollY}},true);
+/* the big sample, the confirm card */
+function p34Close(){document.querySelectorAll('.p34o,.pr-ask').forEach(z=>z.remove())}
+function p34Big(x){p34Close();const o=document.createElement('div');o.className='pr-lock p34o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="pr-lkc"><div class="p34bigp">${prPic(x)}</div><div class="pr-lknm">${esc(p34Name(x))}<small lang="vi">${esc(p34NameV(x))}</small></div>${p34Fut(x)?`<p class="small" style="margin:4px 0">${x.mon}がつに べんきょうすると、ただで もらえるよ。<br><span lang="vi">Học trong tháng ${x.mon} sẽ được tặng miễn phí.</span></p>`:''}${p34Btn(x)}<button class="v2b sub pr-lkok" data-p34x>とじる<small lang="vi">Đóng</small></button></div>`;
+ document.body.append(o);if(typeof addFuri==='function')addFuri(o)}
+prAsk=function(x){if(!x)return;const p=p34P(x),n=prBal();if(n<p){prLock(x);return}p34Close();document.querySelectorAll('.pr-lock').forEach(z=>z.remove());
+ const o=document.createElement('div');o.className='pr-ask';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="pr-card p34ask" style="animation:none"><div class="p34askp">${p34Pic(x)}</div><h3 style="margin:6px 0 2px">${esc(p34Name(x))}</h3><div class="small mute" lang="vi">${esc(p34NameV(x))}</div>
+ <p style="margin:10px 0 2px"><b>${p}てん つかうよ</b><br><span lang="vi">Dùng ${p} điểm</span></p><p class="p34cnt">いま ${n} → のこり ${n-p}<br><span lang="vi">Hiện có ${n} → còn ${n-p}</span></p>
+ ${p34Fut(x)?`<p class="small p34fut">${x.mon}がつに べんきょうすると、ただで もらえるよ。いま こうかんする？<br><span lang="vi">Học trong tháng ${x.mon} sẽ được tặng miễn phí. Bạn vẫn muốn đổi ngay?</span></p>`:''}
+ <button class="pr-gb" data-prok="${x.id}">こうかんする<small lang="vi">Đổi</small></button><button class="pr-gl" data-prno="1">やめる<small lang="vi">Thôi</small></button></div>`;document.body.append(o);if(typeof addFuri==='function')addFuri(o)};
+/* the locked card on the animals, backgrounds and colours screens gets the same button */
+{const _l=prLock;prLock=function(x,item){_l(x,item);try{const c=document.querySelector('.pr-lock:not(.p34o) .pr-lkc');if(!c||!p34Ex(x)||c.querySelector('[data-p34buy]'))return;const ok=c.querySelector('.pr-lkok');(ok||c).insertAdjacentHTML(ok?'beforebegin':'beforeend',p34Btn(x))}catch(e){}}}
+window.addEventListener('click',e=>{const t=e.target;
+ const k=t.closest('[data-p34k]');if(k){e.stopPropagation();P34K=k.dataset.p34k;try{sfx('pick')}catch(err){}render();return}
+ if(t.closest('[data-p34back]')){e.stopPropagation();const f=P34FROM;P34FROM=null;if(f&&f.v&&f.v!=='v2pts'){if(f.v==='v2pr'&&f.tab)PRTAB=f.tab;view=f.v}else view='v2mem';render();scrollTo(0,f?f.y:0);return}
+ const g=t.closest('[data-p34big]');if(g){e.stopPropagation();const x=PRGI[g.dataset.p34big];if(x)p34Big(x);return}
+ if(t.closest('[data-p34x]')||t.classList&&t.classList.contains('p34o')){e.stopPropagation();p34Close();return}
+ const b=t.closest('[data-p34buy]');if(b){e.stopPropagation();const x=PRGI[b.dataset.p34buy];if(!x||!p34Ex(x))return;
+  if(prBal()<p34P(x)){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');const nx=b.nextElementSibling;if(!(nx&&nx.classList.contains('p34h')))b.insertAdjacentHTML('afterend',P34HINT);try{sfx('ng')}catch(err){}return}
+  document.querySelectorAll('.pr-lock').forEach(z=>z.remove());prAsk(x);return}
+ /* the exchange itself is the old handler (data-prok); here only the sound */
+ const ok=t.closest('[data-prok]');if(ok){const x=PRGI[ok.dataset.prok];if(x&&!S.pr.got[x.id]&&prBal()>=p34P(x))setTimeout(()=>{if(S.pr.got[x.id])try{sfx('done')}catch(err){}},0)}},true);
+(()=>{const st=document.createElement('style');st.textContent=`
+.p34f{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+.p34f button{flex:none;min-height:44px;padding:4px 12px;border-radius:16px;border:2px solid #c9d3e3;background:#fff;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;line-height:1.15}
+.p34f button small{display:block;font-weight:400;font-size:11px}
+.p34f button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.p34r{display:flex;align-items:center;gap:10px;border-top:1px solid #dfe5ee;padding:10px 0;flex-wrap:wrap}
+.p34pic{display:flex;gap:4px;padding:0;border:none;background:none;cursor:pointer;flex:none;min-width:72px;min-height:72px}
+.p34i{display:block;width:72px;height:72px;border-radius:14px;overflow:hidden;background:#eef3f9;flex:none}
+.p34i>svg{width:100%;height:100%;display:block}
+.p34p svg{width:100%;height:100%}
+.p34t{position:relative}.p34t i{position:absolute;left:0;right:0;top:0;height:18px}.p34t b{position:absolute;left:8px;right:8px;bottom:12px;color:#fff;border-radius:10px;font-size:10px;text-align:center;padding:3px 0}
+.p34n{flex:1 1 70px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.p34n b{font-size:16px}
+.p34b{flex:none;min-width:100px;min-height:52px;border:none;border-radius:16px;font:inherit;cursor:pointer;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;position:relative}
+.p34b b{font-size:15px}.p34b small{font-size:11px}
+.p34b.ok{background:#1F2A5A;color:#fff}
+.p34r .p34b{margin-left:auto}
+.p34b.no{background:#E3E8F0;color:#5B6478;box-shadow:none}
+.p34bar{display:block;width:100%;height:4px;border-radius:2px;background:#cfd6e2;margin-top:4px;overflow:hidden}.p34bar i{display:block;height:100%;background:#5B6478}
+.p34bn{font-size:11px}
+.pr-lkc .p34b{width:100%;margin-top:10px}
+.p34b.shk{animation:p34shk .4s}
+@keyframes p34shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.p34b.shk{animation:none}}
+.p34h{flex-basis:100%;text-align:right;margin:4px 0 0;font-size:13px;font-weight:700;color:var(--navy)}
+.pr-lkc .p34h{text-align:center}
+.p34d summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.p34set{display:flex;align-items:center;gap:10px;width:100%;border:none;font:inherit;text-align:left;cursor:pointer;min-height:56px;color:inherit;position:relative}
+.p34set small{display:block;font-size:12px}
+.p34st{color:#e0a100;font-size:22px}
+.p34dot{width:10px;height:10px;border-radius:50%;background:#d6342c;flex:none}
+.p34bigp{width:100%;max-width:280px;margin:0 auto}
+.p34ask{text-align:center}.p34askp{display:flex;justify-content:center;gap:6px}
+.p34cnt{font-weight:700;margin:4px 0}
+.p34fut{background:#FFF1B8;border-radius:12px;padding:6px 10px}
+`;document.head.appendChild(st)})();
+
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230003226';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230004847';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
