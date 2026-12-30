@@ -2776,7 +2776,10 @@ function qtStart(){QT={t0:Date.now()}}
 function qtStop(){if(!QT||QT.t0==null)return null;const s=(Date.now()-QT.t0)/1000;QT.t0=null;return s>QT_MAX?null:Math.round(s*10)/10}
 function qlogAdd(key,ok,sec){dayMark('n');if(ok)dayMark('ok');S.qlog=S.qlog||{};const r=S.qlog[key]||{n:0,ok:0,t:0,tn:0,sh:0};r.n++;if(ok)r.ok++;if(sec!=null){r.t=Math.round((r.t+sec)*10)/10;r.tn++}r.ls=sec;r.lf='';S.qlog[key]=r;save()}
 const shakyDays=box=>box>=2?STEPS[Math.min(box,STEPS.length)-2]:1;
-function shakyFrom(store,key,prev){const w=prev?{...prev}:{box:0};w.box=w.box||0;w.due=addDays(shakyDays(w.box));store[key]=w;save();return shakyDays(w.box)}
+/* note 48-3: a right answer marked "not sure" (or slow) keeps the step, but the count of wrong answers (ng) is 0 again;
+   if the word was wrong today, the review stays tomorrow */
+const shakyDaysP=prev=>prev&&prev.nw===today()?1:shakyDays((prev&&prev.box)||0);
+function shakyFrom(store,key,prev){const w=prev?{...prev}:{box:0},n=shakyDaysP(prev);w.box=w.box||0;w.ng=0;w.at=Date.now();w.due=addDays(n);store[key]=w;save();return n}
 /* call right after grading a word (kind 'w', id) or a verb form (kind 'c', key). Returns the HTML shown under the answer. */
 function qtAfter(kind,key,ok,prev,sec){const vi=S.lang==='vi';
  if(kind){qlogAdd((kind==='c'?'c:':'')+key,ok,sec);const slow=ok&&sec!=null&&sec>=QT_SLOW;
@@ -2784,13 +2787,13 @@ function qtAfter(kind,key,ok,prev,sec){const vi=S.lang==='vi';
   LASTQ=ok?{kind,key,prev,slow}:null;if(ok&&slow){const r=S.qlog[(kind==='c'?'c:':'')+key];r.lf='s';r.sh=(r.sh||0)+1;save()}}
  else LASTQ=null;
  const tl=sec==null?(vi?'⏱ Trả lời sau hơn '+QT_MAX+' giây (không tính thời gian)':'⏱ こたえるまで '+QT_MAX+'びょう いじょう（じかんは かぞえない）'):(vi?'⏱ Thời gian trả lời: '+sec+' giây':'⏱ こたえるまで '+sec+'びょう');
- const self=kind&&ok?`<div class="small mute" style="margin-top:8px">${vi?'Bạn thấy thế nào?':'じぶんの てごたえは？'}</div><div class="row" style="margin-top:4px"><button data-qself="o" class="${LASTQ.slow?'':'on'}">${vi?'👍 Chắc chắn':'👍 わかった'}</button><button data-qself="s" class="${LASTQ.slow?'on':''}">${vi?'🤔 Chưa chắc':'🤔 あやしい'}</button></div><div class="small mute" id="qselfn">${LASTQ.slow?qShakyTxt(shakyDays((prev&&prev.box)||0),true):''}</div>`:'';
+ const self=kind&&ok?`<div class="small mute" style="margin-top:8px">${vi?'Bạn thấy thế nào?':'じぶんの てごたえは？'}</div><div class="row" style="margin-top:4px"><button data-qself="o" class="${LASTQ.slow?'':'on'}">${vi?'👍 Chắc chắn':'👍 わかった'}</button><button data-qself="s" class="${LASTQ.slow?'on':''}">${vi?'🤔 Chưa chắc':'🤔 あやしい'}</button></div><div class="small mute" id="qselfn">${LASTQ.slow?qShakyTxt(shakyDaysP(prev),true):''}</div>`:'';
  return `<div class="small mute" style="margin-top:10px">${tl}</div>${self}`}
 function qSelf(v,b){const vi=S.lang==='vi';if(!LASTQ)return;const {kind,key,prev}=LASTQ,store=kind==='c'?S.conj:S.words,lk=(kind==='c'?'c:':'')+key;
  if(v==='s'){shakyFrom(store,key,prev)}else{if(prev)store[key]={...prev};else delete store[key];kind==='c'?cgrade(key,true):grade(key,true)}
  const r=S.qlog&&S.qlog[lk];if(r){if(v==='s'&&r.lf!=='s')r.sh=(r.sh||0)+1;if(v!=='s'&&r.lf==='s'&&r.sh)r.sh--;r.lf=v;save()}
  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
- const n=document.getElementById('qselfn');if(n)n.textContent=v==='s'?qShakyTxt(shakyDays((prev&&prev.box)||0),false):''}
+ const n=document.getElementById('qselfn');if(n)n.textContent=v==='s'?qShakyTxt(shakyDaysP(prev),false):''}
 function qShakyTxt(d,slow){const vi=S.lang==='vi';return vi?(slow?'Trả lời hơi lâu, nên ':'')+(d<=1?'ngày mai sẽ ôn lại.':'sẽ ôn lại sớm hơn (sau '+d+' ngày).'):(slow?'じかんが かかったので、':'')+(d<=1?'あした もう いちど でます。':'はやめに もう いちど でます（'+d+'日ご）。')}
 function conjQ(key,pol){const vi=S.lang==='vi',[d,fk]=key.split('|');if(isAdjKey(key))return adjQ(key,pol);const v=vbInfo(d),c=conj(d,v[2]),f=cfOf(fk);
  const right=f[pol?4:3](c),reg=f[pol?3:4](c);
@@ -3150,7 +3153,7 @@ function pop(){const vi=S.lang==='vi';if(!POP){go('home');return}
 function popAnswer(v){const q=POP.qs[POP.i];if(POP.ans[POP.i])return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=POP.t0?Math.round((Date.now()-POP.t0)/100)/10:null;
  const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec!=null&&sec<=QT_MAX?sec:null);const after={...S.words[q.w]};
  const slow=ok&&sec!=null&&sec>=POP_SLOW;const a={v,ok,sec,prev,after,sh:false};POP.ans[POP.i]=a;if(slow)popShaky(POP.i,true);pop()}
-function popShaky(i,on){const a=POP.ans[i],q=POP.qs[i];if(!a||!a.ok)return;a.sh=on;if(on)shakyFrom(S.words,q.w,a.prev);else{S.words[q.w]={...a.after};save()}
+function popShaky(i,on){const a=POP.ans[i],q=POP.qs[i];if(!a||!a.ok)return;a.sh=on;if(on)shakyFrom(S.words,q.w,a.prev);else{S.words[q.w]={...a.after,at:Date.now()};save()}
  const r=S.qlog&&S.qlog[q.w];if(r){r.lf=on?'s':'';save()}}
 function popEnd(){const vi=S.lang==='vi',n=POP.qs.length,sc=POP.ans.filter(a=>a&&a.ok).length;
  if(!POP.saved){POP.saved=1;S.pop.log=(S.pop.log||[]).concat([{d:today(),sc,n}]).slice(-20);save()}
@@ -5809,7 +5812,8 @@ document.addEventListener('click',e=>{
  if(d.dqn!==undefined){DR.i++;drill();window.scrollTo(0,0);return}
  if(d.pq!==undefined){popAnswer(d.pq);return}
  if(d.pqn!==undefined){POP.i++;pop();window.scrollTo(0,0);return}
- if(d.psh!==undefined){const i=+d.psh;popShaky(i,!POP.ans[i].sh);const y=window.scrollY;popEnd();window.scrollTo(0,y);return}
+ if(d.psh!==undefined){const i=+d.psh;popShaky(i,!POP.ans[i].sh);shSet(b,POP.ans[i].sh);return}
+ if(d.prsh!==undefined){const x=FLX&&FLX.res&&FLX.res[+d.prsh];if(x&&x.ok){pracShaky(x,!x.sh);shSet(b,x.sh)}return}
  if(d.run!==undefined){runNext();return}
  if(d.cqs!==undefined){const ks=d.cqs.split(',');CQ={qs:shuffle(ks.flatMap(k=>conjQs(k,ks.length>1?2:3))),i:0,score:0,key:d.cqs,st:{}};sub=1;render();window.scrollTo(0,0);return}
  if(d.cqa!==undefined){cqAnswer(b,d.cqa);return}
@@ -6100,7 +6104,7 @@ const SFX_VOICE='[data-v2say],[data-spkl],[data-say],[data-fl=model],[data-fl=mi
 const SFX_SELF='[data-fa],[data-pq],[data-fl=stamp],[data-fl=rec]';
 const SFX_OLDANS=['qa','cqa','dq','dg','pa','kra'];
 const SFX_BACK='[data-v2prev],[data-v2quit],[data-v2back],[data-wback],[data-nameback],[data-opback],[data-lgback],[data-bgback],[data-scclose],[data-lglater],[data-vupcancel],[data-fl=later]';
-const SFX_PICK='[data-setsilent],[data-cxp],[data-cxf],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-cjt],[data-cjk],[data-csel],[data-wt],[data-scopen],[data-scpick],[data-bgp],[data-oplang],[data-ophon],[data-lgmode],[data-vupoff],[data-fl=tame],[data-fl=pol],[data-fl=shaky],[data-gq],[data-theme]';
+const SFX_PICK='[data-setsilent],[data-cxp],[data-cxf],[data-setlang],[data-settame],[data-setnew],[data-setconj],[data-cjt],[data-cjk],[data-csel],[data-wt],[data-scopen],[data-scpick],[data-bgp],[data-oplang],[data-ophon],[data-lgmode],[data-vupoff],[data-fl=tame],[data-fl=pol],[data-fl=shaky],[data-psh],[data-prsh],[data-gq],[data-theme]';
 const SFX_DONE='[data-fl=end],[data-bgok]';
 const SFX_MAIN='[data-fl=next],[data-fl=qnext],[data-fl=got],[data-fl=said],[data-fl=popdone],[data-v2start],[data-nextsc],[data-lgdo]';
 const voiceBusy=()=>{try{return !!PLAYING||(window.speechSynthesis&&speechSynthesis.speaking)||(!AU.paused&&!AU.ended)}catch(e){return false}};
@@ -6332,17 +6336,27 @@ function flQuestion(){const f=fl(),s=f.steps[f.i];const PK=PEEK!=null&&f.hist&&f
 /* note 8 A1/A3: the answer is marked first (so it is never counted twice), then the record, then the screen; the sound comes last */
 function flAnswer(v){const f=fl(),q=f.q[f.qi];if(!FQ||FQ.ans)return;const alt=q.alt&&q.alt[v],ok=v===q.r||!!alt;const sec=(Date.now()-FQ.t0)/1000;const slow=ok&&sec>=FL_SLOW;
  FQ.ans={v,ok,alt,slow,sec};try{
- if(q.t==='w'){const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.words,q.w,prev)}
- if(q.t==='c'){const prev=S.conj&&S.conj[q.key]?{...S.conj[q.key]}:null;cgrade(q.key,ok);qlogAdd('c:'+q.key,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;if(slow)shakyFrom(S.conj,q.key,prev)}
+ if(q.t==='w'){const prev=S.words[q.w]?{...S.words[q.w]}:null;grade(q.w,ok);qlogAdd(q.w,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;FQ.after={...S.words[q.w]};if(slow)shakyFrom(S.words,q.w,prev)}
+ if(q.t==='c'){const prev=S.conj&&S.conj[q.key]?{...S.conj[q.key]}:null;cgrade(q.key,ok);qlogAdd('c:'+q.key,ok,sec<=QT_MAX?Math.round(sec*10)/10:null);FQ.prev=prev;FQ.after={...S.conj[q.key]};if(slow)shakyFrom(S.conj,q.key,prev)}
  if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv),l=c.l[q.li],prev=c.l[q.li-1];KWS.t=KWS.t||{};const key=c.sc+'|'+l.c[0],r=KWS.t[key]||{lv:0};const lv=ok?Math.min((r.seen?r.lv+1:0),KWIV.length-1):0;KWS.t[key]={lv,seen:1,due:addDays(ok?KWIV[lv]:1),q:{say:prev&&prev.w!=='n'&&prev.w!=='s'?prev.ja:'',sit:prev?(prev.vi||''):'',c:l.c,ex:l.ex}};kwSave()}
  if(q.t==='kr'){const r=KWS.t[q.key];const lv=ok?Math.min(r.lv+1,KWIV.length-1):0;r.lv=lv;r.due=addDays(ok?KWIV[lv]:1);kwSave()}
  /* today's words: 2 right in a row; wrong answers come back later today */
  const id=q.t==='w'?q.w:q.t==='c'?'c:'+q.key:null;
- if(f.practice){f.res.push({q,ok,sec:Math.round(sec),sh:slow})}
+ if(f.practice){const x={q,ok,sec:Math.round(sec),sh:slow,prev:FQ.prev||null,after:FQ.after||null};f.res.push(x);if(slow)shMark(x,true)}
  else if(f.steps[f.i]==='quiz'&&id){f.st[id]=ok?(f.st[id]||0)+1:0;if(f.st[id]<NEED){const nq=q.t==='w'?wQ(wd(q.w),['fill','pic','audio','ja2vi']):{t:'c',...conjQ(q.key,!S.tame)};const pos=Math.min(f.q.length,f.qi+1+Math.min(3,f.q.length-f.qi-1));f.q.splice(pos,0,nq)}}
  else if(!ok&&q.t!=='kt'){const pos=Math.min(f.q.length,f.qi+3);f.q.splice(pos,0,{...q,c:shuffle([...q.c])})}
  }catch(e){errLog(e,'answer')}
  try{flSave()}catch(e){errLog(e,'save')}try{flQuestion()}catch(e){errLog(e,'answer screen')}sfx(alt?'close':ok?'ok':'ng')}
+/* note 48-1: "not sure" on the result list of the 10 questions. The record before the answer (prev) and after it (after) are kept with
+   each answer, so the button can be pressed and taken back. A result without them (older data) changes only the mark. */
+function shMark(x,on){const q=x.q,r=S.qlog&&S.qlog[q.t==='c'?'c:'+q.key:q.w];if(!r)return;if(on&&r.lf!=='s')r.sh=(r.sh||0)+1;if(!on&&r.lf==='s'&&r.sh)r.sh--;r.lf=on?'s':'';save()}
+function pracShaky(x,on){if(!x||!x.ok)return;const q=x.q,c=q.t==='c',key=c?q.key:q.w;x.sh=on;if(!key)return;if(c)S.conj=S.conj||{};const store=c?S.conj:S.words;
+ if(x.after){if(on)shakyFrom(store,key,x.prev);else{store[key]={...x.after,at:Date.now()};save()}}
+ shMark(x,on)}
+const shTxt=on=>on?L2('Chưa chắc ✓','あやしい ✓'):L2('Chưa chắc','あやしい');
+const shBtn=(attr,on)=>`<button type="button" ${attr} class="sh48" aria-pressed="${!!on}">${shTxt(on)}</button>`;
+const shWait=()=>`<span class="sh48w">${L2('Mai ôn lại','あした ふくしゅう')}</span>`;
+function shSet(b,on){b.setAttribute('aria-pressed',String(!!on));b.textContent=shTxt(on)}
 function flShaky(){const f=fl(),q=f.q[f.qi];if(f.practice&&f.res.length)f.res[f.res.length-1].sh=true;if(q.t==='w')shakyFrom(S.words,q.w,FQ.prev);if(q.t==='c')shakyFrom(S.conj,q.key,FQ.prev);const r=S.qlog&&S.qlog[q.t==='c'?'c:'+q.key:q.w];if(r){r.lf='s';r.sh=(r.sh||0)+1;save()}flQNext()}
 function flQNext(){const f=fl();if(FQ&&FQ.ans&&f.q[f.qi]){f.hist=f.hist||[];f.hist.push({q:f.q[f.qi],a:FQ.ans,qi:f.qi,n:f.q.length,s:f.steps[f.i]});if(f.hist.length>40)f.hist.shift()}f.qi++;FQ=null;flSave();if(f.qi>=f.q.length){flNext();return}flQuestion();window.scrollTo(0,0)}
 /* ---- speak the whole conversation (screen 16). Keeps one recording a day on this phone (newest "いえた！"). ---- */
@@ -6519,7 +6533,7 @@ popEnd=function(){S.pop=S.pop||{done:{},log:[]};const n=POP.qs.length,sc=POP.ans
  app.innerHTML=`${topQ()}<h2>${L2('Kiểm tra bất ngờ xong rồi!','ぬきうちテスト おわり！')}</h2><div style="background:var(--yel);border-radius:22px;padding:14px 20px;margin-bottom:12px">${vi2()?`<b style="font-size:48px">${sc}</b> <span style="font-size:20px;font-weight:700">/ ${n} câu đúng</span>`:`<span style="font-size:20px;font-weight:700">${n}もん ちゅう </span><b style="font-size:48px">${sc}</b><span style="font-size:20px;font-weight:700">もん せいかい</span>`}</div>
  <div class="small mute">${L2('Chạm vào từ để xem giải thích. Câu trả lời mất từ '+POP_SLOW+' giây được tự tính là chưa chắc.','ことばを さわると せつめいが でるよ。'+POP_SLOW+'びょう いじょう かかった もんだいは あやしい に なるよ。')}</div><div class="small mute" style="margin-top:4px">${L2('Đúng nhưng chưa chắc? Bấm "Chưa chắc" để từ đó ra lại sớm hơn.','せいかいでも あやしい ときは、『あやしい』を おすと はやめに また でるよ。')}</div>
  ${order.map(i=>{const q=POP.qs[i],a=POP.ans[i]||{},w=wd(q.w),slow=a.sec!=null&&a.sec>=POP_SLOW;
-  const lab=a.ok?`<button data-psh="${i}" class="small" style="border-radius:16px;padding:4px 10px;font:inherit;font-size:14px;font-weight:700;${a.sh?'background:var(--navy);color:#fff;border:2px solid var(--navy)':'background:#fff;color:var(--navy);border:2px solid var(--navy)'}">${a.sh?L2('Chưa chắc ✓','あやしい ✓'):L2('Chưa chắc','あやしい')}</button>`:`<span class="small" style="border-radius:16px;padding:4px 10px;background:var(--navy);color:#fff">${L2('Sẽ ôn lại','ふくしゅうする')}</span>`;
+  const lab=a.ok?shBtn(`data-psh="${i}"`,a.sh):shWait();
   return `<details class="v2card" style="padding:10px 14px"><summary style="list-style:none;display:flex;gap:10px;align-items:center"><b style="color:${a.ok?'var(--ok)':'var(--ng)'};font-size:22px">${a.ok?'✓':'✕'}</b><span style="flex:1"><b>${w?jaH(w):esc(q.r)}</b><br><span class="small">${w?esc(w.vi):''} · <span style="${slow?'color:var(--ng);font-weight:700':''}">${a.sec==null?'—':a.sec+L2(' giây','びょう')}</span></span></span>${lab}</summary><div class="small" style="margin-top:6px">${L2('Bạn chọn','えらんだ')}：${esc(nm(a.v||'—'))}${a.ok?'':` ／ ${L2('Đúng','ただしい')}：<b>${esc(nm(q.r))}</b>`}</div>${whyHtml(q)}</details>`}).join('')}
  ${gvMiniRow(2)}${panel(inFlow?`<button class="v2b" data-fl="popdone">${L2('Đóng dấu hôm nay','きょうの スタンプを おす')}</button>`:`<button class="v2b" data-tab="m">${L2('Trang chủ','ホーム')}</button>`)}`};
 
@@ -6690,8 +6704,8 @@ function startPrac(ids){const pool=(ids&&ids.length?ids:Object.keys(S.words)).fi
 function alertBox(t){const d=document.createElement('div');d.className='v2card';d.style.cssText='position:fixed;left:20px;right:20px;top:20px;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.15)';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function pracEnd(){const r=FLX.res,n=r.length,sc=r.filter(x=>x.ok).length;const order=[...r.filter(x=>!x.ok),...r.filter(x=>x.ok)];
  app.innerHTML=`<h2>${L2('Luyện xong rồi!','れんしゅう おわり！')}</h2><div style="background:var(--yel);border-radius:22px;padding:14px 20px;margin-bottom:12px"><b style="font-size:48px">${sc}</b> <span style="font-size:20px;font-weight:700">/ ${n} ${L2('câu đúng','もん せいかい')}</span></div>
- <div class="small mute">${L2('Chạm vào từ để xem giải thích','ことばを さわると せつめいが でるよ')}</div>
- ${order.map(x=>{const w=x.q.w?wd(x.q.w):null;return `<details class="v2card" style="padding:10px 14px"><summary style="list-style:none;display:flex;gap:10px;align-items:center"><b style="color:${x.ok?'var(--ok)':'var(--ng)'};font-size:22px">${x.ok?'✓':'✕'}</b><span style="flex:1"><b>${w?jaH(w):esc(x.q.r)}</b><br><span class="small">${w?esc(w.vi):''} · ${x.sec}${L2(' giây','びょう')}</span></span><span class="small" style="border-radius:16px;padding:4px 10px;${x.ok?'border:2px solid var(--navy)':'background:var(--navy);color:#fff'}">${x.ok?(x.sh?L2('Chưa chắc ✓','あやしい ✓'):L2('Chưa chắc','あやしい')):L2('Sẽ ôn lại','ふくしゅうする')}</span></summary>${whyHtml(x.q)}</details>`}).join('')}
+ <div class="small mute">${L2('Chạm vào từ để xem giải thích','ことばを さわると せつめいが でるよ')}</div><div class="small mute" style="margin-top:4px">${L2('Đúng nhưng chưa chắc? Bấm "Chưa chắc" để từ đó ra lại sớm hơn.','せいかいでも あやしい ときは、『あやしい』を おすと はやめに また でるよ。')}</div>
+ ${order.map(x=>{const w=x.q.w?wd(x.q.w):null;return `<details class="v2card" style="padding:10px 14px"><summary style="list-style:none;display:flex;gap:10px;align-items:center"><b style="color:${x.ok?'var(--ok)':'var(--ng)'};font-size:22px">${x.ok?'✓':'✕'}</b><span style="flex:1"><b>${w?jaH(w):esc(x.q.r)}</b><br><span class="small">${w?esc(w.vi):''} · ${x.sec}${L2(' giây','びょう')}</span></span>${x.ok?shBtn(`data-prsh="${r.indexOf(x)}"`,x.sh):shWait()}</summary>${whyHtml(x.q)}</details>`}).join('')}
  ${panel(`<div class="v2row"><button class="v2b half" data-w10again>${L2('Làm lại','もういちど')}</button><button class="v2b sub half" data-tab="m">${L2('Trang chủ','ホーム')}</button></div>`)}`}
 /* scenes (26) */
 let SCOPEN=null;
@@ -10413,30 +10427,32 @@ new MutationObserver(()=>{try{w38Fix()}catch(e){}}).observe(app,{childList:true}
 const POL38=[['はい','うん'],['いいえ','ううん'],['わかりました','わかった'],['あちら','あっち'],['こちら','こっち'],['そちら','そっち'],['どちら','どっち'],['〜さん','〜さま'],['〜さん','〜ちゃん'],['〜さん','〜くん'],['ありがとうございます','ありがとう'],['すみません','ごめんね'],['ええ','うん'],['いいです','いいよ'],['わたくし','わたし'],['わたし','ぼく'],['かた','ひと'],['ございます','あります'],['かしこまりました','わかりました'],['けっこうです','いらない'],['いらない','いりません']];
 function chk38(){const out=[];Q.forEach(q=>{const r=q.c[0];q.c.slice(1).forEach(o=>{if(POL38.some(p=>(p[0]===r&&p[1]===o)||(p[1]===r&&p[0]===o))&&!(WHYF[q.w]&&WHYF[q.w].clue))out.push(q.w+':'+o)})});return out}
 
-/* ===== note 39 (test page only): a word goes down only after two wrong answers in a row ===== */
-/* Each word (and each conjugation form, and each conversation answer) keeps ng = wrong answers in a row (none = 0).
-   1st wrong: the step stays, ng 1, next review tomorrow. 2nd wrong in a row: down (5 -> 3, 1-4 -> 0), ng 0, tomorrow.
+/* ===== notes 39 and 48 (test page only): how a word goes down =====
+   Each word (and each conjugation form, and each conversation answer) keeps ng = wrong answers in a row (none = 0).
+   Step 5: the 1st wrong keeps the step (ng 1), the 2nd in a row goes down to 3. Steps 1-4: one wrong goes down one step. Step 0 stays.
+   After any wrong answer ng is 1 or more and the next review is tomorrow. At most one step down a day (nd).
    Right: up one step as before, ng 0. A right answer on a day with a wrong answer ("もう いちど") only sets ng 0:
-   the step and tomorrow's review stay. At most one step down a day. "あやしい" and slow answers are as before.
+   the step and tomorrow's review stay.
    Records keep their shape: ng / nw (day of the last wrong) / nd (day it went down) / at (time of the answer) are added. */
 let G39=null;
 function g39(store,key,ok,orig,gk){const t=today(),p=store[key]?{...store[key]}:null;
  if(ok){if(p&&p.nw===t){dayMark('g');store[key]={...p,ng:0,at:Date.now()};G39={k:gk,kind:'redo',from:p.box||0,to:p.box||0};save();return}
   orig(key,true);const w=store[key];w.ng=0;w.at=Date.now();G39={k:gk,kind:'up',from:p?p.box||0:0,to:w.box||0};save();return}
  dayMark('g');const w=p||{box:0};const b=w.box||0;let kind;
- if(!p){w.box=0;w.ng=1;kind='first'}
- else if(w.nd===t){w.ng=1;kind='held'}
- else if((w.ng||0)>=1){w.box=b>=5?3:0;w.ng=0;w.nd=t;kind=w.box<b?'drop':'held'}
- else{w.ng=1;kind='first'}
+ if(!p||b<=0||w.nd===t){w.box=b;kind='held'}
+ else if(b>=5){if((w.ng||0)>=1){w.box=3;w.nd=t;kind='drop'}else kind='first'}
+ else{w.box=b-1;w.nd=t;kind='drop1'}
+ w.ng=1;
  w.due=addDays(1);w.nw=t;w.at=Date.now();store[key]=w;G39={k:gk,kind,from:b,to:w.box||0};save()}
 {const _g=grade;grade=function(id,ok){return g39(S.words,id,ok,_g,id)}}
 {const _c=cgrade;cgrade=function(key,ok){S.conj=S.conj||{};return g39(S.conj,key,ok,_c,'c:'+key)}}
-/* conversation answers (lv 0-4): the same rule; from the top (4) a 2nd wrong goes to 2 */
+/* conversation answers (lv 0-4): the top (4) goes to 2 at the 2nd wrong in a row; 1-3 go down one step at one wrong */
 function kw39(key,r0,ok){const t=today(),r=KWS.t&&KWS.t[key];if(!r)return;
+ if(r0){if(r0.nw)r.nw=r0.nw;if(r0.nd)r.nd=r0.nd}/* the answer writes a new record: the days of the last wrong are carried over */
  if(!r0){r.ng=ok?0:1;if(!ok)r.nw=t;r.at=Date.now();kwSave();return}
  if(ok){if(r0.nw===t){r.lv=r0.lv;r.due=r0.due;}r.ng=0;r.at=Date.now();kwSave();return}
  const top=KWIV.length-1;let lv=r0.lv||0;
- if(r0.nd===t){r.ng=1}else if((r0.ng||0)>=1){lv=lv>=top?2:0;r.ng=0;r.nd=t}else r.ng=1;
+ r.ng=1;if(r0.nd!==t){if(lv>=top){if((r0.ng||0)>=1){lv=2;r.ng=0;r.nd=t}}else if(lv>0){lv--;r.nd=t}}
  r.lv=lv;r.due=addDays(1);r.nw=t;r.at=Date.now();kwSave()}
 const kwKey39=q=>{if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv);return c?c.sc+'|'+c.l[q.li].c[0]:null}return q.t==='kr'?q.key:null};
 {const _a=flAnswer;flAnswer=function(v){let key=null,r0=null;try{const f=fl(),q=f&&f.q[f.qi];if(q&&FQ&&!FQ.ans&&(q.t==='kt'||q.t==='kr')){key=kwKey39(q);r0=KWS.t&&KWS.t[key]?{...KWS.t[key]}:null}}catch(e){}
@@ -10448,18 +10464,20 @@ const kwKey39=q=>{if(q.t==='kt'){const c=KWC.find(x=>x.id===q.conv);return c?c.s
 /* two phones: the record answered later wins as one set (box, due, ng together) */
 {const _m=mergeS;mergeS=function(L,R){const o=_m(L,R);['words','conj'].forEach(k=>{const a=(L||{})[k]||{},b=(R||{})[k]||{};for(const id in a){if(id in b&&a[id]&&b[id]&&a[id].at&&b[id].at)o[k][id]=a[id].at>=b[id].at?a[id]:b[id]}});return o}}
 {const _m=mergeK;mergeK=function(L,R){const o=_m(L,R);const a=(L||{}).t||{},b=(R||{}).t||{};if(o.t)for(const id in a){if(id in b&&a[id]&&b[id]&&a[id].at&&b[id].at)o.t[id]=a[id].at>=b[id].at?a[id]:b[id]}return o}}
-/* 39-3 the wrong-answer screen: the bars stay (1st) or one part goes (2nd, 0.35s) */
-function lv39H(kind,from,to){const n=5,b=Math.min(to,5),p=Math.min(from,5);let h='';for(let i=0;i<n;i++)h+=`<i class="${i<b?'on':i<p&&kind==='drop'?'on dn':''}"></i>`;
- const txt=kind==='drop'?L2('Sai 2 lần liên tiếp nên mức nhớ giảm một chút.','2かい つづけて まちがえたから、すこし さがったよ。'):L2('Chưa giảm. Sai lần nữa mới giảm.','まだ さがらないよ。つぎも まちがえると さがるよ。');
+/* 39-3, 48-4 the wrong-answer screen: the bars stay, or what was lost goes away (0.35s). kind: first = step 5, 1st wrong; drop = 5 to 3; drop1 = one step; held = no change */
+function lv39H(kind,from,to){const n=5,b=Math.min(to,5),p=Math.min(from,5);let h='';for(let i=0;i<n;i++)h+=`<i class="${i<b?'on':i<p&&(kind==='drop'||kind==='drop1')?'on dn':''}"></i>`;
+ const txt=kind==='drop'?L2('Sai 2 lần liên tiếp nên mức nhớ giảm một chút.','2かい つづけて まちがえたから、すこし さがったよ。'):kind==='drop1'?L2('Mức nhớ giảm 1 bậc. Mai mình ôn lại nhé.','1つ さがったよ。あした また やろうね。'):kind==='held'?L2('Mai mình ôn lại nhé.','あした また やろうね。'):L2('Chưa giảm. Sai lần nữa mới giảm.','まだ さがらないよ。つぎも まちがえると さがるよ。');
  return `<div class="lv39" data-k="${kind}"><div class="lvup" style="margin:2px 0" aria-label="${L2('Mức nhớ','おぼえた どあい')} ${b}/5"><span class="small">${L2('Mức nhớ','おぼえた どあい')}</span><span class="lvb">${h}</span>${b>=5?`<svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" class="lvcr" width="22" height="18" viewBox="0 0 16 13" aria-hidden="true"><path d="M1 4l3.5 3L8 1l3.5 6L15 4l-1.5 8h-11z" fill="#e7b52c" stroke="#9a6a00" stroke-width="1" stroke-linejoin="round"/></svg>`:''}</div><div class="small g39">${txt}</div></div>`}
 function lv39Fix(){const h=app.querySelector('.fxh[data-fx="ng"]');if(!h||app.querySelector('.lv39'))return;let id=null,prev=null,cur=null;
  if(view==='v2flow'&&typeof FQ!=='undefined'&&FQ&&FQ.ans&&!FQ.ans.ok&&!(typeof PEEK!=='undefined'&&PEEK!=null)){const q=fl().q[fl().qi];if(q&&(q.t==='w'||q.t==='c')){id=q.t==='c'?'c:'+q.key:q.w;prev=FQ.prev;cur=q.t==='c'?(S.conj||{})[q.key]:S.words[q.w]}}
  else if(view==='pop'&&POP&&POPV==null){const I=POP.ans[POP.i]?POP.i:POP.i-1;const a=POP.ans[I];if(a&&!a.ok){id=POP.qs[I].w;prev=a.prev;cur=S.words[id]}}
- if(!id||!cur||!G39||G39.k!==id)return;const k=G39.kind==='drop'?'drop':'first';h.insertAdjacentHTML('afterend',lv39H(k,G39.from,G39.to))}
+ if(!id||!cur||!G39||G39.k!==id)return;const k=G39.kind;h.insertAdjacentHTML('afterend',lv39H(k,G39.from,G39.to))}
 new MutationObserver(()=>{try{lv39Fix()}catch(e){}}).observe(app,{childList:true});
 /* the conjugation screen: the same line under the answer */
-{const _f=c24fb;c24fb=function(q){let h=_f(q);try{if(q&&q.ok===false&&!q.un&&G39){const key=q.t==='a'?'c:a:'+q.d+'|'+q.k.slice(2):'c:'+q.d+'|'+F24[q.k].ck;if(G39.k===key)h=h.replace('<div class="c">','<div class="c">'+lv39H(G39.kind==='drop'?'drop':'first',G39.from,G39.to))}}catch(e){}return h}}
+{const _f=c24fb;c24fb=function(q){let h=_f(q);try{if(q&&q.ok===false&&!q.un&&G39){const key=q.t==='a'?'c:a:'+q.d+'|'+q.k.slice(2):'c:'+q.d+'|'+F24[q.k].ck;if(G39.k===key)h=h.replace('<div class="c">','<div class="c">'+lv39H(G39.kind,G39.from,G39.to))}}catch(e){}return h}}
 (()=>{const st=document.createElement('style');st.textContent=`.lv39{margin:0 0 2px}.lv39 .lvup{margin:0!important}.lv39 .g39{font-weight:700;color:var(--navy);margin-top:0;font-size:12.5px;line-height:1.35}
+.sh48{flex:none;min-height:44px;min-width:44px;border-radius:22px;padding:4px 12px;font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--navy);border:2px solid var(--navy);cursor:pointer}
+.sh48[aria-pressed=true]{background:var(--navy);color:#fff}.sh48w{flex:none;font-size:13px;color:var(--mute)}
 .lv39 .lvb i.dn{animation:dn39 .35s ease-out forwards}@keyframes dn39{from{opacity:1;transform:scaleY(1)}to{opacity:.15;transform:scaleY(.4)}}
 @media (prefers-reduced-motion: reduce){.lv39 .lvb i.dn{animation:none;opacity:.15}}`;document.head.appendChild(st)})();
 
@@ -10701,8 +10719,9 @@ const IMG2={s_takai:['p45_takai','p45_desk_hi'],d_osoi:['p20_d_osoi','p45_kame']
 function pics2(w){const p=IMG2[w.id];if(!p)return '';const m=m43(w);
  return `<div class="i45">${p.map((im,i)=>`<figure class="i45f"><span class="i45n">${'①②'[i]}</span>${picN(im,'i45i')}<figcaption>${esc(m[i]?m[i][1]:'')}</figcaption></figure>`).join('')}</div>`}
 /* the word page, the new-word screen and the back of a card: the two pictures in place of the one */
-function put2(root,w,sel){try{if(!IMG2[w.id]||!root)return;if(root.querySelector('.i45'))return;const im=root.querySelector(sel||'img.bp');if(!im)return;const box=im.closest('.bigpic')||im.parentNode;
- if(box.classList&&box.classList.contains('v2card')){box.innerHTML=pics2(w);return}box.outerHTML=pics2(w)}catch(e){}}
+function put2(root,w,sel){try{if(!IMG2[w.id]||!root)return;if(root.querySelector('.i45'))return;const im=root.querySelector(sel||'img.bp');if(!im)return;const box=im.closest('.bigpic');
+ /* note 47-1: only the picture is changed. On the back of a card the picture stands beside the word, the meaning and the sentence. */
+ if(box)box.outerHTML=pics2(w);else im.outerHTML=pics2(w)}catch(e){}}
 {const _d=wDetail;wDetail=function(){_d.apply(this,arguments);const w=wd(WD);if(w)put2(app,w)}}
 {const _n=flNew;flNew=function(){_n.apply(this,arguments);try{const f=fl(),w=wd(f.words[f.qi]);if(w)put2(app,w)}catch(e){}}}
 {const _c=flCard;flCard=function(){_c.apply(this,arguments);try{if(!FC)return;const w=wd(FC.id);const k=app.querySelector('.card3 .f.k');if(w&&k)put2(k,w)}catch(e){}}}
@@ -10761,9 +10780,15 @@ const p46Learned=()=>p46All().filter(p=>S.learned&&S.learned[p.a]&&S.learned[p.b
 /* the other opposites a word has: with the same meaning (never a wrong choice), or another meaning (one of them is a wrong choice) */
 const X46={f_atsui:['tk_suzushii'],f_samui:['tk_atatakai'],tk_suzushii:['f_atsui'],tk_atatakai:['f_samui'],k_muzukashii:['d_yasashii'],s_ookii:['ys_chiisana'],s_chiisai:['ys_ookina'],ys_ookina:['s_chiisai'],ys_chiisana:['s_ookii'],
  ys_hayai2:['kz_hayai'],kz_hayai:['ys_hayai2'],hi_otoko:['hi_dansei'],hi_onna:['hi_josei'],hi_dansei:['hi_otoko'],hi_josei:['hi_onna'],ys_ii:['c_oishii'],k_hajimaru:['k_hajimeru'],k_owaru:['k_yameru']};
+/* note 47-3: other right opposites. OK46: right when typed, never a choice. NO46: too near to be a choice, but not taken as right when typed */
+const OK46={k_muzukashii:['d_yasashii'],f_atsui:['tk_suzushii'],f_samui:['tk_atatakai'],tk_suzushii:['f_atsui'],tk_atatakai:['f_samui'],s_ookii:['ys_chiisana'],s_chiisai:['ys_ookina'],ys_ookina:['s_chiisai'],ys_chiisana:['s_ookii'],
+ hi_otoko:['hi_josei'],hi_onna:['hi_dansei'],hi_dansei:['hi_onna'],hi_josei:['hi_otoko'],r_hai:['r_uun'],r_uun:['r_hai'],r_iie:['r_un'],r_un:['r_iie'],kz_saisho:['kz_owari'],kz_owari:['kz_saisho'],kz_hajime:['kz_saigo'],kz_saigo:['kz_hajime']};
+const NO46={k_hajimaru:['k_yameru'],k_yameru:['k_hajimaru'],k_owaru:['k_hajimeru'],k_hajimeru:['k_owaru'],d_mae:['mc_ura'],mc_ura:['d_mae'],mc_ushiro:['mc_omote'],mc_omote:['mc_ushiro']};
+/* every right answer for one question: the pair's own word first, then the words of other pairs with the same meaning here, then OK46 */
+const also46=q=>{const o=new Set();p46All().forEach(p=>{if(p.k===q.k)return;if(p.a===q.s&&p.av===q.sv)o.add(p.b);else if(p.b===q.s&&p.bv===q.sv)o.add(p.a)});(OK46[q.s]||[]).forEach(x=>o.add(x));o.delete(q.t);return [...o].filter(x=>wd(x))};
 function q46Make(p,dir){const [s,t,sv,tv]=dir?[p.b,p.a,p.bv,p.av]:[p.a,p.b,p.av,p.bv];const sw=wd(s),tw=wd(t);const all=p46All();
  const same=new Set([s,t]);const other=[];all.forEach(q=>{if(q.k===p.k)return;let m=null,o=null;if(q.a===s){m=q.av;o=q.b}else if(q.b===s){m=q.bv;o=q.a}if(!o)return;if(m===sv)same.add(o);else other.push(o)});
- (X46[s]||[]).forEach(x=>same.add(x));(X46[t]||[]).forEach(x=>same.add(x));
+ (X46[s]||[]).forEach(x=>same.add(x));(X46[t]||[]).forEach(x=>same.add(x));[OK46,NO46].forEach(m=>(m[s]||[]).forEach(x=>same.add(x)));
  const bad=x=>same.has(x)||!wd(x)||yomi(wd(x))===yomi(tw)||yomi(wd(x))===yomi(sw);
  const pool=(f)=>shuffle([...new Set(all.flatMap(q=>[q.a,q.b]))].filter(x=>!bad(x)&&f(wd(x),all.find(q=>q.a===x||q.b===x))));
  const ch=[];const ot=other.filter(x=>!bad(x));if(ot.length)ch.push(shuffle(ot)[0]);
@@ -10777,7 +10802,7 @@ function q46Prompt(q){const w=wd(q.s);const im=antImg(q.pair[0],q.pair[1],q.s);
  <div class="q46q">${L2('Từ trái nghĩa là gì?','はんたいの ことばは？')}</div>`}
 const kana46=t=>String(t||'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const norm46=t=>kana46(String(t||'').trim().replace(/[\s　。．.、]/g,''));
-const answers46=w=>{const o=new Set([norm46(yomi(w)),norm46(noParen(w.ja))]);const m=String(w.ja).match(/（([^）]*)）/);if(m)o.add(norm46(m[1]));if(HOMO[w.id])o.add(norm46(HOMO[w.id]));return o};
+const answers46=w=>{const o=new Set([norm46(yomi(w)),norm46(noParen(w.ja))]);const m=String(w.ja).match(/（([^）]*)）/);if(m)o.add(norm46(m[1]));if(HOMO[w.id])o.add(norm46(HOMO[w.id]));if(w.id==='d_yasashii')o.add('易しい');return o};
 const DK46={'が':'か','ぎ':'き','ぐ':'く','げ':'け','ご':'こ','ざ':'さ','じ':'し','ず':'す','ぜ':'せ','ぞ':'そ','だ':'た','ぢ':'ち','づ':'つ','で':'て','ど':'と','ば':'は','び':'ひ','ぶ':'ふ','べ':'へ','ぼ':'ほ','ぱ':'は','ぴ':'ひ','ぷ':'ふ','ぺ':'へ','ぽ':'ほ','ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ'};
 const flat46=t=>[...t].map(c=>DK46[c]||c).join('');
 function near46(a,b){if(!a||!b)return false;if(flat46(a)===flat46(b))return true;if(Math.abs(a.length-b.length)>1)return false;
@@ -10785,7 +10810,7 @@ function near46(a,b){if(!a||!b)return false;if(flat46(a)===flat46(b))return true
 function q46Show(){const Q=Q46;if(!Q)return;if(Q.i>=Q.qs.length){q46End();return}const q=Q.qs[Q.i];const n=Q.qs.length;
  const top=`<div class="topq"><button class="icb" data-q46x aria-label="${L2('Dừng','やめる')}">${IC.back}</button>${segBar(Q.i,n)}<span style="width:8px"></span></div>`;
  if(!Q.ans){
-  if(Q.mode==='c'){app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="chs">${q.c.map(x=>`<button data-q46a="${x}">${jaH(wd(x))}</button>`).join('')}</div>`)}`}
+  if(Q.mode==='c'){app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="chs q46ch">${q.c.map(x=>`<button data-q46a="${x}">${jaH(wd(x))}</button>`).join('')}</div>`)}`}
   else{const tw=wd(q.t);const hint=Q.hint>=2?`<div class="q46h">${L2('Gợi ý','ヒント')}：${esc(yomi(tw)[0])}${'□'.repeat(Math.max(0,yomi(tw).length-1))}（${yomi(tw).length}${L2(' chữ','もじ')}）</div>`:Q.hint===1?`<div class="q46h">${L2('Gợi ý','ヒント')}：${esc(yomi(tw)[0])}…</div>`:'';
    app.innerHTML=`${top}${q46Prompt(q)}<div class="q46in"><input id="q46t" type="text" inputmode="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${L2('Gõ bằng hiragana','ひらがなで かく')}">${Q.close?`<div class="q46c">${L2('Gần đúng! Viết lại nhé.','おしい！ もう いちど かいてね。')}</div>`:''}${hint}
    <div class="v2row q46k"><button class="v2b sub" data-q46hint>${L2('Gợi ý','ヒント')}</button><button class="v2b sub" data-q46dk>${L2('Không biết','わからない')}</button><button class="v2b" data-q46go>${L2('Trả lời','こたえる')}</button></div></div>`;
@@ -10801,14 +10826,15 @@ function q46Show(){const Q=Q46;if(!Q)return;if(Q.i>=Q.qs.length){q46End();return
   else{const cp=p46All().find(p=>p.a===a.v||p.b===a.v);const co=cp?wd(cp.a===a.v?cp.b:cp.a):null;const cm=cp?(cp.a===a.v?cp.av:cp.bv):cw.vi;
    why=co?L2(`Trái nghĩa của「${cn}」(${cm}) là「${noParen(co.ja)}」. Trái nghĩa của「${sn}」(${q.sv}) là「${tn}」.`,`「${cn}」（${cm}）の はんたいは「${noParen(co.ja)}」。「${sn}」（${q.sv}）の はんたいは「${tn}」。`):L2(`Trái nghĩa của「${sn}」(${q.sv}) là「${tn}」.`,`「${sn}」（${q.sv}）の はんたいは「${tn}」。`)}}
  else if(!a.ok)why=L2(`Trái nghĩa của「${noParen(sw.ja)}」(${q.sv}) là「${noParen(tw.ja)}」.`,`「${noParen(sw.ja)}」（${q.sv}）の はんたいは「${noParen(tw.ja)}」。`);
- app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="scroll">${a.ok?`<div class="fxh" style="color:var(--ok);font-size:24px;font-weight:800;display:flex;gap:6px;align-items:center">${IC.chk.replace('<svg','<svg width="26" height="26"')} ${L2('Đúng rồi!','せいかい！')}</div>`:`<div class="fxh" style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>${why?`<div class="small q46w">${esc(why)}</div>`:''}`}${both}</div><div style="margin-top:10px"><button class="v2b" data-q46n>${L2('Tiếp','つぎへ')}</button></div>`)}`;
+ app.innerHTML=`${top}${q46Prompt(q)}${panel(`<div class="scroll">${a.ok?`<div class="fxh" style="color:var(--ok);font-size:24px;font-weight:800;display:flex;gap:6px;align-items:center">${IC.chk.replace('<svg','<svg width="26" height="26"')} ${L2('Đúng rồi!','せいかい！')}</div>${a.v&&a.v!==q.t?`<div class="small q46w">${esc(L2(`「${noParen(wd(a.v).ja)}」 cũng đúng. Cặp này là 「${noParen(tw.ja)}」.`,`「${noParen(wd(a.v).ja)}」も あってる。この くみは「${noParen(tw.ja)}」。`))}</div>`:''}`:`<div class="fxh" style="color:var(--ng);font-size:22px;font-weight:800">${L2('Chưa đúng, không sao!','ちがうよ、だいじょうぶ！')}</div>${why?`<div class="small q46w">${esc(why)}</div>`:''}`}${both}</div><div style="margin-top:10px"><button class="v2b" data-q46n>${L2('Tiếp','つぎへ')}</button></div>`)}`;
  if(typeof addFuri==='function')try{addFuri(app)}catch(e){}}
 function q46Mark(q,ok,v){const Q=Q46;Q.ans={ok,v};const r=ANTI()[q.k]||{ok:0,ng:0,run:0,last:''};if(ok){r.ok++;r.run=(r.run||0)+1}else{r.ng++;r.run=0}r.last=ok?'ok':'ng';r.at=Date.now();S.anti[q.k]=r;save();
  if(!Q.again[q.k]&&!q.re){Q.res.push({q,ok})}else if(q.re){const x=Q.res.find(z=>z.q.k===q.k);if(x)x.re=ok}
  if(!ok&&!q.re&&!Q.again[q.k]){Q.again[q.k]=1;Q.qs.push(Object.assign({},q,{re:1,c:shuffle([...q.c])}))}
  try{sfx(ok?'ok':'ng')}catch(e){}q46Show()}
 function q46Type(v){const Q=Q46,q=Q.qs[Q.i];const tw=wd(q.t);const x=norm46(v);if(!x)return;const ok=answers46(tw);if(ok.has(x)){q46Mark(q,true,q.t);return}
- if([...ok].some(y=>near46(x,y))&&!Q.closeUsed){Q.close=1;Q.closeUsed=1;Q.keep=v;q46Show();return}q46Mark(q,false,null)}
+ const al=also46(q),hit=al.find(id=>answers46(wd(id)).has(x));if(hit){q46Mark(q,true,hit);return}
+ if([...ok,...al.flatMap(id=>[...answers46(wd(id))])].some(y=>near46(x,y))&&!Q.closeUsed){Q.close=1;Q.closeUsed=1;Q.keep=v;q46Show();return}q46Mark(q,false,null)}
 function q46End(){const Q=Q46;const n=Q.res.length,ok=Q.res.filter(r=>r.ok).length;const ng=Q.res.filter(r=>!r.ok);
  app.innerHTML=`<div class="topq"><button class="icb" data-q46x aria-label="${L2('Quay lại','もどる')}">${IC.back}</button><b>${L2('Đố từ trái nghĩa','はんたいの クイズ')}</b></div>
  <div class="v2card" style="text-align:center"><div style="font-size:28px;font-weight:800">${L2(`Đúng ${ok}/${n} câu`,`${n}もん ちゅう ${ok}もん せいかい`)}</div></div>
@@ -10847,6 +10873,8 @@ document.addEventListener('click',e=>{if(Q46&&e.target.closest&&e.target.closest
 .i45{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.i45f{position:relative;margin:0;background:#fff;border-radius:14px;padding:6px 4px 4px;border:1px solid #E3E9F2;min-width:0}
 .i45n{position:absolute;left:6px;top:2px;font-size:26px;font-weight:800;line-height:1;color:var(--navy);background:#ffffffd0;border-radius:8px;padding:0 2px}.i45i,.i45f img{width:100%;height:auto;aspect-ratio:5/4;object-fit:contain;display:block}
 .i45f figcaption{font-weight:800;font-size:17px;margin-top:2px}
+/* the back of a card on a low screen: the ①② meanings are written just below, so the pictures go without them */
+@media (max-height:760px){.f.k .i45f figcaption{display:none}.f.k .i45n{font-size:19px;left:3px}.f.k .i45f{padding:3px}.f.k .i45f img{aspect-ratio:auto;max-height:17vh}}
 .h45s{background:#F6F8FB;border-radius:14px;padding:0 6px 8px;text-align:center;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:2px}.h45s.play{outline:2px solid var(--acc)}
 .h45t{display:flex;justify-content:flex-end;height:44px;margin:0 -6px}.h45go{position:relative;width:44px;height:44px;min-height:44px;padding:0;border:none;border-radius:0 14px 0 12px;background:#fff;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1}
 .h45p{height:78px;display:flex;align-items:center;justify-content:center}.h45p img{max-width:100%;max-height:78px;object-fit:contain;background:#fff;border-radius:8px}
@@ -10856,6 +10884,7 @@ document.addEventListener('click',e=>{if(Q46&&e.target.closest&&e.target.closest
 .q46sh{background:#fff;border-radius:20px 20px 0 0;position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
 .q46s{align-items:flex-end;padding:0}.q46s .pill2 button:disabled{opacity:.45}
 .q46p{text-align:center;padding:10px 12px}.q46i img{max-width:100%;max-height:110px;object-fit:contain}.q46q{font-weight:800;font-size:18px;text-align:center;margin:6px 0}
+@media (max-height:720px){.q46ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.q46ch button{min-width:0;padding:6px 4px;min-height:52px}.q46i img{max-height:min(110px,17vh)}.q46p{padding:8px 12px;margin:4px 0}.q46q{margin:4px 0}}
 .q46in input{width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;border:2px solid var(--line);padding:0 14px;font-size:22px;background:#fff}
 .q46k{gap:6px;margin-top:8px}.q46k .v2b{flex:1;min-width:0;padding:0 6px;font-size:16px}.q46c{color:#b06a00;font-weight:800;margin-top:4px}.q46h{margin-top:4px;font-weight:700}
 .q46r{padding:8px}.q46rs{background:#F6F8FB;border-radius:14px;padding:6px;text-align:center;min-width:0}.q46line{text-align:center;font-weight:800;margin-top:6px;font-size:15px}.q46w{margin:4px 0}
@@ -10870,7 +10899,7 @@ const opp45=id=>{const o=new Set();H43.forEach(c=>c[2].forEach(p=>{if(p[0]===id)
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20261230122418';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20261230132600';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
