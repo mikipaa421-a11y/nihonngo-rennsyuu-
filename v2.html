@@ -8885,6 +8885,7 @@ const prNow=()=>{const h=new Date().getHours();return h>=5&&h<10?'m':h>=10&&h<16
 const prRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function prInit(){S.pr=S.pr||{};const p=S.pr;p.got=p.got||{};p.q=p.q||[];p.pe=p.pe||{};p.ps=p.ps||{};p.seen=p.seen||{};p.hint=p.hint||{};p.cq=p.cq||{d:'',n:0};
  p.use=Object.assign({bg:null,t:'a',pets:[],wear:{},name:{},voice:{},bub:-1,th:'yoru'},p.use||{});
+ if(!p.got.w50){p.got.w50=today();p.seen.w50=1;if(!p.use.pets.length)p.use.pets=['neko']}/* the plain cat is at home from the start, without a present screen */
  if(!p.v){p.v=1;prCheck(true)}/* someone who already studies gets what she earned so far, 3 screens a day */}
 /* ---------- points: earned from the record itself, so the same thing never pays twice ---------- */
 function prPts(){const e=S.pr.pe;let ch=0;const put=(k,v)=>{if(e[k]!==v){e[k]=v;ch=1}};
@@ -8906,7 +8907,7 @@ function prShowNext(){if(!S.pr||prBusy())return;const q=S.pr.q;if(!q.length)retu
  let i=q.findIndex(x=>!x.c);if(i<0){if(S.pr.cq.n>=3)return;i=0;S.pr.cq.n++}
  const it=q.splice(i,1)[0];save();const x=PRGI[it.id];if(!x){prShowNext();return}prGift(x)}
 const prPetFor=x=>{const u=S.pr.use,own=[...prOwn().pet];return u.pets[0]||own[0]||'neko'};
-function prCond(x){const g=x.g,c=g[0];if(x.cat==='w')return c==='ぜんぶ'?['ぜんぶの ことばを おぼえた！','Bạn đã nhớ tất cả các từ!']:[c+'の ことばを おぼえた！','Bạn đã nhớ '+parseInt(c)+' từ!'];
+function prCond(x){const g=x.g,c=g[0];if(x.id==='w50')return ['はじめから いる なかま！','Bạn thú có từ đầu!'];if(x.cat==='w')return c==='ぜんぶ'?['ぜんぶの ことばを おぼえた！','Bạn đã nhớ tất cả các từ!']:[c+'の ことばを おぼえた！','Bạn đã nhớ '+parseInt(c)+' từ!'];
  if(x.id==='cn5h')return ['N5の ことばを はんぶん おぼえた！','Bạn đã nhớ một nửa từ vựng N5!'];if(x.id==='cg10')return ['ゲージが いっぱいの ことばが 10こ！','10 từ đã đầy thanh ghi nhớ!'];
  if(x.cat==='d')return [c+' べんきょうした！','Bạn đã học '+parseInt(c)+' ngày!'];if(x.cat==='m')return [c+'の プレゼント！','Quà tháng '+parseInt(c)+'!'];
  if(x.cat==='p'||x.cat==='t')return [c+'で こうかんしたよ！','Đã đổi bằng '+parseInt(c)+' điểm!'];if(x.cat==='sc')return ['ばめんが ぜんぶ おわった！','Đã học xong một chủ đề!'];
@@ -9875,7 +9876,7 @@ if(TRIALON()){['syStart','syPush','syLater','syMaybeStart','syDaily','syVoices']
 function trialStart(){if(PFX!=='nihongo-test')return;const real=localStorage.getItem(KEY);const kw=localStorage.getItem(KWKEY);
  Storage.prototype.setItem.call(localStorage,PFX+'-trial','1');const T=JSON.parse(real||'{}');
  T.pr=T.pr||{};T.pr.got=T.pr.got||{};T.pr.pe=T.pr.pe||{};T.pr.ps=T.pr.ps||{};T.pr.seen=T.pr.seen||{};T.pr.hint=T.pr.hint||{};T.pr.q=[];T.pr.cq={d:'',n:0};T.pr.use=T.pr.use||{bg:null,t:'a',pets:[],wear:{},voice:{},name:{},th:'yoru',bub:-1};
- const t=today();PRG.forEach((x,i)=>{if(!T.pr.got[x.id]){T.pr.got[x.id]=addDays(-[0,3,9,16,22,27][i%6]);T.pr.seen[x.id]=1}});T.pr.pe['trial']=5000;T.pr.use.pets=['neko','risu'];
+ const t=today();PRG.forEach((x,i)=>{if(!T.pr.got[x.id]){T.pr.got[x.id]=addDays(-[0,3,9,16,22,27][i%6]);T.pr.seen[x.id]=1}});T.pr.pe['trial']=5000;T.pr.use.pets=['neko'];
  /* a sample month for the calendar */
  T.sdays=T.sdays||{};T.dlog=T.dlog||{};const rows=(typeof GPLAN!=='undefined'?GPLAN:[]).filter(r=>r.ids&&r.ids.length);let k=0;
  for(let i=30;i>=1;i--){if(i%4===3)continue;const d=addDays(-i),r=rows[k++%Math.max(1,rows.length)];T.sdays[d]=1;T.dlog[d]=T.dlog[d]||{gn:r&&r.n,sc:r&&r.sc,cv:r&&typeof gConvIds==='function'?gConvIds(r)[0]:undefined,w:r?r.ids.slice(0,5):[],rv:12+(i%5),ok:10+(i%4),tr:i===14?[14]:[],pop:i%7===0?1:0}}
@@ -9927,7 +9928,7 @@ let OPGT=null;
 function opGrowFrames(){const keepU=S.pr.use,keepO=prOwn;let out=[];
  try{prOwn=()=>({sc:new Set(['umi']),pet:new Set(['neko','inu']),it:new Set(['hat']),th:new Set(['yoru','sakura']),bub:true});
   const base={bg:null,t:'a',pets:[],wear:{},name:{},voice:{},bub:-1,th:'yoru'};
-  const F=[[null,'n',{}],[null,'n',{pets:['neko']}],['umi','d',{bg:'umi',pets:['neko']}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']}}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']},bub:1}]];
+  const F=[[null,'n',{pets:['neko']}],['umi','d',{bg:'umi',pets:['neko']}],['umi','d',{bg:'umi',pets:['neko','inu']}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']}}],['umi','d',{bg:'umi',pets:['neko','inu'],wear:{neko:['hat']},bub:1}]];
   out=F.map(([sc,t,u])=>{S.pr.use=Object.assign({},base,u);return prPhone(sc,t,false)})}catch(e){out=[]}
  finally{S.pr.use=keepU;prOwn=keepO}return out}
 function opGrow(st,i){const fr=opGrowFrames(),rm=typeof prRM==='function'&&prRM();
@@ -11399,7 +11400,7 @@ const cut49=s=>{const o=[];let b='';for(let i=0;i<s.length;i++){const p=s[i-1],c
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20270101233000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20270102000000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
