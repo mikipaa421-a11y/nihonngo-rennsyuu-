@@ -640,7 +640,7 @@ details.adv summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
 /* little room: the rows above stand closer together */
 body.pr-tight #app>.v2row,body.pr-tight #app>.v2card,body.pr-tight #app>div:not(.panel):not(.prpets-in){margin-top:0!important;margin-bottom:3px!important}
 #prpets.pr-pets.pr-sm .pr-pet{width:52px;height:64px}
-#prpets.pr-sm .pr-tip{bottom:70px}
+#prpets.pr-sm .pr-tip{bottom:70px}#prpets.pr-md .pr-tip{bottom:90px}#prpets.pr-xs .pr-tip{bottom:62px}#prpets.pr-notip .pr-tip{display:none}
 .prpets-in{display:flex;justify-content:flex-end;align-items:flex-end;min-height:84px;margin:4px 0 -4px;position:relative;z-index:2}
 #prpets.pr-pets.pr-in{position:relative;left:auto;right:auto;bottom:auto!important;z-index:2;display:flex;align-items:flex-end;gap:2px;flex-wrap:nowrap}
 #prpets.pr-pets.pr-in .pr-pet{width:68px;height:84px}
@@ -8933,7 +8933,7 @@ function prClose(){document.querySelectorAll('.pr-gift').forEach(x=>x.remove());
 function prUse(id){const x=PRGI[id];if(!x)return;const g=x.g,u=S.pr.use;
  if(g[1]==='s'){u.bg=g[2];u.t='a'}if(x.cat==='sc'){u.bg=g[2];u.t='a'}if(g[1]==='b')u.bub=1;if(g[1]==='t')u.th=g[2];
  if(g[1]==='p'){u.pets=[...u.pets.filter(k=>k!==g[2]),g[2]].slice(-PRMAX);if(!S.pr.hint.dress)S.pr.hint.dress=1}
- if(g[3]&&g[3].length){const m=prPetFor(x);const own=prOwn();if(own.pet.has(m)||u.pets.includes(m)){const w=u.wear[m]||[];g[3].forEach(i=>{const s=PR.IT[i][1];u.wear[m]=[...(u.wear[m]||w).filter(z=>PR.IT[z][1]!==s),i]})}}
+ if(g[3]&&g[3].length){const m=prPetFor(x);const own=prOwn();if(own.pet.has(m)||u.pets.includes(m)){const w=u.wear[m]||[];g[3].forEach(i=>{const s=PR.IT[i][1];u.wear[m]=[...(u.wear[m]||w).filter(z=>PR.IT[z][1]!==s),i]});if(!S.pr.hint.dress)S.pr.hint.dress=1}}
  save();document.querySelectorAll('.pr-gift').forEach(z=>z.remove());view='v2home';render();scrollTo({top:0,behavior:prRM()?'auto':'smooth'});setTimeout(prShowNext,600)}
 /* ---------- animals: cry, tap, long press ---------- */
 let PRAC=null,PRSB={},PRNOW=null;
@@ -9089,7 +9089,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-prbuy],[da
 {const _wh=wHandle;wHandle=function(d){if(d.v2go==='pts'){view='v2pts';render();scrollTo(0,0);return true}return _wh(d)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v2go="pts"]');if(!b)return;e.stopPropagation();view='v2pts';render();scrollTo(0,0)},true);
 /* ---------- "おもいで": points, the next present, presents you got, certificates ---------- */
-function prNext(){const st=prStat();const w=PRG.filter(x=>x.cat==='w'&&!S.pr.got[x.id]);if(!w.length)return null;const x=w[0],n=x.left(st),prev=[0,...PR.GW.map(g=>parseInt(g[0])||st.all)].filter(v=>v<=st.k).pop()||0,to=parseInt(x.g[0])||st.all;return {x,n,pc:Math.max(0,Math.min(100,Math.round((st.k-prev)/Math.max(1,to-prev)*100)))}}
+function prNext(){const st=prStat();const w=PRG.filter(x=>x.cat==='w'&&!S.pr.got[x.id]);if(!w.length)return null;const x=w[0],n=x.left(st),prev=[0,...PR.GW.filter(g=>g[2]!=='neko').map(g=>parseInt(g[0])||st.all)].filter(v=>v<=st.k).pop()||0,to=parseInt(x.g[0])||st.all;return {x,n,pc:Math.max(0,Math.min(100,Math.round((st.k-prev)/Math.max(1,to-prev)*100)))}}
 const prNextBar=()=>{const p=prNext();if(!p)return '';return `<div class="pr-nx"><div><b>つぎの プレゼントまで あと ${p.n}こ</b><small lang="vi">Còn ${p.n} từ nữa là có quà</small></div><div class="pr-bar"><i style="width:${p.pc}%"></i></div></div>`};
 /* note 19-1: the certificate as a picture. The sample's SVG text repeats an attribute, which the image loader refuses,
    so the SVG is first made into a page element and written out again (XMLSerializer), which leaves each attribute once.
@@ -9162,12 +9162,14 @@ function prPanelTop(){const p=document.querySelector('.panel');return p?p.getBou
 function prPetsPlace(){const P=document.getElementById('prpets'),B=document.body;if(!P||view!=='v2home'){B.classList.remove('pr-tight');return}
  const y=scrollY;B.style.minHeight=document.documentElement.scrollHeight+'px';try{prPetsSit(P,B)}finally{const pn=document.querySelector('.panel');if(pn)app.style.paddingBottom=(pn.offsetHeight+16)+'px';B.style.minHeight='';if(scrollY!==y)scrollTo(0,y)}}
 function prPetsSit(P,B){B.classList.remove('pr-tight');
- const old=P.closest('.prpets-in');P.classList.remove('pr-in','pr-sm','pr-md','pr-xs','pr-tipl');if(old){document.body.append(P);old.remove()}
+ const old=P.closest('.prpets-in');P.classList.remove('pr-in','pr-sm','pr-md','pr-xs','pr-tipl','pr-notip');if(old){document.body.append(P);old.remove()}
  const toIn=(before,after)=>{const c=document.createElement('div');c.className='prpets-in';if(before)before.before(c);else if(after)after.after(c);else return;c.append(P);P.classList.add('pr-in')};
  if(prDayFin()){const card=(app.querySelector('.cslots')||{}).closest?app.querySelector('.cslots').closest('.v2card')||app.querySelector('.cslots'):app.querySelector('.v2card');
   if(card&&card.parentElement){toIn(card.closest('[data-v2go]')||card,null);return}}
  const ok=()=>{prFitBg();return !prPetsHit(P,B.classList.contains('pr-tight')?4:12)&&P.getBoundingClientRect().bottom<=prPanelTop()+1};
- if(ok())return;P.classList.add('pr-tipl');if(ok())return;P.classList.add('pr-md');if(ok())return;B.classList.add('pr-tight');if(ok())return;P.classList.replace('pr-md','pr-sm');if(ok())return;P.classList.replace('pr-sm','pr-xs');if(ok())return;P.classList.remove('pr-tipl','pr-xs');
+ for(const c of ['','pr-tipl','pr-md pr-tipl','pr-md','T pr-md','T pr-md pr-tipl','T pr-sm','T pr-sm pr-tipl',...(P.querySelector('.pr-tip')?['pr-notip','pr-notip pr-md','T pr-notip pr-md','T pr-notip pr-sm']:[]),'T pr-xs','T pr-xs pr-notip']){
+  P.classList.remove('pr-tipl','pr-md','pr-sm','pr-xs','pr-notip');const a=c.split(' ').filter(x=>x);B.classList.toggle('pr-tight',a[0]==='T');P.classList.add(...a.filter(x=>x!=='T'));if(ok())return}
+ P.classList.remove('pr-tipl','pr-md','pr-sm','pr-xs','pr-notip');
  const kids=[...app.children].filter(e=>!e.classList.contains('panel')&&e.id!=='prbg');const last=kids[kids.length-1];if(last)toIn(null,last)}
 {const _hp=prHomePets;prHomePets=function(){_hp.apply(this,arguments);try{prPetsPlace()}catch(e){}}}
 addEventListener('resize',()=>{if(view==='v2home')try{prPetsPlace()}catch(e){}});
@@ -9175,9 +9177,10 @@ addEventListener('resize',()=>{if(view==='v2home')try{prPetsPlace()}catch(e){}})
 try{prInit();prTheme()}catch(e){errLog&&errLog(e,'present')}
 {const _ra=replaceAll;replaceAll=function(...a){const r=_ra.apply(this,a);try{prInit();prTheme()}catch(e){}return r}}
 /* ---------- login: what she got on either phone is kept ("もらった" wins), points earned and spent are joined ---------- */
+const prPlain=u=>!u||(!u.bg&&(u.t||'a')==='a'&&(u.pets||[]).every(k=>k==='neko')&&!Object.values(u.wear||{}).some(w=>w&&w.length)&&!Object.values(u.look||{}).some(l=>l>1)&&!Object.values(u.voice||{}).some(v=>v)&&!Object.values(u.name||{}).some(n=>n)&&(u.bub===undefined||u.bub<0)&&(u.th||'yoru')==='yoru');
 {const _ms=mergeS;mergeS=function(L,R){const o=_ms(L,R);const a=L&&L.pr,b=R&&R.pr;if(a||b){const x=a||{},y=b||{},J=k=>({...(y[k]||{}),...(x[k]||{})});
  const got=J('got');for(const k in (y.got||{}))if(x.got&&x.got[k]&&y.got[k]<x.got[k])got[k]=y.got[k];
- o.pr={...y,...x,v:1,got,pe:J('pe'),ps:J('ps'),seen:J('seen'),hint:J('hint'),q:x.q||y.q||[],cq:x.cq||y.cq||{d:'',n:0},use:x.use||y.use}}return o}}
+ o.pr={...y,...x,v:1,got,pe:J('pe'),ps:J('ps'),seen:J('seen'),hint:J('hint'),q:x.q||y.q||[],cq:x.cq||y.cq||{d:'',n:0},use:y.use&&prPlain(x.use)?y.use:x.use||y.use}}return o}}
 
 /* ===== note 26 (2026-12-30): "はいけいと どうぶつ" — the preview never disappears, locked things show a card, safe notices ===== */
 /* 26-1 / 26-5: the top. Big form: times + 大きく みる. Small form (fixed, under the header): name + ⤢, the 3 tabs, the times (はいけい) or a label */
@@ -11400,7 +11403,7 @@ const cut49=s=>{const o=[];let b='';for(let i=0;i<s.length;i++){const p=s[i-1],c
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20270102000000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20270102003000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
