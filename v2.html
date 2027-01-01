@@ -500,7 +500,7 @@ body.v2 #app.oldin button.pri{min-height:56px;border-radius:28px;border:none;bac
 dot-sc{display:block;position:relative;width:100%;height:100%;overflow:hidden}
 dot-sc canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;image-rendering:pixelated;display:block}
 @keyframes pr-dt0{0%{opacity:1}25%,100%{opacity:0}}@keyframes pr-dt1{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%,100%{opacity:1}}@keyframes pr-dt2{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes pr-dbl{0%{opacity:0}95%{opacity:1}98%,100%{opacity:0}}
-.pr-pets.pr-all .pr-nm{width:max-content;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.2;padding:1px 5px;text-align:center}
+
 .pr-clr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.pr-clr button{position:relative;min-width:0;background:#fff;color:#1c2340;border-radius:16px;padding:5px 1px;font-size:13px;font-weight:700;line-height:1.3;border:3px solid transparent!important}.pr-clr button.on{border-color:var(--navy)!important}.pr-clr svg:not(.pr-lk){display:block;width:56px;height:50px;margin:0 auto;overflow:hidden}.pr-clr .pr-no .pr-still{opacity:1}.pr-clr .pr-lk{width:20px;height:20px;top:3px;right:3px}.pr-clr button{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.pr-clr small{display:block;font-weight:400;font-size:12px}.pr-clr i{display:block;font-style:normal;font-size:11px;color:#1f6b47}
 .pr-look{display:flex;gap:8px;justify-content:center}.pr-look button{background:#fff;border-radius:16px;padding:4px 12px 5px;font-weight:700;font-size:13px;line-height:1.25;border:3px solid transparent!important;min-width:104px}.pr-look button.on{border-color:var(--navy)!important;color:#1c2340}.pr-look svg{display:block;width:54px;height:46px;margin:0 auto 2px;overflow:hidden}.pr-look button{color:#1c2340}.pr-look small{display:block;font-weight:400;font-size:12px}
 html body.v2.prbg{background-color:transparent!important}
@@ -509,7 +509,7 @@ body.v2.prbg::after{display:none!important}
 #prpets.pr-pets.pr-all{left:6px;right:6px}
 .pr-pet .pr-pv{display:block;width:100%;height:100%}
 .pr-pet .pr-pv svg{width:100%;height:100%;overflow:visible;display:block}
-.pr-nm{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);background:#ffffffde;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700;white-space:nowrap;color:#1c2340}
+
 .pr-tip{position:absolute;right:0;bottom:118px;background:var(--navy);color:#fff;border-radius:16px;padding:6px 12px;font-weight:700;font-size:13px;line-height:1.3;white-space:nowrap;box-shadow:0 4px 12px #1f2a5a33}
 .pr-tip small{display:block;font-weight:400;font-size:11px}
 .bub.l.pr-neko{position:relative;border-radius:22px;margin-top:20px}
@@ -8951,7 +8951,7 @@ function prFitBg(){const L=document.getElementById('prbg'),p=document.querySelec
 function prHomePets(){let P=document.getElementById('prpets');const u=S.pr.use;const ks=prKs(u.bg,u,prOwn());
  if(view!=='v2home'||!ks.length){if(P)P.remove();return}
  if(!P){P=document.createElement('div');P.id='prpets';document.body.append(P)}const nt=prT()==='n'&&u.bg!=='ama';
- P.className='pr-pets'+(ks.length>2?' pr-all':'');P.innerHTML=ks.map(k=>`<button class="pr-pet" data-prpet="${k}" aria-label="${PR.P[k][0]}${u.name[k]?' '+esc(u.name[k]):''}"><span class="pr-pv">${PR.pet(k,nt,u.wear[k]||[])}</span>${u.name[k]?`<span class="pr-nm">${esc(u.name[k])}</span>`:''}</button>`).join('')
+ P.className='pr-pets'+(ks.length>2?' pr-all':'');P.innerHTML=ks.map(k=>`<button class="pr-pet" data-prpet="${k}" aria-label="${PR.P[k][0]}"><span class="pr-pv">${PR.pet(k,nt,u.wear[k]||[])}</span></button>`).join('')
   +(S.pr.hint.dress===1?`<button class="pr-tip" data-prtip>きせかえも できるよ<small lang="vi">Có thể thay đồ cho thú</small></button>`:'');prFitBg();PR.wkDraw()}
 function prBub(){if(view!=='v2home')return;const i=S.pr.use.bub,b=app.querySelector('.bub.l');if(!b)return;if(i<0||!prOwn().bub){b.classList.remove('pr-neko');b.querySelector('.pr-er')?.remove();return}
  b.classList.add('pr-neko');b.style.background=PR.BC[i][1];if(!b.querySelector('.pr-er'))b.insertAdjacentHTML('afterbegin',prEars(i));else b.querySelector('.pr-er').outerHTML=prEars(i)}
@@ -9026,7 +9026,6 @@ function prPetTab(){const own=prOwn(),u=S.pr.use,ED=PRED,w=u.wear[ED]||[],on=u.p
  <div class="pr-stg">${has?`<button class="pr-pet" data-prpet="${ED}" aria-label="${PR.P[ED][0]}"><span class="pr-pv">${PR.pet(ED,0,w)}</span></button><button class="pr-hm ${on?'on':''}" data-prhome="${ED}">${on?'✓ ホームに いる':'ホームに よぶ'}<small lang="vi">${on?'Đang ở trang chủ':'Gọi về trang chủ'}</small></button>
   <div class="pr-clr" role="group" aria-label="いろ">${[['','','','はじめ','Màu gốc'],...PR.COL[PR.baseOf(ED)]].map(c=>{const b=PR.baseOf(ED),k=c[0]?b+'_'+c[0]:b,o=own.pet.has(k);return `<button data-pred="${k}" aria-pressed="${k===ED}" aria-label="${PR.P[k][0]}" class="${k===ED?'on':''}${o?'':' pr-no'}"><span class="pr-still"><svg viewBox="0 10 120 118">${PR.P[k][1](0,PR.lookOf(o?k:ED))}</svg></span>${c[3]}<small lang="vi">${c[4]}</small>${o?(u.pets.includes(k)?'<i>ホームに いる</i>':''):'<i class="pr-left">★50てん</i>'}</button>`}).join('')}</div>
   <div class="pr-look pr-still" role="group" aria-label="みため">${[[1,'ふつう','Bình thường'],[2,'にこにこ','Tươi cười']].map(([n,j,vi])=>`<button data-prlook="${n}" aria-pressed="${PR.lookOf(ED)===n}" class="${PR.lookOf(ED)===n?'on':''}"><svg viewBox="0 10 120 118">${PR.P[ED][1](0,n)}</svg>${j}<small lang="vi">${vi}</small></button>`).join('')}</div>
-  <label class="small" style="display:flex;gap:6px;align-items:center">なまえ<span lang="vi">/ Tên</span><input id="prnm" maxlength="8" value="${esc(u.name[ED]||'')}" placeholder="${PR.P[ED][0]}" style="min-height:40px;border-radius:14px;border:2px solid var(--line);padding:0 10px;font:inherit;width:9em"></label>
   <div class="small" style="text-align:center">ホームには ${PRMAX}ひきまで。ホームで 2かい つづけて おすと あるくよ。もう 2かいで すわるよ。<br><span lang="vi" style="font-weight:400">Tối đa ${PRMAX} bạn ở trang chủ. Chạm nhanh 2 lần để đi, 2 lần nữa để ngồi.</span></div>`
   :`<div class="pr-still" style="opacity:.4"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 -24 120 152" width="150">${PR.P[ED][1](0)}</svg></div><div class="small" style="font-weight:700">まだ いないよ。${pl(ED)[0]}<br><span lang="vi">Chưa có. ${pl(ED)[1]}</span></div>`}</div>
  <p><b>2.</b> つける ものを おす。もう いちど おすと はずれる<br><span lang="vi" class="small">Chạm để đeo. Chạm lần nữa để bỏ ra</span></p><div class="pr-ct" role="tablist">${PRSL.map(([s,l,v])=>`<button role="tab" aria-selected="${s===PRCT}" data-prct="${s}" class="${s===PRCT?'on':''}">${l}<small lang="vi">${v}</small>${w.some(x=>PR.IT[x][1]===s)?'<i></i>':''}</button>`).join('')}</div>
@@ -9040,8 +9039,7 @@ function v2pr(){if(!S.pr)prInit();const tab=PRTAB==='bg'?prBgTab():PRTAB==='pet'
  app.innerHTML=`<div class="topq"><button class="icb" data-prback aria-label="もどる">${IC.back}</button><b>はいけいと どうぶつ<small lang="vi" style="display:block;font-weight:400;font-size:12px">Hình nền và thú cưng</small></b></div>${prTop()}${prTabs()}<div class="pr-g">${tab}</div>${panel(tabs3())}`;
 prPost(app);requestAnimationFrame(prFit);return;app.querySelectorAll('.pr-ig svg').forEach(v=>{try{const g=v.querySelector('g'),b=g.getBBox(),m=5;if(b.width)v.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}});
  const draw=el=>{const k=el.dataset.prlz;el.innerHTML=PR.scene(k,(PR.SC[k]&&PR.SC[k][2])||'d')};
- if(typeof IntersectionObserver==='undefined')app.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});app.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}/* pictures are drawn when they come near the screen */
- const nm=document.getElementById('prnm');if(nm)nm.addEventListener('change',()=>{S.pr.use.name[PRED]=nm.value.trim().slice(0,8);save()})}
+ if(typeof IntersectionObserver==='undefined')app.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});app.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}/* pictures are drawn when they come near the screen */}
 V2VIEWS.v2pr=v2pr;
 const prLeaveView=()=>{PRVIEW=null;PRPT=null;PRFULL=0;PRMINI=0;PRHH=0;document.body.style.overflow=''};
 document.addEventListener('click',e=>{if(view==='v2pr'&&PRMINI&&!PRFULL&&e.target.closest('#prfit')){e.stopPropagation();PRFULL=1;document.body.style.overflow='hidden';prRe();prFit();return}const lb=e.target.closest('[data-prlockb]');if(lb&&view==='v2pr'){e.stopPropagation();prLock(PRG.find(x=>x.g[1]==='b'));return}const b=e.target.closest('[data-prtab],[data-prfc],[data-prbg],[data-proldbg],[data-prt],[data-prfull],[data-pred],[data-prhome],[data-prct],[data-prlook],[data-prit],[data-prvo],[data-prth],[data-prbub],[data-prback]');if(!b||view!=='v2pr'&&!b.dataset.prth)return;e.stopPropagation();const d=b.dataset,u=S.pr.use;
@@ -9112,7 +9110,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-prsavecert
  if(!S.pr)prInit();const u=S.pr.use,own=prOwn(),k=u.bg,ks=prKs(k,u,own);
  const card=`<div class="v2card pr-now"><b>いまの ホーム</b><span class="small mute" lang="vi"> · Trang chủ hiện tại</span>
   <div class="pr-nowfit" data-prnow="bg" role="button" tabindex="0" aria-label="はいけいを へんしゅうする"><div class="pr-nowin">${prPhone(k,(k&&PR.SC[k]&&PR.SC[k][2])||prNow(),false)}</div><span class="pr-pen" aria-hidden="true"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span></div>
-  <div class="small" style="text-align:center;margin:6px 0 8px">はいけい：${esc(prName(k))}<span lang="vi"> · Hình nền</span>　どうぶつ：${ks.length?ks.map(x=>esc(u.name[x]||PR.P[x][0])).join('・'):'なし'}<span lang="vi"> · Thú cưng</span></div>
+  <div class="small" style="text-align:center;margin:6px 0 8px">はいけい：${esc(prName(k))}<span lang="vi"> · Hình nền</span>　どうぶつ：${ks.length?ks.map(x=>esc(PR.P[x][0])).join('・'):'なし'}<span lang="vi"> · Thú cưng</span></div>
   <button class="v2b" data-prnow="bg" style="min-height:48px">はいけいを へんしゅうする<small lang="vi" style="display:block;font-size:13px;font-weight:400">Chỉnh sửa hình nền</small></button></div>`;
  const tq=app.querySelector('.topq');if(tq)tq.insertAdjacentHTML('afterend',card);else app.insertAdjacentHTML('afterbegin',card);
  const p=app.querySelector('.panel');const cr=`<div class="small mute" style="margin:18px 0 8px;line-height:1.5"><b>おとの でどころ</b><span lang="vi"> · Nguồn âm thanh</span><br>Sheep: reinsamba (freesound.org/s/119161), CC BY 3.0, edited<br>Cat, dog: freesound.org, CC0<br>Squirrel: made for this app</div>`;if(p)p.insertAdjacentHTML('beforebegin',cr);else app.insertAdjacentHTML('beforeend',cr)};V2VIEWS.v2set=v2set}
@@ -9143,7 +9141,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-prtry]');i
    - after the day's study: they sit in the page, on the top edge of the "きょうは おわり！" card (84px high, 4px over it), and move with the page
    - before it: where they were (on the white board), 12px or more from the conversation; if there is no room they get smaller (64px);
      if there is still no room, a place is made under the conversation and they sit there, in the page */
-function prPetsHit(P,gap){const rs=[P,...P.querySelectorAll('.pr-tip,.pr-nm')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>1);if(!rs.length)return false;
+function prPetsHit(P,gap){const rs=[P,...P.querySelectorAll('.pr-tip')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>1);if(!rs.length)return false;
  return rs.some(a=>prRectHit({l:a.left,r:a.right,t:a.top-gap,b:a.bottom},P))}
 function prRectHit(box,P){
  const els=[...app.querySelectorAll('button,a,input,[data-v2say],.bub,h2,h3,p,.small,b,span,div')].filter(e=>!e.closest('#prpets,.panel,#prbg')&&e.childElementCount<=6);
@@ -9174,8 +9172,8 @@ const PRT3=[['bg','はいけい','Hình nền'],['pet','どうぶつ','Thú cưn
 function prSd(){const k=prCurBg(),t=prCurT(),u=S.pr.use,own=prOwn();
  const times=`<div class="pr-row" role="group" aria-label="じかん">${[['a','いま','Bây giờ'],['m','あさ','Sáng'],['d','ひる','Trưa'],['e','ゆうがた','Chiều'],['n','よる','Đêm']].map(([v,j,vi])=>`<button data-prt="${v}" class="${(v==='a'?!PRPT:PRPT===v)?'on':''}" ${k&&PR.SC[k]&&PR.SC[k][2]&&v!=='a'?'disabled':''}>${j}<small lang="vi">${vi}</small></button>`).join('')}</div>`;
  const ks=u.pets.filter(x=>own.pet.has(x)),c=PR.TH[u.th]||PR.TH.yoru;
- const lab=PRTAB==='pet'?(ks.length?'ホームに：'+ks.map(x=>u.name[x]||PR.P[x][0]).join('・'):'まだ どうぶつが いないよ'):c[0];
- const name=PRTAB==='bg'?prName(k):PRTAB==='pet'?(own.pet.has(PRED)?(u.name[PRED]||PR.P[PRED][0]):lab):'アプリの いろ';
+ const lab=PRTAB==='pet'?(ks.length>2?'ホームに：'+ks.length+(ks.length===3?'びき':'ひき'):ks.length?'ホームに：'+ks.map(x=>PR.P[x][0]).join('・'):'まだ どうぶつが いないよ'):c[0];
+ const name=PRTAB==='bg'?prName(k):PRTAB==='pet'?(own.pet.has(PRED)?PR.P[PRED][0]:lab):'アプリの いろ';
  return `<div class="pr-mh"><b class="pr-mn">${esc(name)}</b><button class="pr-ex" data-prfull="1" aria-label="おおきく みる · Xem lớn"><svg font-family="Hiragino Sans,Noto Sans JP,sans-serif" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
  <div class="pr-mt" role="tablist">${PRT3.map(([v,j,vi])=>`<button role="tab" aria-selected="${PRTAB===v}" data-prtab="${v}" class="${PRTAB===v?'on':''}">${j}<small lang="vi">${vi}</small></button>`).join('')}</div>
  <div class="pr-m3">${PRTAB==='bg'?times:`<div class="pr-lab">${esc(lab)}</div>`}</div>
@@ -9185,8 +9183,7 @@ prTop=function(){const k=prCurBg(),t=prCurT();
 const prTabBody=()=>PRTAB==='bg'?prBgTab():PRTAB==='pet'?prPetTab():prColTab();
 function prPost(root){root.querySelectorAll('.pr-ig svg').forEach(v=>{try{const g=v.querySelector('g'),b=g.getBBox(),m=5;if(b.width)v.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}});
  const draw=el=>{const k=el.dataset.prlz;el.innerHTML=PR.scene(k,(PR.SC[k]&&PR.SC[k][2])||'d')};
- if(typeof IntersectionObserver==='undefined')root.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});root.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}
- const nm=document.getElementById('prnm');if(nm&&!nm.dataset.on){nm.dataset.on=1;nm.addEventListener('change',()=>{S.pr.use.name[PRED]=nm.value.trim().slice(0,8);save()})}}
+ if(typeof IntersectionObserver==='undefined')root.querySelectorAll('[data-prlz]').forEach(draw);else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);draw(e.target)}),{rootMargin:'400px'});root.querySelectorAll('[data-prlz]').forEach(x=>io.observe(x))}}
 /* 26-1: change only what changed — the preview's inside, the marks, the words. The page and the top never move. */
 function prRe(){if(view!=='v2pr'){render();return}const f=document.getElementById('prfit'),sd=document.querySelector('#prtop .pr-sd'),g=app.querySelector('.pr-g');
  if(!f||!sd||!g){const y=scrollY;render();scrollTo(0,y);return}const y=scrollY;
@@ -11390,7 +11387,7 @@ const cut49=s=>{const o=[];let b='';for(let i=0;i<s.length;i++){const p=s[i-1],c
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20270101210000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20270101220000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
