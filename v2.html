@@ -9164,7 +9164,7 @@ function prPetsSit(P,B){B.classList.remove('pr-tight');
  const old=P.closest('.prpets-in');P.classList.remove('pr-in','pr-sm','pr-md','pr-xs','pr-tipl');if(old){document.body.append(P);old.remove()}
  const toIn=(before,after)=>{const c=document.createElement('div');c.className='prpets-in';if(before)before.before(c);else if(after)after.after(c);else return;c.append(P);P.classList.add('pr-in')};
  if(prDayFin()){const card=(app.querySelector('.cslots')||{}).closest?app.querySelector('.cslots').closest('.v2card')||app.querySelector('.cslots'):app.querySelector('.v2card');
-  if(card&&card.parentElement){toIn(card,null);return}}
+  if(card&&card.parentElement){toIn(card.closest('[data-v2go]')||card,null);return}}
  const ok=()=>{prFitBg();return !prPetsHit(P,B.classList.contains('pr-tight')?4:12)&&P.getBoundingClientRect().bottom<=prPanelTop()+1};
  if(ok())return;P.classList.add('pr-tipl');if(ok())return;P.classList.add('pr-md');if(ok())return;B.classList.add('pr-tight');if(ok())return;P.classList.replace('pr-md','pr-sm');if(ok())return;P.classList.replace('pr-sm','pr-xs');if(ok())return;P.classList.remove('pr-tipl','pr-xs');
  const kids=[...app.children].filter(e=>!e.classList.contains('panel')&&e.id!=='prbg');const last=kids[kids.length-1];if(last)toIn(null,last)}
@@ -11399,7 +11399,7 @@ const cut49=s=>{const o=[];let b='';for(let i=0;i<s.length;i++){const p=s[i-1],c
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20270101230000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20270101233000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
