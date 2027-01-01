@@ -8798,8 +8798,8 @@ function wkStep(e,dt){const v=wkPvs();if(!v.length){if(WK.st||WK.off)wkReset();r
  else{WK.cm+=d;WK.off-=d/z;if(WK.off<=0){wkReset();WK.t=20+Math.random()*15;wkSit()}}
  wkDraw();return 40+WK.off}
 /* no scenery on the home: they walk in place, with a small loop of their own */
-let WKF=0;const wkFree=()=>{if(WKF||document.getElementById('prbg'))return;let t=0;const f=n=>{WKF=0;if(WK.man!=='walk'||document.getElementById('prbg'))return;if(!wkPvs().length){wkReset();return}
- if(n-t>=46){const dt=t?Math.min(.1,(n-t)/1000):0;t=n;try{wkStep({t:prT(),k:S.pr.use.bg},dt)}catch(e){}}if(!WKF)WKF=requestAnimationFrame(f)};WKF=requestAnimationFrame(f)};
+let WKF=0,WKN=0;/* WKN: the time of the last step; kept outside, because every step may start the loop again */const wkFree=()=>{if(WKF||document.getElementById('prbg'))return;const f=n=>{WKF=0;if(WK.man!=='walk'||document.getElementById('prbg'))return;if(!wkPvs().length){wkReset();return}
+ if(n-WKN>=46){const dt=Math.min(.1,(n-WKN)/1000);WKN=n;try{wkStep({t:prT(),k:S.pr.use.bg},dt)}catch(e){}}if(!WKF)WKF=requestAnimationFrame(f)};WKF=requestAnimationFrame(f)};
 /* at night: 20 seconds after they sit down they sleep again */
 const wkDoze=()=>{clearTimeout(WK.z);WK.z=0;if(WK.man==='sit'&&wkNight())WK.z=setTimeout(()=>{WK.z=0;if(WK.man!=='sit'||!wkNight())return;WK.man=0;const P=document.getElementById('prpets');if(P){P.dataset.g='';prHomePets()}},20000)};
 /* the double tap */
@@ -11403,7 +11403,7 @@ const cut49=s=>{const o=[];let b='';for(let i=0;i<s.length;i++){const p=s[i-1],c
 render();addFuri(document.body);
 }
 /* 38: a newer page on the server? check a tiny version file, only on the home screen (never while studying or recording); load it, saved progress is kept */
-(function(){const B='20270102003000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
+(function(){const B='20270102013000';let last=0;const chk=()=>{if(!window.curView||window.curView()!=='v2home'||window.recOn()||Date.now()-last<60000)return;last=Date.now();try{fetch('v2-version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^\d{14}$/.test(t)&&t>B&&window.curView()==='v2home'&&sessionStorage.getItem(window.PFXN+'-upd')!==t){sessionStorage.setItem(window.PFXN+'-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{})}catch(e){}};window.verChk=chk;setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,300)})})();
 </script>
 </body>
 </html>
